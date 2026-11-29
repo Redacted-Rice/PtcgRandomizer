@@ -14,15 +14,12 @@ module = {
 		PtcgRandomizer = "0.9.0",
 	},
 	arguments = {
-		common_field_defs.ARG_DEF_RANDOMIZATION_APPROACH,
+		common_field_defs.TYPE_RANDOMIZATION_APPROACH,
 		{
 			name = "hpPool",
 			displayName = "HP Pool",
 			description = "Shared weighted HP values used for every card",
-			definition = {
-				type = "list",
-				elementDefinition = common_field_defs.TYPE_DEF_HP_WEIGHTED,
-			},
+			definition = common_field_defs.TYPE_LIST_HP_WEIGHTED,
 			default = {
 				{ weight = 1, value = 30 },
 				{ weight = 2, value = 40 },

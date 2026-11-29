@@ -400,13 +400,13 @@ function evo_line_randomize_utils.buildTypePolicyPools(branchingBasesColorless, 
 		interBranchTypes, approach)
 	local policyLists = {
 		branchingBasesColorless = randomizer.List.fromWeightTable(
-				common_field_defs.ARG_DEF_EVO_LINE_BRANCHING_BASES_COLORLESS.definition.fixedKeys,
+				common_field_defs.TYPE_EVO_LINE_BRANCHING_BASES_COLORLESS.definition.fixedKeys,
 				branchingBasesColorless),
 		branchRootConsistency = randomizer.List.fromWeightTable(
-				common_field_defs.ARG_DEF_EVO_LINE_BRANCH_ROOT_CONSISTENCY.definition.fixedKeys,
+				common_field_defs.TYPE_EVO_LINE_BRANCH_ROOT_CONSISTENCY.definition.fixedKeys,
 				branchRootConsistency),
 		interBranchTypes = randomizer.List.fromWeightTable(
-				common_field_defs.ARG_DEF_EVO_LINE_INTER_BRANCH_TYPES.definition.fixedKeys,
+				common_field_defs.TYPE_EVO_LINE_INTER_BRANCH_TYPES.definition.fixedKeys,
 				interBranchTypes),
 	}
 	for key, policyList in pairs(policyLists) do

@@ -14,10 +14,10 @@ module = {
 		PtcgRandomizer = "0.9.0",
 	},
 	arguments = {
-		common_field_defs.ARG_DEF_SOURCE,
-		common_field_defs.ARG_DEF_DUPLICATES,
-		common_field_defs.ARG_DEF_RANDOMIZATION_APPROACH,
-		common_field_defs.ARG_DEF_STAGE_GROUPING_BY_STAGE,
+		common_field_defs.TYPE_SOURCE,
+		common_field_defs.TYPE_DUPLICATES,
+		common_field_defs.TYPE_RANDOMIZATION_APPROACH,
+		common_field_defs.TYPE_STAGE_GROUPING_BY_STAGE,
 	},
 	execute = function(args)
 		return module.randomizeHp(args)

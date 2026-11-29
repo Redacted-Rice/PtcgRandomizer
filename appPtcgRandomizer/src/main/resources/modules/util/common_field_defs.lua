@@ -1,49 +1,258 @@
--- Shared argument and type defs
+-- Shared module field defs (TYPE_*: schemas and ready-to-use module arguments).
 -- Require as modules.util.common_field_defs
 local enums_def = require("modules.util.enums_def")
 local common_field_defs = {}
 
--- TODO: Rename remaining KEY_DEF to TYPE_DEF
--- TODO: Look for opportunities to consolidate similar ones
-common_field_defs.TYPE_DEF_WEIGHT = {
+
+-------------------- Scalar value types --------------------
+
+common_field_defs.TYPE_WEIGHT = {
 	type = "int",
 	constraint = { type = "range", min = 1, max = 100 },
 }
 
 -- Allows 0 so types can be excluded from a weighted pool
-common_field_defs.TYPE_DEF_ZEROABLE_WEIGHT = {
+common_field_defs.TYPE_ZEROABLE_WEIGHT = {
 	type = "int",
 	constraint = { type = "range", min = 0, max = 100 },
 }
 
-common_field_defs.TYPE_DEF_HP = {
+common_field_defs.TYPE_HP = {
 	type = "int",
 	constraint = { type = "discrete_range", min = 10, max = 120, step = 10 },
 }
 
-common_field_defs.TYPE_DEF_HP_WEIGHTED = {
-	type = "tuple",
-	fields = {
-		{ name = "weight", definition = common_field_defs.TYPE_DEF_WEIGHT },
-		{ name = "value", definition = common_field_defs.TYPE_DEF_HP },
-	},
-}
-
 -- ROM range is 0-3 but the UI allows up to 10 (todo later: actually determine value) before text runs over lines
-common_field_defs.TYPE_DEF_RETREAT_COST = {
+common_field_defs.TYPE_RETREAT_COST = {
 	type = "int",
 	constraint = { type = "discrete_range", min = 0, max = 10, step = 1 },
 }
 
-common_field_defs.TYPE_DEF_RETREAT_COST_WEIGHTED = {
+common_field_defs.TYPE_EVO_LINE_STAGE_COUNT = {
+	type = "int",
+	constraint = { type = "range", min = 0, max = 100 },
+}
+
+
+-------------------- Evolution stage key types --------------------
+
+common_field_defs.TYPE_EVO_STAGE = {
+	type = "enum",
+	constraint = "EvoStage",
+	exclude = { enums_def.EVO_STAGE_STAGE_2_WITHOUT_STAGE_1 },
+}
+
+common_field_defs.TYPE_EVO_LINE_STAGES = {
+	type = "enum",
+	constraint = "NumEvoStages",
+	exclude = common_field_defs.TYPE_EVO_STAGE.exclude,
+}
+
+
+-------------------- Weighted value tuples --------------------
+
+common_field_defs.TYPE_HP_WEIGHTED = {
 	type = "tuple",
 	fields = {
-		{ name = "weight", definition = common_field_defs.TYPE_DEF_WEIGHT },
-		{ name = "value", definition = common_field_defs.TYPE_DEF_RETREAT_COST },
+		{ name = "weight", definition = common_field_defs.TYPE_WEIGHT },
+		{ name = "value", definition = common_field_defs.TYPE_HP },
 	},
 }
 
-common_field_defs.ARG_DEF_RANDOMIZATION_APPROACH = {
+common_field_defs.TYPE_RETREAT_COST_WEIGHTED = {
+	type = "tuple",
+	fields = {
+		{ name = "weight", definition = common_field_defs.TYPE_WEIGHT },
+		{ name = "value", definition = common_field_defs.TYPE_RETREAT_COST },
+	},
+}
+
+
+-------------------- HP / retreat custom pool schemas --------------------
+
+common_field_defs.TYPE_LIST_HP_WEIGHTED = {
+	type = "list",
+	elementDefinition = common_field_defs.TYPE_HP_WEIGHTED,
+}
+
+common_field_defs.TYPE_LIST_RETREAT_COST_WEIGHTED = {
+	type = "list",
+	elementDefinition = common_field_defs.TYPE_RETREAT_COST_WEIGHTED,
+}
+
+common_field_defs.TYPE_TABLE_EVO_STAGE_TO_HP_WEIGHTED_LIST = {
+	type = "table",
+	keyDefinition = common_field_defs.TYPE_EVO_STAGE,
+	valueDefinition = common_field_defs.TYPE_LIST_HP_WEIGHTED,
+}
+
+common_field_defs.TYPE_TABLE_EVO_STAGE_TO_RETREAT_COST_WEIGHTED_LIST = {
+	type = "table",
+	keyDefinition = common_field_defs.TYPE_EVO_STAGE,
+	valueDefinition = common_field_defs.TYPE_LIST_RETREAT_COST_WEIGHTED,
+}
+
+common_field_defs.TYPE_HP_POOLS_BY_EVO_STAGE = common_field_defs.TYPE_TABLE_EVO_STAGE_TO_HP_WEIGHTED_LIST
+
+common_field_defs.TYPE_RETREAT_POOLS_BY_EVO_STAGE = common_field_defs
+		.TYPE_TABLE_EVO_STAGE_TO_RETREAT_COST_WEIGHTED_LIST
+
+common_field_defs.TYPE_HP_POOLS_BY_MAX_STAGE_AND_STAGE = {
+	type = "table",
+	keyDefinition = common_field_defs.TYPE_EVO_LINE_STAGES,
+	valueDefinition = common_field_defs.TYPE_TABLE_EVO_STAGE_TO_HP_WEIGHTED_LIST,
+}
+
+common_field_defs.TYPE_RETREAT_POOLS_BY_MAX_STAGE_AND_STAGE = {
+	type = "table",
+	keyDefinition = common_field_defs.TYPE_EVO_LINE_STAGES,
+	valueDefinition = common_field_defs.TYPE_TABLE_EVO_STAGE_TO_RETREAT_COST_WEIGHTED_LIST,
+}
+
+
+-------------------- Weighted key tables (fixed keys) --------------------
+
+common_field_defs.TYPE_TABLE_WEIGHTS_BRANCHING_BASE = {
+	type = "table",
+	keyDefinition = {
+		type = "string",
+		constraint = {
+			type = "enum",
+			values = enums_def.BRANCHING_BASE_KEYS,
+		},
+	},
+	valueDefinition = common_field_defs.TYPE_ZEROABLE_WEIGHT,
+	fixedKeys = enums_def.BRANCHING_BASE_KEYS,
+}
+
+common_field_defs.TYPE_TABLE_WEIGHTS_BRANCH_ROOT = {
+	type = "table",
+	keyDefinition = {
+		type = "string",
+		constraint = {
+			type = "enum",
+			values = enums_def.BRANCH_ROOT_KEYS,
+		},
+	},
+	valueDefinition = common_field_defs.TYPE_ZEROABLE_WEIGHT,
+	fixedKeys = enums_def.BRANCH_ROOT_KEYS,
+}
+
+common_field_defs.TYPE_TABLE_WEIGHTS_INTER_BRANCH = {
+	type = "table",
+	keyDefinition = {
+		type = "string",
+		constraint = {
+			type = "enum",
+			values = enums_def.INTER_BRANCH_KEYS,
+		},
+	},
+	valueDefinition = common_field_defs.TYPE_ZEROABLE_WEIGHT,
+	fixedKeys = enums_def.INTER_BRANCH_KEYS,
+}
+
+common_field_defs.TYPE_TABLE_WEIGHTS_ENERGY_TYPE = {
+	type = "table",
+	keyDefinition = {
+		type = "enum",
+		constraint = "EnergyType",
+		exclude = { enums_def.ENERGY_TYPE_UNUSED },
+	},
+	valueDefinition = common_field_defs.TYPE_ZEROABLE_WEIGHT,
+	fixedKeys = enums_def.ENERGY_TYPE_KEYS,
+}
+
+
+-------------------- Stage grouping (schema + args) --------------------
+
+common_field_defs.TYPE_STAGE_GROUPING = {
+	type = "enum",
+	constraint = "StageGrouping",
+}
+
+-- default ALL_TOGETHER. use TYPE_STAGE_GROUPING_BY_STAGE when BY_STAGE is the module default
+common_field_defs.TYPE_STAGE_GROUPING_ALL_TOGETHER = {
+	name = "grouping",
+	displayName = "Evo Stage Grouping",
+	description = "How source values are grouped into pools. 'All Together' uses a single pool. 'By Stage' groups by"
+			.. " the card's evolution stage.",
+	definition = {
+		type = common_field_defs.TYPE_STAGE_GROUPING.type,
+		constraint = common_field_defs.TYPE_STAGE_GROUPING.constraint,
+		exclude = { enums_def.STAGE_GROUPING_BY_STAGE_AND_MAX_STAGE },
+	},
+	default = enums_def.STAGE_GROUPING_ALL_TOGETHER,
+}
+
+common_field_defs.TYPE_STAGE_GROUPING_BY_STAGE = {
+	name = common_field_defs.TYPE_STAGE_GROUPING_ALL_TOGETHER.name,
+	displayName = common_field_defs.TYPE_STAGE_GROUPING_ALL_TOGETHER.displayName,
+	description = common_field_defs.TYPE_STAGE_GROUPING_ALL_TOGETHER.description,
+	definition = common_field_defs.TYPE_STAGE_GROUPING_ALL_TOGETHER.definition,
+	default = enums_def.STAGE_GROUPING_BY_STAGE,
+}
+
+common_field_defs.TYPE_EVO_LINE_STAGE_GROUPING = {
+	name = "grouping",
+	displayName = "Evo Stage Grouping",
+	description = "By Stage And Max Stage keeps names and shuffles who they evolve from."
+			.. " By Stage keeps line shape and stage but shuffles cards within each stage."
+			.. " All Together keeps line shape but ignores stage when picking and changes stage"
+			.. " appropriately.",
+	definition = common_field_defs.TYPE_STAGE_GROUPING,
+	default = enums_def.STAGE_GROUPING_BY_STAGE_AND_MAX_STAGE,
+}
+
+
+-------------------- Type pool scope (schema + args) --------------------
+
+common_field_defs.TYPE_WITHIN_TYPE_SCOPE = {
+	type = "string",
+	constraint = {
+		type = "enum",
+		values = {
+			enums_def.TYPE_POOL_ALL_TOGETHER,
+			enums_def.TYPE_POOL_WITHIN_TYPE,
+			enums_def.TYPE_POOL_WITHIN_SUBTYPE,
+		},
+	},
+}
+
+common_field_defs.TYPE_WITHIN_TYPE_SCOPE_NO_ALL_TOGETHER = {
+	type = "string",
+	constraint = {
+		type = "enum",
+		values = {
+			enums_def.TYPE_POOL_WITHIN_TYPE,
+			enums_def.TYPE_POOL_WITHIN_SUBTYPE,
+		},
+	},
+}
+
+common_field_defs.TYPE_WITHIN_TYPE = {
+	name = "withinType",
+	displayName = "Type Pool Scope",
+	description = "'All Together' pools every card together."
+			.. " 'Within Type' pools by cards' energy types."
+			.. " 'Within Subtype' pools combining each card's energy type with its weakness and resistance.",
+	definition = common_field_defs.TYPE_WITHIN_TYPE_SCOPE,
+	default = enums_def.TYPE_POOL_ALL_TOGETHER,
+}
+
+-- Custom within-type evo lines always pool by type. Subtype adds weakness/resistance to the bucket.
+common_field_defs.TYPE_WITHIN_TYPE_NO_ALL_TOGETHER = {
+	name = common_field_defs.TYPE_WITHIN_TYPE.name,
+	displayName = common_field_defs.TYPE_WITHIN_TYPE.displayName,
+	description = "'Within Type' pools by cards' energy types."
+			.. " 'Within Subtype' pools combining each card's energy type with its weakness and resistance.",
+	definition = common_field_defs.TYPE_WITHIN_TYPE_SCOPE_NO_ALL_TOGETHER,
+	default = enums_def.TYPE_POOL_WITHIN_TYPE,
+}
+
+
+-------------------- Common rom-pool module arguments --------------------
+
+common_field_defs.TYPE_RANDOMIZATION_APPROACH = {
 	name = "approach",
 	displayName = "Randomization Approach",
 	description = "How values are drawn from the pool. Fully random can result in repeated values or disproportional"
@@ -55,7 +264,7 @@ common_field_defs.ARG_DEF_RANDOMIZATION_APPROACH = {
 	default = enums_def.RANDOMIZATION_APPROACH_MINIMIZE_REPEATS,
 }
 
-common_field_defs.ARG_DEF_SOURCE = {
+common_field_defs.TYPE_SOURCE = {
 	name = "source",
 	displayName = "Pool Source",
 	description = "Which card set supplies values for the randomization pool",
@@ -66,7 +275,7 @@ common_field_defs.ARG_DEF_SOURCE = {
 	default = enums_def.DATA_SOURCE_ROM,
 }
 
-common_field_defs.ARG_DEF_DUPLICATES = {
+common_field_defs.TYPE_DUPLICATES = {
 	name = "duplicates",
 	displayName = "Duplicate Handling",
 	description = "Whether duplicate pool values are kept (weighted by frequency) or reduced to one of each",
@@ -77,53 +286,10 @@ common_field_defs.ARG_DEF_DUPLICATES = {
 	default = enums_def.DUPLICATE_HANDLING_KEEP,
 }
 
-common_field_defs.ARG_DEF_NO_DUPLICATE_MOVE_NAMES = {
-	name = "noDuplicateMoveNames",
-	displayName = "Prevent Duplicate Move Names per Card",
-	description = "When enabled, a monster card will not receive the same move name on two different slots",
-	definition = {
-		type = "boolean",
-	},
-	default = true,
-}
 
--- default ALL_TOGETHER. use ARG_DEF_STAGE_GROUPING_BY_STAGE when BY_STAGE is the module default
-common_field_defs.ARG_DEF_STAGE_GROUPING_ALL_TOGETHER = {
-	name = "grouping",
-	displayName = "Evo Stage Grouping",
-	description = "How source values are grouped into pools. 'All Together' uses a single pool. 'By Stage' groups by"
-			.. " the card's evolution stage.",
-	definition = {
-		type = "enum",
-		constraint = "StageGrouping",
-		exclude = { enums_def.STAGE_GROUPING_BY_STAGE_AND_MAX_STAGE },
-	},
-	default = enums_def.STAGE_GROUPING_ALL_TOGETHER,
-}
+-------------------- Move module arguments --------------------
 
-common_field_defs.ARG_DEF_STAGE_GROUPING_BY_STAGE = {
-	name = common_field_defs.ARG_DEF_STAGE_GROUPING_ALL_TOGETHER.name,
-	displayName = common_field_defs.ARG_DEF_STAGE_GROUPING_ALL_TOGETHER.displayName,
-	description = common_field_defs.ARG_DEF_STAGE_GROUPING_ALL_TOGETHER.description,
-	definition = common_field_defs.ARG_DEF_STAGE_GROUPING_ALL_TOGETHER.definition,
-	default = enums_def.STAGE_GROUPING_BY_STAGE,
-}
-
-common_field_defs.ARG_DEF_EVO_LINE_STAGE_GROUPING = {
-	name = "grouping",
-	displayName = "Evo Stage Grouping",
-	description = "By Stage And Max Stage keeps names and shuffles who they evolve from."
-			.. " By Stage keeps line shape and stage but shuffles cards within each stage."
-			.. " All Together keeps line shape but ignores stage when picking and changes stage"
-			.. " appropriately.",
-	definition = {
-		type = "enum",
-		constraint = "StageGrouping",
-	},
-	default = enums_def.STAGE_GROUPING_BY_STAGE_AND_MAX_STAGE,
-}
-
-common_field_defs.ARG_DEF_MOVE_KIND = {
+common_field_defs.TYPE_MOVE_KIND = {
 	name = "moveKind",
 	displayName = "Moves To Randomize",
 	description = "'All Moves' randomizes attacks and powers together. 'Attacks' and 'Powers' keep each kind on its"
@@ -135,46 +301,44 @@ common_field_defs.ARG_DEF_MOVE_KIND = {
 	default = enums_def.MOVE_KIND_ALL_MOVES,
 }
 
-common_field_defs.ARG_DEF_WITHIN_TYPE = {
-	name = "withinType",
-	displayName = "Type Pool Scope",
-	description = "'All Together' pools every card together."
-			.. " 'Within Type' pools by cards' energy types."
-			.. " 'Within Subtype' pools combining each card's energy type with its weakness and resistance.",
+common_field_defs.TYPE_NO_DUPLICATE_MOVE_NAMES = {
+	name = "noDuplicateMoveNames",
+	displayName = "Prevent Duplicate Move Names per Card",
+	description = "When enabled, a monster card will not receive the same move name on two different slots",
 	definition = {
-		type = "string",
-		constraint = {
-			type = "enum",
-			values = {
-				enums_def.TYPE_POOL_ALL_TOGETHER,
-				enums_def.TYPE_POOL_WITHIN_TYPE,
-				enums_def.TYPE_POOL_WITHIN_SUBTYPE,
-			},
-		},
+		type = "boolean",
 	},
-	default = enums_def.TYPE_POOL_ALL_TOGETHER,
+	default = true,
 }
 
--- Custom within-type evo lines always pool by type. Subtype adds weakness/resistance to the bucket.
-common_field_defs.ARG_DEF_WITHIN_TYPE_NO_ALL_TOGETHER = {
-	name = "withinType",
-	displayName = "Type Pool Scope",
-	description = "'Within Type' pools by cards' energy types."
-			.. " 'Within Subtype' pools combining each card's energy type with its weakness and resistance.",
-	definition = {
-		type = "string",
-		constraint = {
-			type = "enum",
-			values = {
-				enums_def.TYPE_POOL_WITHIN_TYPE,
-				enums_def.TYPE_POOL_WITHIN_SUBTYPE,
-			},
-		},
+
+-------------------- Custom evo line schemas --------------------
+
+-- Single evo line shape: per-stage counts (BASIC count is fixed to 1 in the UI).
+common_field_defs.TYPE_CUSTOM_EVO_LINE_COUNTS = {
+	type = "table",
+	keyDefinition = common_field_defs.TYPE_EVO_STAGE,
+	valueDefinition = common_field_defs.TYPE_EVO_LINE_STAGE_COUNT,
+	fixedKeys = {
+		enums_def.EVO_STAGE_BASIC,
+		enums_def.EVO_STAGE_STAGE_1,
+		enums_def.EVO_STAGE_STAGE_2,
 	},
-	default = enums_def.TYPE_POOL_WITHIN_TYPE,
+	fixedValues = { [enums_def.EVO_STAGE_BASIC] = 1 },
 }
 
-common_field_defs.ARG_DEF_EXCLUDE_TRAINERS_FROM_EVO_LINES = {
+common_field_defs.TYPE_CUSTOM_WEIGHTED_EVO_LINE = {
+	type = "tuple",
+	fields = {
+		{ name = "weight", definition = common_field_defs.TYPE_WEIGHT },
+		{ name = "evoLine", definition = common_field_defs.TYPE_CUSTOM_EVO_LINE_COUNTS },
+	},
+}
+
+
+-------------------- Custom evo line module arguments --------------------
+
+common_field_defs.TYPE_EXCLUDE_TRAINERS_FROM_EVO_LINES = {
 	name = "excludeTrainerProxies",
 	displayName = "Exclude Trainers from Evo Lines",
 	description = "When enabled, playable trainer will not be included in any evo line but will always be BASIC only"
@@ -185,32 +349,11 @@ common_field_defs.ARG_DEF_EXCLUDE_TRAINERS_FROM_EVO_LINES = {
 	default = false,
 }
 
-common_field_defs.KEY_DEF_EVO_STAGE = {
-	type = "enum",
-	constraint = "EvoStage",
-	exclude = { enums_def.EVO_STAGE_STAGE_2_WITHOUT_STAGE_1 },
-}
-
-common_field_defs.KEY_DEF_EVO_LINE_STAGES = {
-	type = "enum",
-	constraint = "NumEvoStages",
-	exclude = { enums_def.EVO_STAGE_STAGE_2_WITHOUT_STAGE_1 },
-}
-
-common_field_defs.ARG_DEF_TYPE_WEIGHTS = {
+common_field_defs.TYPE_ENERGY_TYPE_WEIGHTS = {
 	name = "typeWeights",
 	displayName = "Type Weights",
 	description = "Weights for each monster energy type in the randomization pool",
-	definition = {
-		type = "table",
-		keyDefinition = {
-			type = "enum",
-			constraint = "EnergyType",
-			exclude = { enums_def.ENERGY_TYPE_UNUSED },
-		},
-		valueDefinition = common_field_defs.TYPE_DEF_ZEROABLE_WEIGHT,
-		fixedKeys = enums_def.ENERGY_TYPE_KEYS,
-	},
+	definition = common_field_defs.TYPE_TABLE_WEIGHTS_ENERGY_TYPE,
 	-- even spread except colorless a bit higher. not 2:3 so minimize reuse has room to vary
 	default = {
 		[enums_def.ENERGY_TYPE_FIRE] = 4,
@@ -223,63 +366,26 @@ common_field_defs.ARG_DEF_TYPE_WEIGHTS = {
 	},
 }
 
-common_field_defs.ARG_DEF_EVO_LINE_BRANCHING_BASES_COLORLESS = {
+common_field_defs.TYPE_EVO_LINE_BRANCHING_BASES_COLORLESS = {
 	name = "branchingBasesColorless",
 	displayName = "Branching Base Type",
 	description = "When a line branches, whether shared cards before the branch are forced to Colorless"
 			.. " or can be any energy type",
-	definition = {
-		type = "table",
-		keyDefinition = {
-			type = "string",
-			constraint = {
-				type = "enum",
-				values = {
-					enums_def.BRANCHING_BASE_COLORLESS,
-					enums_def.BRANCHING_BASE_ANY_TYPE,
-				},
-			},
-		},
-		valueDefinition = common_field_defs.TYPE_DEF_ZEROABLE_WEIGHT,
-		fixedKeys = {
-			enums_def.BRANCHING_BASE_COLORLESS,
-			enums_def.BRANCHING_BASE_ANY_TYPE,
-		},
-	},
+	definition = common_field_defs.TYPE_TABLE_WEIGHTS_BRANCHING_BASE,
 	default = {
 		[enums_def.BRANCHING_BASE_COLORLESS] = 3,
 		[enums_def.BRANCHING_BASE_ANY_TYPE] = 1,
 	},
 }
 
-
-common_field_defs.ARG_DEF_EVO_LINE_BRANCH_ROOT_CONSISTENCY = {
+common_field_defs.TYPE_EVO_LINE_BRANCH_ROOT_CONSISTENCY = {
 	name = "branchRootConsistency",
 	displayName = "Branch Root Type Consistency",
 	description = "Whether at least one branch should match the basic's energy type or not. `Unbiased` means it does"
 			.. " not consider this when selecting types, `Match Branch Root` means that at least one branch will"
 			.. " match the branch root line, `Avoid Branch Root` means that all branches will"
 			.. " try to be a different type than the branch root",
-	definition = {
-		type = "table",
-		keyDefinition = {
-			type = "string",
-			constraint = {
-				type = "enum",
-				values = {
-					enums_def.BRANCH_ROOT_UNBIASED,
-					enums_def.BRANCH_ROOT_MATCH,
-					enums_def.BRANCH_ROOT_AVOID,
-				},
-			},
-		},
-		valueDefinition = common_field_defs.TYPE_DEF_ZEROABLE_WEIGHT,
-		fixedKeys = {
-			enums_def.BRANCH_ROOT_UNBIASED,
-			enums_def.BRANCH_ROOT_MATCH,
-			enums_def.BRANCH_ROOT_AVOID,
-		},
-	},
+	definition = common_field_defs.TYPE_TABLE_WEIGHTS_BRANCH_ROOT,
 	default = {
 		[enums_def.BRANCH_ROOT_UNBIASED] = 2,
 		[enums_def.BRANCH_ROOT_MATCH] = 7,
@@ -287,8 +393,7 @@ common_field_defs.ARG_DEF_EVO_LINE_BRANCH_ROOT_CONSISTENCY = {
 	},
 }
 
-
-common_field_defs.ARG_DEF_EVO_LINE_INTER_BRANCH_TYPES = {
+common_field_defs.TYPE_EVO_LINE_INTER_BRANCH_TYPES = {
 	name = "interBranchTypes",
 	displayName = "Inter Branch Types",
 	description = "When selecting types for a  (after the first one), will it choose the same type as a branch or "
@@ -296,26 +401,7 @@ common_field_defs.ARG_DEF_EVO_LINE_INTER_BRANCH_TYPES = {
 			.. " `Unbiased` means that it does not consider other branches when selecting types."
 			.. " `Match` means it will choose the same type as another branch."
 			.. " `Different` means it will choose a type not currently used by another branch.",
-	definition = {
-		type = "table",
-		keyDefinition = {
-			type = "string",
-			constraint = {
-				type = "enum",
-				values = {
-					enums_def.INTER_BRANCH_UNBIASED,
-					enums_def.INTER_BRANCH_MATCH,
-					enums_def.INTER_BRANCH_DIFFER,
-				},
-			},
-		},
-		valueDefinition = common_field_defs.TYPE_DEF_ZEROABLE_WEIGHT,
-		fixedKeys = {
-			enums_def.INTER_BRANCH_UNBIASED,
-			enums_def.INTER_BRANCH_MATCH,
-			enums_def.INTER_BRANCH_DIFFER,
-		},
-	},
+	definition = common_field_defs.TYPE_TABLE_WEIGHTS_INTER_BRANCH,
 	default = {
 		[enums_def.INTER_BRANCH_UNBIASED] = 2,
 		[enums_def.INTER_BRANCH_MATCH] = 1,
@@ -323,42 +409,7 @@ common_field_defs.ARG_DEF_EVO_LINE_INTER_BRANCH_TYPES = {
 	},
 }
 
-
--- Definition for a single evo line definition containing the counts
--- for each stage. All stages are displayed even if 0 and BASIC is fixed
--- to 1 (vanilla limitation that we can't converge evos but only divergent
--- ones due to single preEvo name. Display it anyways for clarity)
-common_field_defs.TYPE_DEF_CUSTOM_EVO_LINE_COUNTS = {
-	type = "table",
-	keyDefinition = common_field_defs.KEY_DEF_EVO_STAGE,
-	valueDefinition = {
-		type = "int",
-		constraint = { type = "range", min = 0, max = 100 },
-	},
-	fixedKeys = {
-		enums_def.EVO_STAGE_BASIC,
-		enums_def.EVO_STAGE_STAGE_1,
-		enums_def.EVO_STAGE_STAGE_2,
-	},
-	fixedValues = { [enums_def.EVO_STAGE_BASIC] = 1 },
-}
-
--- Single weighted evo line entry
-common_field_defs.TYPE_DEF_CUSTOM_WEIGHTED_EVO_LINE = {
-	type = "tuple",
-	fields = {
-		{
-			name = "weight",
-			definition = {
-				type = "int",
-				constraint = { type = "range", min = 1, max = 100 },
-			},
-		},
-		{ name = "evoLine", definition = common_field_defs.TYPE_DEF_CUSTOM_EVO_LINE_COUNTS },
-	},
-}
-
-common_field_defs.ARG_DEF_EVO_LINE_POOL = {
+common_field_defs.TYPE_EVO_LINE_POOL = {
 	name = "evoLinePool",
 	displayName = "Evoution Lines Pool",
 	description = "Weighted evolution lines. Each evo line lists how many cards appear at STAGE_1 and"
@@ -372,7 +423,7 @@ common_field_defs.ARG_DEF_EVO_LINE_POOL = {
 			.. " of each stage are left.",
 	definition = {
 		type = "list",
-		elementDefinition = common_field_defs.TYPE_DEF_CUSTOM_WEIGHTED_EVO_LINE,
+		elementDefinition = common_field_defs.TYPE_CUSTOM_WEIGHTED_EVO_LINE,
 	},
 	-- Semi arbitrary but fairly similar to the rom values but with some more
 	-- branches just for funsies
@@ -457,6 +508,74 @@ common_field_defs.ARG_DEF_EVO_LINE_POOL = {
 			},
 		},
 	},
+}
+
+
+-------------------- Fix evo line (schema + args) --------------------
+
+common_field_defs.TYPE_FIX_EVO_LINE_MODE = {
+	type = "string",
+	constraint = {
+		type = "enum",
+		values = {
+			enums_def.FIX_EVO_LINE_MODE_MATCH_PREVIOUS,
+			enums_def.FIX_EVO_LINE_MODE_REDISTRIBUTE,
+		},
+	},
+}
+
+common_field_defs.TYPE_FIX_EVO_LINE_BRANCH_HANDLING_SCOPE = {
+	type = "string",
+	constraint = {
+		type = "enum",
+		values = enums_def.BRANCH_HANDLING_KEYS,
+	},
+}
+
+common_field_defs.TYPE_FIX_EVO_LINE_BRANCH_HANDLING_SCOPE_NO_SEPARATE = {
+	type = "string",
+	constraint = {
+		type = "enum",
+		values = enums_def.BRANCH_HANDLING_KEYS_NO_SEPARATE,
+	},
+}
+
+common_field_defs.TYPE_FIX_EVO_LINE_MODE_HP = {
+	name = "mode",
+	displayName = "Mode",
+	description = "'Match Previous' raises later stage cards HP to the highest HP seen in earlier stages."
+			.. " 'Redistribute' swaps around existing HPs so existing values are kept when possible",
+	definition = common_field_defs.TYPE_FIX_EVO_LINE_MODE,
+	default = enums_def.FIX_EVO_LINE_MODE_REDISTRIBUTE,
+}
+
+common_field_defs.TYPE_FIX_EVO_LINE_MODE_RETREAT_COST = {
+	name = common_field_defs.TYPE_FIX_EVO_LINE_MODE_HP.name,
+	displayName = common_field_defs.TYPE_FIX_EVO_LINE_MODE_HP.displayName,
+	description = "'Match Previous' raises later stage cards retreat cost to the highest retreat cost seen in"
+			.. " earlier stages. 'Redistribute' swaps around existing retreat costs so existing values are kept when"
+			.. " possible",
+	definition = common_field_defs.TYPE_FIX_EVO_LINE_MODE,
+	default = enums_def.FIX_EVO_LINE_MODE_REDISTRIBUTE,
+}
+
+common_field_defs.TYPE_FIX_EVO_LINE_BRANCH_HANDLING = {
+	name = "branchHandling",
+	displayName = "Branch Handling",
+	description = "'All Together' orders by stage across the whole line. 'Individual Branches' makes each branch"
+			.. " path consistent (shared root plus that branch) without comparing across branches."
+			.. " 'Separate Branches' fixes shared roots and each branch tips with no continuity between them.",
+	definition = common_field_defs.TYPE_FIX_EVO_LINE_BRANCH_HANDLING_SCOPE,
+	default = enums_def.BRANCH_HANDLING_ALL_TOGETHER,
+}
+
+common_field_defs.TYPE_FIX_EVO_LINE_BRANCH_HANDLING_NO_SEPARATE = {
+	name = common_field_defs.TYPE_FIX_EVO_LINE_BRANCH_HANDLING.name,
+	displayName = common_field_defs.TYPE_FIX_EVO_LINE_BRANCH_HANDLING.displayName,
+	description = "'All Together' orders by stage across the whole line. 'Individual Branches' makes each branch"
+			.. " path consistent (shared root plus that branch) without comparing across branches.",
+	definition = common_field_defs.TYPE_FIX_EVO_LINE_BRANCH_HANDLING_SCOPE_NO_SEPARATE,
+	default = enums_def.BRANCH_HANDLING_ALL_TOGETHER,
 }
 
 

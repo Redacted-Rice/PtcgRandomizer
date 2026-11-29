@@ -20,12 +20,12 @@ module = {
 		{ name = "evoLineMaxStage", type = "EvolutionStage" },
 	},
 	arguments = {
-		common_field_defs.ARG_DEF_SOURCE,
-		common_field_defs.ARG_DEF_DUPLICATES,
-		common_field_defs.ARG_DEF_RANDOMIZATION_APPROACH,
-		common_field_defs.ARG_DEF_MOVE_KIND,
-		common_field_defs.ARG_DEF_WITHIN_TYPE,
-		common_field_defs.ARG_DEF_NO_DUPLICATE_MOVE_NAMES,
+		common_field_defs.TYPE_SOURCE,
+		common_field_defs.TYPE_DUPLICATES,
+		common_field_defs.TYPE_RANDOMIZATION_APPROACH,
+		common_field_defs.TYPE_MOVE_KIND,
+		common_field_defs.TYPE_WITHIN_TYPE,
+		common_field_defs.TYPE_NO_DUPLICATE_MOVE_NAMES,
 	},
 	execute = function(args)
 		return module.randomizeMoves(args)
