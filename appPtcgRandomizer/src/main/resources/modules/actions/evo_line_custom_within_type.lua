@@ -34,7 +34,7 @@ module = {
 		common_field_defs.TYPE_EVO_LINE_BRANCH_ROOT_CONSISTENCY,
 		common_field_defs.TYPE_EVO_LINE_INTER_BRANCH_TYPES,
 		common_field_defs.TYPE_EVO_LINE_POOL,
-		common_field_defs.TYPE_EXCLUDE_TRAINERS_FROM_EVO_LINES,
+		common_field_defs.TYPE_EVO_LINE_EXCLUDE_TRAINERS,
 	},
 	execute = function(args)
 		return module.randomizeEvoLinesWithinType(args)

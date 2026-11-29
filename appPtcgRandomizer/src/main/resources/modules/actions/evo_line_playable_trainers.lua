@@ -38,7 +38,7 @@ function module.fixPlayableTrainers(args)
 				"evo_line_playable_trainers", " of proxy " .. modifiedProxyName)
 	end)
 
-	evo_line_randomize_utils.syncEvoAiData(modified)
+	evo_line_randomize_utils.syncEvoAIData(modified)
 end
 
 return module

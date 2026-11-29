@@ -1,5 +1,5 @@
 local common_field_defs = require("modules.util.common_field_defs")
-local enums_def = require("modules.util.enums_def")
+local enum_defs = require("modules.util.enum_defs")
 local pool_utils = require("modules.util.pool_utils")
 
 local module
@@ -29,7 +29,7 @@ function module.randomizeNumMoves(args)
 	local targets = context.modified.cards:getRandomizableMonsterCards()
 	local options = pool_utils.poolOptionsForCardSource(args)
 
-	if args.grouping == enums_def.STAGE_GROUPING_BY_STAGE then
+	if args.grouping == enum_defs.STAGE_GROUPING_BY_STAGE then
 		pool_utils.buildGroupedPool(sourceCards, "stage", "getNumMoves", args.duplicates):
 			useToRandomize(targets, "stage", "setNumMoves", options)
 	else

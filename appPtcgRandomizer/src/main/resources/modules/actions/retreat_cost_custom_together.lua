@@ -19,7 +19,7 @@ module = {
 			name = "retreatPool",
 			displayName = "Retreat Cost Pool",
 			description = "Shared weighted retreat cost values used for every card",
-			definition = common_field_defs.TYPE_LIST_RETREAT_COST_WEIGHTED,
+			definition = common_field_defs.TYPE_RETREAT_COST_WEIGHTED_LIST,
 			default = {
 				{ weight = 1, value = 0 },
 				{ weight = 5, value = 1 },

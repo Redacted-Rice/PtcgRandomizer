@@ -38,7 +38,7 @@ function module.fixBranchingEvoLines(args)
 				"evo_line_remove_branching", " of branching card " .. modifiedBranchingName)
 	end)
 
-	evo_line_randomize_utils.syncEvoAiData(modified)
+	evo_line_randomize_utils.syncEvoAIData(modified)
 end
 
 return module

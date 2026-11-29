@@ -1,4 +1,4 @@
-local enums_def = require("modules.util.enums_def")
+local enum_defs = require("modules.util.enum_defs")
 local randomizer = require("randomizer")
 
 local module
@@ -21,9 +21,9 @@ module = {
 			definition = {
 				type = "enum",
 				constraint = "EnergyType",
-				exclude = { enums_def.ENERGY_TYPE_COLORLESS, enums_def.ENERGY_TYPE_UNUSED },
+				exclude = { enum_defs.ENERGY_TYPE_COLORLESS, enum_defs.ENERGY_TYPE_UNUSED },
 			},
-			default = enums_def.ENERGY_TYPE_FIRE,
+			default = enum_defs.ENERGY_TYPE_FIRE,
 		},
 	},
 	execute = function(args)
