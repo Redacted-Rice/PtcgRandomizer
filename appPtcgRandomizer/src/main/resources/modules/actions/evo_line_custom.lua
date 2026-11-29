@@ -27,7 +27,7 @@ module = {
 		common_field_defs.TYPE_RANDOMIZATION_APPROACH,
 		common_field_defs.TYPE_EVO_LINE_STAGE_GROUPING,
 		common_field_defs.TYPE_EVO_LINE_POOL,
-		common_field_defs.TYPE_EXCLUDE_TRAINERS_FROM_EVO_LINES,
+		common_field_defs.TYPE_EVO_LINE_EXCLUDE_TRAINERS,
 	},
 	execute = function(args)
 		return module.randomizeCustomEvoLines(args)

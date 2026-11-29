@@ -1,6 +1,6 @@
 local randomizer = require("randomizer")
 local common_field_defs = require("modules.util.common_field_defs")
-local enums_def = require("modules.util.enums_def")
+local enum_defs = require("modules.util.enum_defs")
 local pool_utils = require("modules.util.pool_utils")
 local move_utils = require("modules.util.move_utils")
 
@@ -25,7 +25,7 @@ module = {
 		common_field_defs.TYPE_RANDOMIZATION_APPROACH,
 		common_field_defs.TYPE_MOVE_KIND,
 		common_field_defs.TYPE_WITHIN_TYPE,
-		common_field_defs.TYPE_NO_DUPLICATE_MOVE_NAMES,
+		common_field_defs.TYPE_MOVE_NO_DUPLICATE_NAMES,
 	},
 	execute = function(args)
 		return module.randomizeMoves(args)
@@ -33,7 +33,7 @@ module = {
 }
 
 function module.randomizeMoves(args)
-	if args.moveKind == enums_def.MOVE_KIND_POWERS then
+	if args.moveKind == enum_defs.MOVE_KIND_POWERS then
 		randomizer.changedetector.pushMoveChangeDisplay({ "name" })
 	else
 		randomizer.changedetector.pushMoveChangeDisplay({ "name", "energyCost", "damage" })

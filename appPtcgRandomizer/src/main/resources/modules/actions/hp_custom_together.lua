@@ -19,7 +19,7 @@ module = {
 			name = "hpPool",
 			displayName = "HP Pool",
 			description = "Shared weighted HP values used for every card",
-			definition = common_field_defs.TYPE_LIST_HP_WEIGHTED,
+			definition = common_field_defs.TYPE_HP_WEIGHTED_LIST,
 			default = {
 				{ weight = 1, value = 30 },
 				{ weight = 2, value = 40 },

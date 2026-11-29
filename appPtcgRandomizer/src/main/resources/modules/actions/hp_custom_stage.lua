@@ -20,7 +20,7 @@ module = {
 			displayName = "HP Pools by Stage",
 			description = "Weighted HP values for each card's evolution stage. When randomizing it will take a value"
 							.. " from the pool that matches the current card's evolution stage",
-			definition = common_field_defs.TYPE_HP_POOLS_BY_EVO_STAGE,
+			definition = common_field_defs.TYPE_HP_WEIGHTED_POOL_BY_STAGE,
 			default = {
 				BASIC = {
 					{ weight = 1, value = 30 },

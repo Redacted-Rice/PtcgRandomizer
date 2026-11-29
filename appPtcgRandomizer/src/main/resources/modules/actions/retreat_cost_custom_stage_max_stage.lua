@@ -24,7 +24,7 @@ module = {
 			description = "Weighted retreat cost values keyed by the evolution line's max stage then card's evolution"
 							.. " stage. When randomizing it will pick the pool that matches the current cards max stage and"
 							.. " stage to pull a value from.",
-			definition = common_field_defs.TYPE_RETREAT_POOLS_BY_MAX_STAGE_AND_STAGE,
+			definition = common_field_defs.TYPE_RETREAT_COST_WEIGHTED_POOL_BY_MAX_STAGE_AND_STAGE,
 			default = {
 				BASIC = {
 					BASIC = {

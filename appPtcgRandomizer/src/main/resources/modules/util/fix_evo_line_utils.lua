@@ -2,7 +2,7 @@
 -- Supports branch aware grouping so branching lines can be fixed together,
 -- per branch path, or with no continuity between shared roots and branch tips.
 local branch_utils = require("modules.util.branch_utils")
-local enums_def = require("modules.util.enums_def")
+local enum_defs = require("modules.util.enum_defs")
 local randomizer = require("randomizer")
 
 local fix_evo_line_utils = {}
@@ -10,8 +10,8 @@ local fix_evo_line_utils = {}
 -- fieldName is the name of the field to fix, e.g. hp, retreatCost
 function fix_evo_line_utils.create(fieldName)
 	return {
-		cardWithExtreme = function(cards, maxNotMin)
-			return fix_evo_line_utils.cardWithExtreme(fieldName, cards, maxNotMin)
+		cardWithExtreme = function(cards, preferMax)
+			return fix_evo_line_utils.cardWithExtreme(fieldName, cards, preferMax)
 		end,
 		matchPrevious = function(line)
 			fix_evo_line_utils.matchPrevious(fieldName, line)
@@ -22,14 +22,14 @@ function fix_evo_line_utils.create(fieldName)
 		applyMode = function(cards, args)
 			return fix_evo_line_utils.applyMode(fieldName, cards, args)
 		end,
-		fixTogether = function(line, args)
-			fix_evo_line_utils.fixTogether(fieldName, line, args)
+		fixBranchAllTogether = function(line, args)
+			fix_evo_line_utils.fixBranchAllTogether(fieldName, line, args)
 		end,
-		fixSeparate = function(line, args)
-			fix_evo_line_utils.fixSeparate(fieldName, line, args)
+		fixBranchSeparate = function(line, args)
+			fix_evo_line_utils.fixBranchSeparate(fieldName, line, args)
 		end,
-		fixIndividual = function(line, args)
-			fix_evo_line_utils.fixIndividual(fieldName, line, args)
+		fixBranchIndividual = function(line, args)
+			fix_evo_line_utils.fixBranchIndividual(fieldName, line, args)
 		end,
 		fixLine = function(line, args)
 			fix_evo_line_utils.fixLine(fieldName, line, args)
@@ -45,14 +45,14 @@ end
 
 
 -- card in the list with the highest or lowest field value
-function fix_evo_line_utils.cardWithExtreme(fieldName, cards, maxNotMin)
+function fix_evo_line_utils.cardWithExtreme(fieldName, cards, preferMax)
 	local best = nil
 	cards:each(function(mc)
 		if best == nil then
 			best = mc
-		elseif maxNotMin and mc[fieldName] > best[fieldName] then
+		elseif preferMax and mc[fieldName] > best[fieldName] then
 			best = mc
-		elseif not maxNotMin and mc[fieldName] < best[fieldName] then
+		elseif not preferMax and mc[fieldName] < best[fieldName] then
 			best = mc
 		end
 	end)
@@ -110,7 +110,7 @@ function fix_evo_line_utils.applyMode(fieldName, cards, args)
 	if cards == nil or cards:isEmpty() then
 		return false
 	end
-	if args.mode == enums_def.FIX_EVO_LINE_MODE_REDISTRIBUTE then
+	if args.mode == enum_defs.FIX_EVO_LINE_MODE_REDISTRIBUTE then
 		return fix_evo_line_utils.redistribute(fieldName, cards)
 	end
 	fix_evo_line_utils.matchPrevious(fieldName, cards)
@@ -120,7 +120,7 @@ end
 -- Option 1: no continuity between different branch id sets. Cards that share
 -- the same evoBranchIds set (e.g. all {1,2} cards, all {1} cards) are evaluated
 -- together. Other sets are ignored for that pass.
-function fix_evo_line_utils.fixSeparate(fieldName, line, args)
+function fix_evo_line_utils.fixBranchSeparate(fieldName, line, args)
 	line:groupBy(function(mc)
 		return branch_utils.branchIdsKey(mc)
 	end):each(function(_, group)
@@ -131,7 +131,7 @@ end
 -- Option 2: each branch path (shared ancestors + that branch's cards) is
 -- made consistent independently. Cross branch stage values need not order.
 -- Branch order is shuffled so Redistribute does not always favor lower ids.
-function fix_evo_line_utils.fixIndividual(fieldName, line, args)
+function fix_evo_line_utils.fixBranchIndividual(fieldName, line, args)
 	local branchIds = branch_utils.branchIds(line)
 	if #branchIds == 0 then
 		logger.warn("No branch IDs found for line %s, resolving all together", line:map(function(mc)
@@ -149,19 +149,19 @@ function fix_evo_line_utils.fixIndividual(fieldName, line, args)
 end
 
 -- Option 3: one pool per stage across the whole evo line
-function fix_evo_line_utils.fixTogether(fieldName, line, args)
+function fix_evo_line_utils.fixBranchAllTogether(fieldName, line, args)
 	-- just call apply mode on the whole line
 	fix_evo_line_utils.applyMode(fieldName, line, args)
 end
 
 function fix_evo_line_utils.fixLine(fieldName, line, args)
-	local handling = args.branchHandling or fix_evo_line_utils.BRANCH_TOGETHER
-	if handling == fix_evo_line_utils.BRANCH_SEPARATE then
-		fix_evo_line_utils.fixSeparate(fieldName, line, args)
-	elseif handling == fix_evo_line_utils.BRANCH_INDIVIDUAL then
-		fix_evo_line_utils.fixIndividual(fieldName, line, args)
+	local handling = args.branchHandling or enum_defs.BRANCH_HANDLING_ALL_TOGETHER
+	if handling == enum_defs.BRANCH_HANDLING_SEPARATE then
+		fix_evo_line_utils.fixBranchSeparate(fieldName, line, args)
+	elseif handling == enum_defs.BRANCH_HANDLING_INDIVIDUAL then
+		fix_evo_line_utils.fixBranchIndividual(fieldName, line, args)
 	else
-		fix_evo_line_utils.fixTogether(fieldName, line, args)
+		fix_evo_line_utils.fixBranchAllTogether(fieldName, line, args)
 	end
 end
 
@@ -173,10 +173,5 @@ function fix_evo_line_utils.fixEvoLines(fieldName, args)
 		fix_evo_line_utils.fixLine(fieldName, line, args)
 	end)
 end
-
-
-fix_evo_line_utils.BRANCH_SEPARATE = enums_def.BRANCH_HANDLING_SEPARATE
-fix_evo_line_utils.BRANCH_INDIVIDUAL = enums_def.BRANCH_HANDLING_INDIVIDUAL
-fix_evo_line_utils.BRANCH_TOGETHER = enums_def.BRANCH_HANDLING_ALL_TOGETHER
 
 return fix_evo_line_utils
