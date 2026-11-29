@@ -14,20 +14,13 @@ module = {
 		PtcgRandomizer = "0.9.0",
 	},
 	arguments = {
-		common_field_defs.ARG_DEF_RANDOMIZATION_APPROACH,
+		common_field_defs.TYPE_RANDOMIZATION_APPROACH,
 		{
 			name = "retreatPools",
 			displayName = "Retreat Cost Pools by Stage",
 			description = "Weighted retreat cost values for each card's evolution stage. When randomizing it will take"
 							.. " a value from the pool that matches the current card's evolution stage",
-			definition = {
-				type = "table",
-				keyDefinition = common_field_defs.KEY_DEF_EVO_STAGE,
-				valueDefinition = {
-					type = "list",
-					elementDefinition = common_field_defs.TYPE_DEF_RETREAT_COST_WEIGHTED,
-				},
-			},
+			definition = common_field_defs.TYPE_RETREAT_POOLS_BY_EVO_STAGE,
 			default = {
 				BASIC = {
 					{ weight = 2, value = 0 },

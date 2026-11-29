@@ -14,15 +14,12 @@ module = {
 		PtcgRandomizer = "0.9.0",
 	},
 	arguments = {
-		common_field_defs.ARG_DEF_RANDOMIZATION_APPROACH,
+		common_field_defs.TYPE_RANDOMIZATION_APPROACH,
 		{
 			name = "retreatPool",
 			displayName = "Retreat Cost Pool",
 			description = "Shared weighted retreat cost values used for every card",
-			definition = {
-				type = "list",
-				elementDefinition = common_field_defs.TYPE_DEF_RETREAT_COST_WEIGHTED,
-			},
+			definition = common_field_defs.TYPE_LIST_RETREAT_COST_WEIGHTED,
 			default = {
 				{ weight = 1, value = 0 },
 				{ weight = 5, value = 1 },

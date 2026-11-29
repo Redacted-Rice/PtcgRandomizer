@@ -175,85 +175,8 @@ function fix_evo_line_utils.fixEvoLines(fieldName, args)
 end
 
 
--------------------- Argument defs -------------------------
-
-
--- fieldDisplayName is the display name of the field, e.g. HP, retreat cost (for mode arg text)
--- fieldDisplayPlural is the plural of the field display name, e.g. HPs, retreat costs (for mode
--- arg text)
-function fix_evo_line_utils.modeArg(fieldDisplayName, fieldDisplayPlural)
-	return {
-		name = "mode",
-		displayName = "Mode",
-		description = "'Match Previous' raises later stage cards " .. fieldDisplayName
-				.. " to the highest " .. fieldDisplayName .. " seen in earlier stages."
-				.. " 'Redistribute' swaps around existing " .. fieldDisplayPlural
-				.. " so existing values are kept when possible",
-		definition = {
-			type = "string",
-			constraint = {
-				type = "enum",
-				values = {
-					enums_def.FIX_EVO_LINE_MODE_MATCH_PREVIOUS,
-					enums_def.FIX_EVO_LINE_MODE_REDISTRIBUTE,
-				},
-			},
-		},
-		default = enums_def.FIX_EVO_LINE_MODE_REDISTRIBUTE,
-	}
-end
-
-
 fix_evo_line_utils.BRANCH_SEPARATE = enums_def.BRANCH_HANDLING_SEPARATE
 fix_evo_line_utils.BRANCH_INDIVIDUAL = enums_def.BRANCH_HANDLING_INDIVIDUAL
 fix_evo_line_utils.BRANCH_TOGETHER = enums_def.BRANCH_HANDLING_ALL_TOGETHER
-
-fix_evo_line_utils.BRANCH_HANDLING_ORDER = {
-	enums_def.BRANCH_HANDLING_ALL_TOGETHER,
-	enums_def.BRANCH_HANDLING_INDIVIDUAL,
-	enums_def.BRANCH_HANDLING_SEPARATE,
-}
-
-fix_evo_line_utils.BRANCH_HANDLING_DESCRIPTIONS = {
-	[enums_def.BRANCH_HANDLING_ALL_TOGETHER] = "'All Together' orders by stage across the whole line",
-	[enums_def.BRANCH_HANDLING_INDIVIDUAL] = "'Individual Branches' makes each branch path "
-			.. " consistent (shared root plus that branch) without comparing across branches",
-	[enums_def.BRANCH_HANDLING_SEPARATE] = "'Separate Branches' fixes shared roots and each branch"
-			.. " tips with no continuity between them",
-}
-
--- defaultValue: required default BRANCH_* value (must remain after excludes)
--- excludeValues: optional list of BRANCH_* constants to omit from the enum
-function fix_evo_line_utils.branchHandlingArg(defaultValue, excludeValues)
-	local excluded = {}
-	if excludeValues ~= nil then
-		for _, value in ipairs(excludeValues) do
-			excluded[value] = true
-		end
-	end
-
-	local values = {}
-	local descriptionParts = {}
-	for _, value in ipairs(fix_evo_line_utils.BRANCH_HANDLING_ORDER) do
-		if not excluded[value] then
-			table.insert(values, value)
-			table.insert(descriptionParts, fix_evo_line_utils.BRANCH_HANDLING_DESCRIPTIONS[value])
-		end
-	end
-
-	return {
-		name = "branchHandling",
-		displayName = "Branch Handling",
-		description = table.concat(descriptionParts, ". ") .. ".",
-		definition = {
-			type = "string",
-			constraint = {
-				type = "enum",
-				values = values,
-			},
-		},
-		default = defaultValue,
-	}
-end
 
 return fix_evo_line_utils

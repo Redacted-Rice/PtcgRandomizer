@@ -14,20 +14,13 @@ module = {
 		PtcgRandomizer = "0.9.0",
 	},
 	arguments = {
-		common_field_defs.ARG_DEF_RANDOMIZATION_APPROACH,
+		common_field_defs.TYPE_RANDOMIZATION_APPROACH,
 		{
 			name = "hpPools",
 			displayName = "HP Pools by Stage",
 			description = "Weighted HP values for each card's evolution stage. When randomizing it will take a value"
 							.. " from the pool that matches the current card's evolution stage",
-			definition = {
-				type = "table",
-				keyDefinition = common_field_defs.KEY_DEF_EVO_STAGE,
-				valueDefinition = {
-					type = "list",
-					elementDefinition = common_field_defs.TYPE_DEF_HP_WEIGHTED,
-				},
-			},
+			definition = common_field_defs.TYPE_HP_POOLS_BY_EVO_STAGE,
 			default = {
 				BASIC = {
 					{ weight = 1, value = 30 },

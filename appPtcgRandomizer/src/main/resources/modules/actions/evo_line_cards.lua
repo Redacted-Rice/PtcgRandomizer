@@ -24,9 +24,9 @@ module = {
 		{ name = "evoLineMaxStage", type = "EvolutionStage" },
 	},
 	arguments = {
-		common_field_defs.ARG_DEF_SOURCE,
-		common_field_defs.ARG_DEF_WITHIN_TYPE,
-		common_field_defs.ARG_DEF_EVO_LINE_STAGE_GROUPING,
+		common_field_defs.TYPE_SOURCE,
+		common_field_defs.TYPE_WITHIN_TYPE,
+		common_field_defs.TYPE_EVO_LINE_STAGE_GROUPING,
 	},
 	execute = function(args)
 		return module.randomizeEvoLines(args)

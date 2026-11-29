@@ -17,25 +17,14 @@ module = {
 		{ name = "evoLineMaxStage", type = "EvolutionStage" },
 	},
 	arguments = {
-		common_field_defs.ARG_DEF_RANDOMIZATION_APPROACH,
+		common_field_defs.TYPE_RANDOMIZATION_APPROACH,
 		{
 			name = "retreatPools",
 			displayName = "Retreat Cost Pools by Max Stage then Stage",
 			description = "Weighted retreat cost values keyed by the evolution line's max stage then card's evolution"
 							.. " stage. When randomizing it will pick the pool that matches the current cards max stage and"
 							.. " stage to pull a value from.",
-			definition = {
-				type = "table",
-				keyDefinition = common_field_defs.KEY_DEF_EVO_LINE_STAGES,
-				valueDefinition = {
-					type = "table",
-					keyDefinition = common_field_defs.KEY_DEF_EVO_STAGE,
-					valueDefinition = {
-						type = "list",
-						elementDefinition = common_field_defs.TYPE_DEF_RETREAT_COST_WEIGHTED,
-					},
-				},
-			},
+			definition = common_field_defs.TYPE_RETREAT_POOLS_BY_MAX_STAGE_AND_STAGE,
 			default = {
 				BASIC = {
 					BASIC = {

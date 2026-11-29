@@ -19,8 +19,8 @@ module = {
 		{ name = "evoLineId", type = "integer" },
 	},
 	arguments = {
-		common_field_defs.ARG_DEF_RANDOMIZATION_APPROACH,
-		common_field_defs.ARG_DEF_TYPE_WEIGHTS,
+		common_field_defs.TYPE_RANDOMIZATION_APPROACH,
+		common_field_defs.TYPE_ENERGY_TYPE_WEIGHTS,
 	},
 	execute = function(args)
 		return module.randomizeEvoLineTypes(args)

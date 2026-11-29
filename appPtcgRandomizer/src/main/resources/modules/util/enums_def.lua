@@ -1,8 +1,8 @@
 -- Canonical enum value strings for module arguments and runtime comparisons
-
 local enums_def = {}
 
--------------------- Java backed enum values --------------------
+
+-------------------- Java backed enums --------------------
 
 enums_def.RANDOMIZATION_APPROACH_FULLY_RANDOM = "FULLY_RANDOM"
 enums_def.RANDOMIZATION_APPROACH_MINIMIZE_REPEATS = "MINIMIZE_REPEATS"
@@ -45,28 +45,56 @@ enums_def.ENERGY_TYPE_KEYS = {
 	enums_def.ENERGY_TYPE_COLORLESS,
 }
 
--------------------- Lua string enum values --------------------
 
+-------------------- Lua string enums --------------------
+
+-- Type pool scope
 enums_def.TYPE_POOL_ALL_TOGETHER = "All Together"
 enums_def.TYPE_POOL_WITHIN_TYPE = "Within Type"
 enums_def.TYPE_POOL_WITHIN_SUBTYPE = "Within Subtype"
 
+-- Custom evo line type policy weights
 enums_def.BRANCHING_BASE_COLORLESS = "Colorless"
 enums_def.BRANCHING_BASE_ANY_TYPE = "Any Type"
+enums_def.BRANCHING_BASE_KEYS = {
+	enums_def.BRANCHING_BASE_COLORLESS,
+	enums_def.BRANCHING_BASE_ANY_TYPE,
+}
 
 enums_def.BRANCH_ROOT_UNBIASED = "Unbiased"
 enums_def.BRANCH_ROOT_MATCH = "Match Branch Root"
 enums_def.BRANCH_ROOT_AVOID = "Avoid Branch Root"
+enums_def.BRANCH_ROOT_KEYS = {
+	enums_def.BRANCH_ROOT_UNBIASED,
+	enums_def.BRANCH_ROOT_MATCH,
+	enums_def.BRANCH_ROOT_AVOID,
+}
 
 enums_def.INTER_BRANCH_UNBIASED = "Unbiased"
 enums_def.INTER_BRANCH_MATCH = "Match"
 enums_def.INTER_BRANCH_DIFFER = "Different"
+enums_def.INTER_BRANCH_KEYS = {
+	enums_def.INTER_BRANCH_UNBIASED,
+	enums_def.INTER_BRANCH_MATCH,
+	enums_def.INTER_BRANCH_DIFFER,
+}
 
+-- Fix evo line modules
 enums_def.FIX_EVO_LINE_MODE_MATCH_PREVIOUS = "Match Previous"
 enums_def.FIX_EVO_LINE_MODE_REDISTRIBUTE = "Redistribute"
 
 enums_def.BRANCH_HANDLING_ALL_TOGETHER = "All Together"
 enums_def.BRANCH_HANDLING_INDIVIDUAL = "Individual Branches"
 enums_def.BRANCH_HANDLING_SEPARATE = "Separate Branches"
+enums_def.BRANCH_HANDLING_KEYS = {
+	enums_def.BRANCH_HANDLING_ALL_TOGETHER,
+	enums_def.BRANCH_HANDLING_INDIVIDUAL,
+	enums_def.BRANCH_HANDLING_SEPARATE,
+}
+enums_def.BRANCH_HANDLING_KEYS_NO_SEPARATE = {
+	enums_def.BRANCH_HANDLING_ALL_TOGETHER,
+	enums_def.BRANCH_HANDLING_INDIVIDUAL,
+}
+
 
 return enums_def
