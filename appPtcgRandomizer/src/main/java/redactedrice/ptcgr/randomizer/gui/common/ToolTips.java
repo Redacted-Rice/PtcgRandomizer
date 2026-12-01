@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui;
+package redactedrice.ptcgr.randomizer.gui.common;
 
 // Formats Swing tooltip text so longer descriptions wrap instead of stretching off screen.
 public final class ToolTips {

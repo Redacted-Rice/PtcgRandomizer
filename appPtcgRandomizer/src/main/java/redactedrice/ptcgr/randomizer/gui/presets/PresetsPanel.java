@@ -13,7 +13,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 
-import redactedrice.ptcgr.randomizer.gui.SortableTableHelpers;
+import redactedrice.ptcgr.randomizer.gui.common.SortableTableHelpers;
 import redactedrice.ptcgr.randomizer.gui.presets.model.PresetsTableModel;
 
 /** Preset configurations to load and apply in one step. */

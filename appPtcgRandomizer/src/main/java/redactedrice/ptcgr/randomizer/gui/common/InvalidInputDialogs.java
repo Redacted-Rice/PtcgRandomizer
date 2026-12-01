@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui.moduleconfig.dialog;
+package redactedrice.ptcgr.randomizer.gui.common;
 
 import java.awt.Component;
 import java.awt.GraphicsEnvironment;

@@ -1,22 +1,21 @@
-package redactedrice.ptcgr.randomizer.gui.moduleconfig.dialog;
+package redactedrice.ptcgr.randomizer.gui.common;
 
+import java.awt.Component;
 import java.awt.Rectangle;
 
 import javax.swing.JScrollPane;
 
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.ModuleConfigGridPanel;
-
 // Suppresses focus-driven scrolling while the dialog is first shown and sized.
-final class ModuleConfigScrollPane extends JScrollPane {
+public class OutlinedFormScrollPane extends JScrollPane {
     private static final long serialVersionUID = 1L;
 
     private boolean suppressScrollRectToVisible = true;
 
-    ModuleConfigScrollPane(ModuleConfigGridPanel grid) {
-        super(grid);
+    public OutlinedFormScrollPane(Component view) {
+        super(view);
     }
 
-    void releaseInitialScrollLock() {
+    public void releaseInitialScrollLock() {
         suppressScrollRectToVisible = false;
     }
 

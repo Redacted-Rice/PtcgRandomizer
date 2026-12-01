@@ -15,7 +15,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.dialog.InvalidInputDialogs;
+import redactedrice.ptcgr.randomizer.gui.common.InvalidInputDialogs;
 import redactedrice.randomizer.utils.IssueTracker;
 
 /** Shared shell for rules tab add dialogs. */

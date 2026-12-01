@@ -56,6 +56,41 @@ class ConfigTest {
         assertFalse(document.containsKey("postscripts"));
         assertEquals(RulesConfig.empty().convertToYamlMap(), document.get("rules"));
         assertFalse(document.containsKey("randomizationSettings"));
+        assertFalse(document.containsKey("name"));
+        assertFalse(document.containsKey("description"));
+    }
+
+    @Test
+    void convertToYamlMapOmitsBlankPresetMetadata() {
+        Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "1",
+                List.of(), List.of(), List.of(), RulesConfig.empty(), "  ", "\n");
+        Map<String, Object> document = config.convertToYamlMap();
+        assertFalse(document.containsKey("name"));
+        assertFalse(document.containsKey("description"));
+    }
+
+    @Test
+    void convertToYamlMapCanOmitSeed() {
+        Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "42",
+                List.of(), List.of(), List.of(), RulesConfig.empty());
+        assertFalse(config.convertToYamlMap(false).containsKey("seed"));
+        assertTrue(config.convertToYamlMap(true).containsKey("seed"));
+    }
+
+    @Test
+    void saveAndLoadPresetNameAndDescription() throws Exception {
+        Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "42",
+                List.of(), List.of(), List.of(), RulesConfig.empty(), "Full randomizer",
+                "Rules and actions for a complete run.");
+        Path output = tempDir.resolve("preset.yaml");
+        YamlIO.save(output.toFile(), config.convertToYamlMap());
+
+        IssueTracker.clear();
+        Config loaded = Config.readFromLoadedYamlMap(YamlIO.load(output.toFile()),
+                output.getFileName().toString());
+        assertTrue(loaded.isValid());
+        assertEquals("Full randomizer", loaded.getName());
+        assertEquals("Rules and actions for a complete run.", loaded.getDescription());
     }
 
     @Test
