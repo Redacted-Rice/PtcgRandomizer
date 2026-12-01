@@ -112,27 +112,28 @@ public class RandomizerApp {
         applyFileChooserPreferences();
         applyWindowPreferences();
 
-        JPanel saveRomPanel = new JPanel();
+        JPanel saveRomPanel = new JPanel(new BorderLayout());
         saveRomPanel.setBorder(new EmptyBorder(4, 7, 4, 7));
         frmTradingCard.getContentPane().add(saveRomPanel, BorderLayout.SOUTH);
-        saveRomPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 7, 0));
+        JPanel saveRomControls = new JPanel(new FlowLayout(FlowLayout.CENTER, 7, 0));
+        saveRomPanel.add(saveRomControls, BorderLayout.CENTER);
 
         saveLogDetailsBox = new JCheckBox("Log Randomizations");
         saveLogDetailsBox.setToolTipText(
                 "Write a detailed log of randomization changes alongside the patch file.");
-        saveRomPanel.add(saveLogDetailsBox);
+        saveRomControls.add(saveLogDetailsBox);
         saveLogDetailsBox.setSelected(appPreferences.isLogDetails());
         saveLogDetailsBox.addActionListener(e -> saveAppPreferencesQuietly());
 
-        saveSettingsBox = new JCheckBox("Save Randomization Preset");
+        saveSettingsBox = new JCheckBox("Save Randomization Config");
         saveSettingsBox.setToolTipText(
-                "Save the current seed, rules, and actions to a preset file you can load or apply later.");
-        saveRomPanel.add(saveSettingsBox);
+                "Save the randomization config to a YAML file next to the patch file, using the same base name.");
+        saveRomControls.add(saveSettingsBox);
         saveSettingsBox.setSelected(appPreferences.isSaveSettings());
         saveSettingsBox.addActionListener(e -> saveAppPreferencesQuietly());
 
         JPanel saveSetSeedPanel = new JPanel();
-        saveRomPanel.add(saveSetSeedPanel);
+        saveRomControls.add(saveSetSeedPanel);
         saveSetSeedPanel.setLayout(new BorderLayout(0, 0));
 
         JLabel saveSetSeedLbl = new JLabel("Seed: ");
@@ -147,11 +148,19 @@ public class RandomizerApp {
         saveSetSeedVal.setColumns(10);
 
         JPanel randomizeBtnPanel = new JPanel();
-        saveRomPanel.add(randomizeBtnPanel);
+        saveRomControls.add(randomizeBtnPanel);
         randomizeBtnPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 5, 5));
 
         JButton randomizeButton = new JButton("Randomize!");
         randomizeBtnPanel.add(randomizeButton);
+
+        JButton saveAsPresetButton = new JButton("Save as Preset");
+        saveAsPresetButton.setToolTipText(
+                "Save a named preset file with optional title, description, and seed settings.");
+        saveAsPresetButton.addActionListener(e -> saveAsPreset());
+        JPanel saveAsPresetPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 7, 0));
+        saveAsPresetPanel.add(saveAsPresetButton);
+        saveRomPanel.add(saveAsPresetPanel, BorderLayout.EAST);
         randomizeButton.addActionListener(event -> {
             try {
                 if (!randomizer.isRomLoaded()) {
@@ -169,39 +178,22 @@ public class RandomizerApp {
 
                 Settings settings = createSettingsFromState();
 
-                if (saveSettingsBox.isSelected()) {
-                    PresetMetadata preset = SavePresetDialog.show(frmTradingCard);
-                    if (preset == null) {
-                        return;
-                    }
-
-                    int configReturnVal = saveConfigChooser.showSaveDialog(frmTradingCard);
-                    if (configReturnVal != JFileChooser.APPROVE_OPTION) {
-                        return;
-                    }
-
-                    File configFile = FileExtensionUtils.ensureExtension(
-                            saveConfigChooser.getSelectedFile(), YamlIO.FILE_EXTENSION);
-                    try {
-                        Config config = Config.fromAppState(settings.getSeedString(),
-                                dualPanel.getSelectedActions(), randomizer.getActionBank(),
-                                randomizer.getRules(), randomizer.getReferenceMonsterCards(),
-                                preset.name, preset.description);
-                        YamlIO.save(configFile, config.convertToYamlMap(preset.includeSeed));
-                    } catch (IOException configError) {
-                        configError.printStackTrace();
-                        JOptionPane.showMessageDialog(frmTradingCard, configError.getMessage(),
-                                "Preset Save Failed", JOptionPane.ERROR_MESSAGE);
-                        return;
-                    }
-                    saveAppPreferencesQuietly();
-                }
-
                 int returnVal = saveRomChooser.showSaveDialog(frmTradingCard);
                 if (returnVal == JFileChooser.APPROVE_OPTION) {
                     saveAppPreferencesQuietly();
                     File saveFile = FileExtensionUtils.ensureExtension(
                             saveRomChooser.getSelectedFile(), RandomizerCore.PATCH_FILE_EXTENSION);
+                    if (saveSettingsBox.isSelected()) {
+                        try {
+                            writeRandomizationConfig(configFileBesidePatch(saveFile), settings,
+                                    null);
+                        } catch (IOException configError) {
+                            configError.printStackTrace();
+                            JOptionPane.showMessageDialog(frmTradingCard, configError.getMessage(),
+                                    "Config Save Failed", JOptionPane.ERROR_MESSAGE);
+                            return;
+                        }
+                    }
                     if (!randomizer.randomizeAndSaveRom(saveFile, settings,
                             dualPanel.getSelectedActions())) {
                         JOptionPane.showMessageDialog(frmTradingCard,
@@ -396,6 +388,61 @@ public class RandomizerApp {
         settings.setLogDetails(saveLogDetailsBox.isSelected());
         settings.setLogLevel(appPreferences.getLogLevel());
         return settings;
+    }
+
+    private void saveAsPreset() {
+        if (!randomizer.isRomLoaded()) {
+            JOptionPane.showMessageDialog(frmTradingCard,
+                    "A ROM must be loaded before saving a preset.\nUse Open ROM to load one.",
+                    "No ROM Loaded", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (dualPanel.getSelectedActions().isEmpty()) {
+            JOptionPane.showMessageDialog(frmTradingCard,
+                    "Add at least one module to the selected list on the Detailed tab.",
+                    "No Modules Selected", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        PresetMetadata preset = SavePresetDialog.show(frmTradingCard);
+        if (preset == null) {
+            return;
+        }
+
+        int configReturnVal = saveConfigChooser.showSaveDialog(frmTradingCard);
+        if (configReturnVal != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File configFile = FileExtensionUtils.ensureExtension(saveConfigChooser.getSelectedFile(),
+                YamlIO.FILE_EXTENSION);
+        try {
+            writeRandomizationConfig(configFile, createSettingsFromState(), preset);
+        } catch (IOException configError) {
+            configError.printStackTrace();
+            JOptionPane.showMessageDialog(frmTradingCard, configError.getMessage(),
+                    "Preset Save Failed", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        saveAppPreferencesQuietly();
+    }
+
+    private static File configFileBesidePatch(File patchFile) {
+        String path = patchFile.getPath();
+        int extensionStart = path.lastIndexOf('.');
+        String basePath = extensionStart >= 0 ? path.substring(0, extensionStart) : path;
+        return new File(basePath + YamlIO.FILE_EXTENSION);
+    }
+
+    private void writeRandomizationConfig(File configFile, Settings settings, PresetMetadata preset)
+            throws IOException {
+        String name = preset != null ? preset.name : null;
+        String description = preset != null ? preset.description : null;
+        boolean includeSeed = preset == null;
+        Config config = Config.fromAppState(settings.getSeedString(), dualPanel.getSelectedActions(),
+                randomizer.getActionBank(), randomizer.getRules(),
+                randomizer.getReferenceMonsterCards(), name, description);
+        YamlIO.save(configFile, config.convertToYamlMap(includeSeed));
     }
 
     private void applyDebugOptionsFromPreferences() {

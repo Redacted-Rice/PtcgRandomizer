@@ -163,7 +163,7 @@ class AppPreferencesTest {
 
         assertEquals(RandomizerCore.DEFAULT_PATCH_BASE_NAME,
                 prefs.resolvePatchFile().getName());
-        assertEquals(YamlIO.DEFAULT_FILE_NAME, prefs.resolveSaveConfigFile().getName());
+        assertEquals(YamlIO.PRESET_DEFAULT_FILE_NAME, prefs.resolveSaveConfigFile().getName());
         assertEquals(YamlIO.DEFAULT_FILE_NAME, prefs.resolveLoadConfigFile().getName());
         assertEquals("user_rules.yaml", prefs.resolveExportUserRulesFile().getName());
         assertEquals("user_actions.yaml", prefs.resolveExportActionsFile().getName());

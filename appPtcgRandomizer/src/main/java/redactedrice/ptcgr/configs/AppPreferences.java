@@ -464,7 +464,8 @@ public final class AppPreferences {
     }
 
     public File resolveSaveConfigFile() {
-        return resolveNamedFile(saveConfigDirectory, saveConfigFileName, YamlIO.DEFAULT_FILE_NAME);
+        return resolveNamedFile(saveConfigDirectory, saveConfigFileName,
+                YamlIO.PRESET_DEFAULT_FILE_NAME);
     }
 
     public File resolveLoadConfigFile() {

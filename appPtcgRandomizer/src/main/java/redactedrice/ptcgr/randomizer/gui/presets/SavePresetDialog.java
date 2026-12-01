@@ -7,11 +7,11 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Window;
 import javax.swing.BorderFactory;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 
 import redactedrice.ptcgr.randomizer.gui.common.FormDialogAction;
 import redactedrice.ptcgr.randomizer.gui.common.FormDialogLayoutSpec;
@@ -26,7 +26,6 @@ public final class SavePresetDialog extends OutlinedFormDialog {
 
     private final JTextField titleField;
     private final JTextArea descriptionArea;
-    private final JCheckBox saveSeedBox;
     private boolean confirmed;
 
     private SavePresetDialog(Window owner) {
@@ -42,29 +41,24 @@ public final class SavePresetDialog extends OutlinedFormDialog {
         descriptionArea.setToolTipText("Optional notes about what this preset does.");
         sizeFieldWidth(descriptionArea, FIELD_WIDTH);
 
-        saveSeedBox = new JCheckBox("Save seed", true);
-        saveSeedBox.setToolTipText(
-                "When checked, the preset file includes the seed used for this randomization.");
-
         assemble(LAYOUT, buildForm(), createButtonBar(
                 new FormDialogAction("Cancel", this::dispose, false),
                 new FormDialogAction("OK", this::confirmOk, true)));
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setLocationRelativeTo(owner);
     }
 
     public static PresetMetadata show(Component parent) {
         if (parent == null) {
             return null;
         }
-        Window owner = javax.swing.SwingUtilities.getWindowAncestor(parent);
+        Window owner = parent instanceof Window window ? window : SwingUtilities.getWindowAncestor(parent);
         SavePresetDialog dialog = new SavePresetDialog(owner);
+        dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
         if (!dialog.confirmed) {
             return null;
         }
-        return new PresetMetadata(dialog.saveSeedBox.isSelected(),
-                trimToNull(dialog.titleField.getText()),
+        return new PresetMetadata(trimToNull(dialog.titleField.getText()),
                 trimToNull(dialog.descriptionArea.getText()));
     }
 
@@ -88,10 +82,6 @@ public final class SavePresetDialog extends OutlinedFormDialog {
         GridBagConstraints descriptionField = fieldConstraints();
         descriptionField.anchor = GridBagConstraints.NORTHWEST;
         addFormRow(form, descriptionLabel, descriptionField, row++, "Description:", descriptionArea);
-
-        GridBagConstraints seedConstraints = fieldConstraintsForCheckbox();
-        seedConstraints.gridy = row;
-        form.add(saveSeedBox, seedConstraints);
         return form;
     }
 
@@ -124,13 +114,6 @@ public final class SavePresetDialog extends OutlinedFormDialog {
         constraints.fill = GridBagConstraints.HORIZONTAL;
         constraints.anchor = GridBagConstraints.WEST;
         constraints.insets = new Insets(4, 0, 4, 0);
-        return constraints;
-    }
-
-    private static GridBagConstraints fieldConstraintsForCheckbox() {
-        GridBagConstraints constraints = fieldConstraints();
-        constraints.gridx = 0;
-        constraints.gridwidth = 2;
         return constraints;
     }
 

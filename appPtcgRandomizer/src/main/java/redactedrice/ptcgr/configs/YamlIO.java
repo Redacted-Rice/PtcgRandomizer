@@ -20,6 +20,8 @@ public final class YamlIO {
     public static final String FILE_EXTENSION = ".yaml";
     public static final String DEFAULT_BASE_NAME = "ptcgr_randomize";
     public static final String DEFAULT_FILE_NAME = DEFAULT_BASE_NAME + FILE_EXTENSION;
+    public static final String PRESET_DEFAULT_BASE_NAME = "my_ptcgr_preset";
+    public static final String PRESET_DEFAULT_FILE_NAME = PRESET_DEFAULT_BASE_NAME + FILE_EXTENSION;
 
     private YamlIO() {}
 
