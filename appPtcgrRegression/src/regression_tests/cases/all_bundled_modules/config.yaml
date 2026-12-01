@@ -63,7 +63,7 @@ actions:
     version: '0.9'
   - module: move_types_non_colorless_to_type
     version: '0.9'
-  - module: evolutions_remove
+  - module: evo_line_remove_all
     version: '0.9'
   - module: log_monster_cards
     version: '0.9'
