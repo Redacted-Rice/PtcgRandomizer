@@ -18,7 +18,7 @@ module = {
 		{
 			name = "numMovesPool",
 			displayName = "Move Count Pool",
-			description = "Weighted move counts used for every card (weight then value)",
+			description = "Weighted move counts used for every card (weight then num moves)",
 			definition = common_field_defs.TYPE_NUM_MOVES_WEIGHTED_LIST,
 			default = {
 				{ weight = 3, value = 1 },
