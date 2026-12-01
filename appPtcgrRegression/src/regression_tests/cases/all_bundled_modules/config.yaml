@@ -45,6 +45,12 @@ actions:
     version: '0.9'
   - module: num_moves_stage_max_stage
     version: '0.9'
+  - module: num_moves_custom_together
+    version: '0.9'
+  - module: num_moves_custom_stage
+    version: '0.9'
+  - module: num_moves_custom_stage_max_stage
+    version: '0.9'
   - module: retreat_cost_cards_together_and_stage
     version: '0.9'
   - module: retreat_cost_cards_stage_max_stage

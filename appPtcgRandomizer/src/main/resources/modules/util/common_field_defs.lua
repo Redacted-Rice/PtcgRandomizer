@@ -28,6 +28,11 @@ common_field_defs.TYPE_RETREAT_COST = {
 	constraint = { type = "discrete_range", min = 0, max = 10, step = 1 },
 }
 
+common_field_defs.TYPE_NUM_MOVES = {
+	type = "int",
+	constraint = { type = "range", min = 0, max = 2 },
+}
+
 common_field_defs.TYPE_EVO_LINE_STAGE_COUNT = {
 	type = "int",
 	constraint = { type = "range", min = 0, max = 100 },
@@ -67,6 +72,14 @@ common_field_defs.TYPE_RETREAT_COST_WEIGHTED = {
 	},
 }
 
+common_field_defs.TYPE_NUM_MOVES_WEIGHTED = {
+	type = "tuple",
+	fields = {
+		{ name = "weight", definition = common_field_defs.TYPE_WEIGHT },
+		{ name = "value", definition = common_field_defs.TYPE_NUM_MOVES },
+	},
+}
+
 
 -------------------- HP / retreat custom pool schemas --------------------
 
@@ -78,6 +91,11 @@ common_field_defs.TYPE_HP_WEIGHTED_LIST = {
 common_field_defs.TYPE_RETREAT_COST_WEIGHTED_LIST = {
 	type = "list",
 	elementDefinition = common_field_defs.TYPE_RETREAT_COST_WEIGHTED,
+}
+
+common_field_defs.TYPE_NUM_MOVES_WEIGHTED_LIST = {
+	type = "list",
+	elementDefinition = common_field_defs.TYPE_NUM_MOVES_WEIGHTED,
 }
 
 common_field_defs.TYPE_HP_WEIGHTED_POOL_BY_STAGE = {
@@ -92,6 +110,12 @@ common_field_defs.TYPE_RETREAT_COST_WEIGHTED_POOL_BY_STAGE = {
 	valueDefinition = common_field_defs.TYPE_RETREAT_COST_WEIGHTED_LIST,
 }
 
+common_field_defs.TYPE_NUM_MOVES_WEIGHTED_POOL_BY_STAGE = {
+	type = "table",
+	keyDefinition = common_field_defs.TYPE_EVO_STAGE,
+	valueDefinition = common_field_defs.TYPE_NUM_MOVES_WEIGHTED_LIST,
+}
+
 common_field_defs.TYPE_HP_WEIGHTED_POOL_BY_MAX_STAGE_AND_STAGE = {
 	type = "table",
 	keyDefinition = common_field_defs.TYPE_EVO_LINE_STAGES,
@@ -102,6 +126,12 @@ common_field_defs.TYPE_RETREAT_COST_WEIGHTED_POOL_BY_MAX_STAGE_AND_STAGE = {
 	type = "table",
 	keyDefinition = common_field_defs.TYPE_EVO_LINE_STAGES,
 	valueDefinition = common_field_defs.TYPE_RETREAT_COST_WEIGHTED_POOL_BY_STAGE,
+}
+
+common_field_defs.TYPE_NUM_MOVES_WEIGHTED_POOL_BY_MAX_STAGE_AND_STAGE = {
+	type = "table",
+	keyDefinition = common_field_defs.TYPE_EVO_LINE_STAGES,
+	valueDefinition = common_field_defs.TYPE_NUM_MOVES_WEIGHTED_POOL_BY_STAGE,
 }
 
 

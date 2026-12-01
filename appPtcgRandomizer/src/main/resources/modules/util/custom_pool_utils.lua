@@ -222,5 +222,7 @@ end
 custom_pool_utils.hp = custom_pool_utils.create("hpPools", "hpPool", "weighted HP values")
 custom_pool_utils.retreat = custom_pool_utils.create("retreatPools", "retreatPool",
 		"weighted retreat cost values")
+custom_pool_utils.numMoves = custom_pool_utils.create("numMovesPools", "numMovesPool",
+		"weighted move count values")
 
 return custom_pool_utils
