@@ -12,9 +12,8 @@ local module
 module = {
 	id = "evo_line_custom_within_type",
 	name = "Randomize Evolution Lines (Custom, Within Type)",
-	description = "Like custom evolution line randomization, but each branch picks one energy type for"
-			.. " all its slots. Branching bases and branch paths can be biased toward Colorless, the"
-			.. " basic's type, or each other via weighted choices",
+	description = "Randomizes evolution lines with custom defined evo line data but keeping cards grouped based on"
+			.. " energy type for more natural evo lines. Need to re-run set evo line metadata if needed after this",
 	groups = { "Monsters", "Evolutions" },
 	author = "Redacted Rice",
 	version = "0.9",

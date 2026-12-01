@@ -4,7 +4,7 @@ local module
 module = {
 	id = "log_monster_cards",
 	name = "Log Monster Cards",
-	description = "Log monster card data as an ASCII table",
+	description = "Log a selection of monster card data as an ASCII table. Meant primarily for trobleshooting",
 	seeded = false,
 	groups = { "Support" },
 	author = "Redacted Rice",

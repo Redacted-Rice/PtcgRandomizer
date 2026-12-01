@@ -9,9 +9,8 @@ local module
 module = {
 	id = "evo_line_custom",
 	name = "Randomize Evolution Lines (Custom, All Together)",
-	description = "Randomizes evolution lines with custom defined evo line data. Grouping controls"
-			.. " whether evolutions, stages, or neither are preserved. Need to re-run set evo line"
-			.. " metadata if needed after this",
+	description = "Randomizes evolution lines with custom defined evo line data."
+			.. " Need to re-run set evo line metadata if needed after this",
 	groups = { "Monsters", "Evolutions" },
 	author = "Redacted Rice",
 	version = "0.9",

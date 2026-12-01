@@ -6,7 +6,7 @@ local module
 module = {
 	id = "hp_custom_stage",
 	name = "Randomize HP (Custom, By Stage)",
-	description = "Randomizes HP using custom values keyed by card stage",
+	description = "Randomizes HP using custom values keyed by the card's evo stage",
 	groups = { "Monsters", "HP" },
 	author = "Redacted Rice",
 	version = "0.9",

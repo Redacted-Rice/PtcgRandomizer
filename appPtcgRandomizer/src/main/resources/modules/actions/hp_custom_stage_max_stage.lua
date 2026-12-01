@@ -6,7 +6,7 @@ local module
 module = {
 	id = "hp_custom_stage_max_stage",
 	name = "Randomize HP (Custom, By Stage + Max Stage)",
-	description = "Randomizes HP using custom values keyed by evo line max stage then card stage",
+	description = "Randomizes HP using custom values keyed by the card's evo stage and evo line max stage",
 	groups = { "Monsters", "HP" },
 	author = "Redacted Rice",
 	version = "0.9",

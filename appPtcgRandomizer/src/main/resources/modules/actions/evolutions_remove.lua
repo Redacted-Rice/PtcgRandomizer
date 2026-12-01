@@ -4,9 +4,10 @@ local randomizer = require("randomizer")
 
 local module
 module = {
-	id = "evolutions_remove",
-	name = "Remove Evolutions",
-	description = "Removes evolutions by making all monsters basics and cleaning up related ROM internals",
+	id = "evo_line_remove_all",
+	name = "Remove All Evolutions",
+	description = "Removes all evolutions by making all monsters basics."
+			.. " Need to re-run set evo line metadata if needed after this",
 	groups = { "Monsters", "Evolutions" },
 	author = "Redacted Rice",
 	version = "0.9",

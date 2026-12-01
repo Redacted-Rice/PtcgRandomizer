@@ -7,7 +7,8 @@ local module
 module = {
 	id = "evo_line_metadata_set",
 	name = "Set Evo Line Metadata",
-	description = "Sets metadata for each evolution line in the rom for other modules reference. Makes no changes to the ROM",
+	description = "Sets metadata for each evolution line in the rom for other modules reference."
+			.. " Makes no changes to the ROM",
 	groups = { "Monsters", "Support", "Evolutions" },
 	author = "Redacted Rice",
 	version = "0.9",

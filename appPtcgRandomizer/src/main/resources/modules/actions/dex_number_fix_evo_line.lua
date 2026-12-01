@@ -10,8 +10,8 @@ local module
 module = {
 	id = "dex_number_fix_evo_line",
 	name = "Make Dex Numbers Consistent for Evo Lines",
-	description = "Updates dex numbers so evo branches are shown depth-first "
-		.. "(basic, then each branch through its stages) in the pokedex",
+	description = "Sets the dex numbers of all cards so they appear in evolution order in the dex."
+			.. " Only needed if randomizing evolutions",
 	groups = { "Monsters", "Pokedex", "Evolutions", "Support", "Consistency" },
 	author = "Redacted Rice",
 	version = "0.9",

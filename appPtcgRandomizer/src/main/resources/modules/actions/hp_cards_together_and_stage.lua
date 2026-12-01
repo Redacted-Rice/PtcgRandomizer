@@ -6,7 +6,8 @@ local module
 module = {
 	id = "hp_cards_together_and_stage",
 	name = "Randomize HP (From Cards, Together or By Stage)",
-	description = "Randomizes HP using existing card values either from one shared pool or keyed by evolution stage",
+	description = "Randomizes HP using existing card values either from one shared pool or keyed by the"
+			.. " card's evo stage",
 	groups = { "Monsters", "HP" },
 	author = "Redacted Rice",
 	version = "0.9",
