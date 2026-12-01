@@ -7,7 +7,7 @@ local module
 module = {
 	id = "types_custom_evo_lines",
 	name = "Randomize Evo Line Types (Custom)",
-	description = "Randomizes the energy type for each card in each evolution line to the same type"
+	description = "Randomizes the energy type for each evolution line and sets all cards in the evo line to that type"
 			.. " using custom type weights",
 	groups = { "Monsters", "Energy Type", "Evolutions" },
 	author = "Redacted Rice",

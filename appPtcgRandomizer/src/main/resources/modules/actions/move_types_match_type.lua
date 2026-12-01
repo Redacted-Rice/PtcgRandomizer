@@ -4,7 +4,7 @@ local module
 module = {
 	id = "move_types_match_type",
 	name = "All Moves Match Type",
-	description = "Changes all moves non-colorless energy types to match their card Energy Type",
+	description = "Changes all moves non-colorless energy types to match their host card's Energy Type",
 	seeded = false,
 	groups = { "Monsters", "Moves", "Attacks", "Energy Type" },
 	author = "Redacted Rice",

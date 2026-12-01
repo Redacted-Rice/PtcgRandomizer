@@ -6,9 +6,9 @@ local module
 module = {
 	id = "evo_line_remove_branching",
 	name = "Remove Branching Evolutions",
-	description = "Removes branching evo lines by making all evolutions basics and adjusting any"
-			.. " cards in the evo line accordingly."
-			.. " Evo line metadata will need to be re-run if needed after this",
+	description = "Removes branching evo lines by making all teh branching evolutions basics instead and adjusting any"
+			.. " later cards in the evo line accordingly."
+			.. " Need to re-run set evo line metadata if needed after this",
 	groups = { "Monsters", "Evolutions" },
 	author = "Redacted Rice",
 	version = "0.9",

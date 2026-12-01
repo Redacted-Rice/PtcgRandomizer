@@ -6,9 +6,9 @@ local module
 module = {
 	id = "evo_line_playable_trainers",
 	name = "Remove Playable Trainers From Evo Lines",
-	description = "Removes playable trainer cards from evolution lines. Any evolutions will become basics and any"
-			.. " cards in the evo line will be adjusted accordingly."
-			.. " Evo line metadata will need to be re-run if needed after this",
+	description = "Removes playable trainer cards from evolution lines. Any evolutions of trainers will become"
+			.. " basics and any cards in the evo line will be adjusted accordingly."
+			.. " Need to re-run set evo line metadata if needed after this",
 	groups = { "Monsters", "Evolutions", "Trainers" },
 	author = "Redacted Rice",
 	version = "0.9",

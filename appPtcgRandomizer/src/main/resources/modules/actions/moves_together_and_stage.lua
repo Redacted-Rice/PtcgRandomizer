@@ -7,9 +7,9 @@ local move_utils = require("modules.util.move_utils")
 local module
 module = {
 	id = "moves_together_and_stage",
-	name = "Randomize Existing Moves",
-	description = "Randomizes existing attacks and/or powers, either from one shared pool or grouped by evolution"
-					.. " stage. Keeps the same number of moves per card",
+	name = "Randomize Existing Moves (From Cards, All Together or By Stage)",
+	description = "Randomizes existing attacks and/or powers, either from one shared pool or grouped by the card's evo"
+			.. " stage. Does not change the number of moves per card",
 	groups = { "Monsters", "Moves", "Attacks", "Powers" },
 	author = "Redacted Rice",
 	version = "0.9",

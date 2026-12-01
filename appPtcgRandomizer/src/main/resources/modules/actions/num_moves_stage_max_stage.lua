@@ -4,8 +4,9 @@ local pool_utils = require("modules.util.pool_utils")
 local module
 module = {
 	id = "num_moves_stage_max_stage",
-	name = "Randomize Num Moves (By Stage + Max Stage)",
-	description = "Randomizes the number of moves per card using pools grouped by evolution line max stage and card stage",
+	name = "Randomize Num Moves (From Cards, By Stage + Max Stage)",
+	description = "Randomizes the number of moves per card using pools grouped by the card's evo stage and"
+			.. " evo line max stage",
 	groups = { "Monsters", "Support", "Moves", "Attacks", "Powers" },
 	author = "Redacted Rice",
 	version = "0.9",

@@ -5,8 +5,9 @@ local pool_utils = require("modules.util.pool_utils")
 local module
 module = {
 	id = "num_moves_together_and_stage",
-	name = "Randomize Num Moves",
-	description = "Randomizes the number of moves per card, either from one shared pool or grouped by evolution stage",
+	name = "Randomize Num Moves (From Cards, All Together or By Stage)",
+	description = "Randomizes the number of moves per card, either from one shared pool or grouped by the"
+			.. " card's evo stage",
 	groups = { "Monsters", "Support", "Moves", "Attacks", "Powers" },
 	author = "Redacted Rice",
 	version = "0.9",

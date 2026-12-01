@@ -5,7 +5,8 @@ local module
 module = {
 	id = "retreat_cost_cards_stage_max_stage",
 	name = "Randomize Retreat Cost (From Cards, By Stage + Max Stage)",
-	description = "Randomizes retreat cost using existing card values grouped by evolution line max stage and card stage",
+	description = "Randomizes retreat cost using existing card values grouped by the card's evo stage and"
+			.. " evo line max stage",
 	groups = { "Monsters", "Retreat Cost" },
 	author = "Redacted Rice",
 	version = "0.9",

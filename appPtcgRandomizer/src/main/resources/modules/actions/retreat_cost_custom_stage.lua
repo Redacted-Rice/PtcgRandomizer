@@ -6,7 +6,7 @@ local module
 module = {
 	id = "retreat_cost_custom_stage",
 	name = "Randomize Retreat Cost (Custom, By Stage)",
-	description = "Randomizes retreat cost using custom values keyed by card stage",
+	description = "Randomizes retreat cost using custom values keyed by the card's evo stage",
 	groups = { "Monsters", "Retreat Cost" },
 	author = "Redacted Rice",
 	version = "0.9",

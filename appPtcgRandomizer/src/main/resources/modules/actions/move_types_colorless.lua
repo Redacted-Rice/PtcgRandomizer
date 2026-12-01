@@ -4,7 +4,7 @@ local module
 module = {
 	id = "move_types_colorless",
 	name = "All Moves Colorless",
-	description = "Changes all moves to only use colorless energies instead of specific types",
+	description = "Changes all moves to only use colorless energies",
 	seeded = false,
 	groups = { "Monsters", "Moves", "Attacks", "Energy Type" },
 	author = "Redacted Rice",

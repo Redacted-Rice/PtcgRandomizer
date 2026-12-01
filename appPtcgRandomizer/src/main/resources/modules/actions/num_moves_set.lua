@@ -16,7 +16,9 @@ module = {
 		{
 			name = "numMoves",
 			displayName = "Number of Moves",
-			description = "Sets how many moves each card should have",
+			description = "Sets the number of moves for each card to the selected value."
+					.. " Does not actually change moves - a move randomization/assignment module will need to be"
+					.. " run after this for it to have effects",
 			definition = {
 				type = "integer",
 				constraint = { type = "range", min = 0, max = 2, },

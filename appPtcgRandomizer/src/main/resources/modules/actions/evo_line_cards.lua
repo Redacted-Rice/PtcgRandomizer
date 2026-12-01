@@ -11,8 +11,8 @@ local module
 module = {
 	id = "evo_line_cards",
 	name = "Randomize Evolution Lines (From Cards)",
-	description = "Randomizes evolution lines from card data. Grouping controls whether evolutions, stages,"
-		.. " or neither are preserved. Need to re run set evo line metadata if needed after this",
+	description = "Randomizes evolution lines with based on the evo lines from card data."
+			.. " Need to re-run set evo line metadata if needed after this",
 	groups = { "Monsters", "Evolutions" },
 	author = "Redacted Rice",
 	version = "0.9",
