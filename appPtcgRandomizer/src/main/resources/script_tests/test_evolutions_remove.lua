@@ -38,7 +38,7 @@ local testCards = cardsWithAiFlagOverrides()
 return {
 	{
 		name = "clears_evo_links_has_evolution_and_encourage_evo",
-		module = "evolutions_remove",
+		module = "evo_line_remove_all",
 		args = {},
 		cards = testCards,
 		expectCards = {

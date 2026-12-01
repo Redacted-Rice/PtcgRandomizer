@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -13,11 +12,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 
-import redactedrice.ptcgr.constants.PtcgRandomizerVersion;
+import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.randomizer.LuaRandomizerWrapper;
 import redactedrice.randomizer.lua.ExecutionRequest;
 import redactedrice.randomizer.lua.Issue;
-import redactedrice.randomizer.lua.requirements.CoreRequirements;
 import redactedrice.randomizer.utils.IssueTracker;
 
 class PtcgBundledResourcesRequirementsTest {
@@ -90,22 +88,11 @@ class PtcgBundledResourcesRequirementsTest {
             // Regular modules should still be there too, unaffected by the dev merge
             assertTrue(new File(modulesDir, "actions/hp_cards_together_and_stage.lua").isFile());
 
-            List<String> allowedDirectories = new ArrayList<>();
-            allowedDirectories.add(resources.getRandomizerDir().getAbsolutePath());
-            allowedDirectories.add(modulesDir.getAbsolutePath());
-            List<String> searchPaths = List.of(modulesDir.getAbsolutePath());
-
-            CoreRequirements requirements = new CoreRequirements();
-            requirements.addCoreRequirement(PtcgRandomizerVersion.PLATFORM_KEY,
-                    PtcgRandomizerVersion.VERSION, true);
-
-            LuaRandomizerWrapper wrapper = new LuaRandomizerWrapper(allowedDirectories, searchPaths,
-                    null, requirements);
-
             IssueTracker.clear();
-            int loaded = wrapper.loadModules();
+            LuaRandomizerWrapper wrapper = RandomizerCore.createLuaRandomizer(resources);
 
-            assertTrue(loaded > 0, "Expected bundled and dev modules to load");
+            assertNotNull(wrapper.getModule("hp_cards_together_and_stage"),
+                    "Expected bundled modules to load");
             assertFalse(IssueTracker.hasErrors(),
                     () -> "Module requirement validation failed: " + IssueTracker.getErrors());
             assertNotNull(wrapper.getModule("dev_test_int_args"));
@@ -124,26 +111,11 @@ class PtcgBundledResourcesRequirementsTest {
         PtcgBundledResources resources = new PtcgBundledResources(workDir);
         resources.installAll();
 
-        File randomizerDir = resources.getRandomizerDir();
-        File modulesDir = resources.getModulesDir();
-
-        List<String> allowedDirectories = new ArrayList<>();
-        allowedDirectories.add(randomizerDir.getAbsolutePath());
-        allowedDirectories.add(modulesDir.getAbsolutePath());
-
-        List<String> searchPaths = List.of(modulesDir.getAbsolutePath());
-
-        CoreRequirements requirements = new CoreRequirements();
-        requirements.addCoreRequirement(PtcgRandomizerVersion.PLATFORM_KEY,
-                PtcgRandomizerVersion.VERSION, true);
-
-        LuaRandomizerWrapper wrapper =
-                new LuaRandomizerWrapper(allowedDirectories, searchPaths, null, requirements);
-
         IssueTracker.clear();
-        int loaded = wrapper.loadModules();
+        LuaRandomizerWrapper wrapper = RandomizerCore.createLuaRandomizer(resources);
 
-        assertTrue(loaded > 0, "Expected bundled modules to load");
+        assertNotNull(wrapper.getModule("hp_cards_together_and_stage"),
+                "Expected bundled modules to load");
         assertFalse(IssueTracker.hasErrors(),
                 () -> "Module requirement validation failed: " + IssueTracker.getErrors());
         return wrapper;
