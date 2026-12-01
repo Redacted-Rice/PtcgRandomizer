@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.ZeroArgFunction;
 
-import redactedrice.ptcgr.randomizer.gui.ToolTips;
+import redactedrice.ptcgr.randomizer.gui.common.ToolTips;
 import redactedrice.randomizer.lua.Module;
 
 class SupportPanelTest {

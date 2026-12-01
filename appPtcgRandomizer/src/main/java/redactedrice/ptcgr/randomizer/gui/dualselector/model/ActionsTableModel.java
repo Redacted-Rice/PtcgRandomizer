@@ -8,7 +8,7 @@ import java.util.List;
 import javax.swing.table.AbstractTableModel;
 
 import redactedrice.ptcgr.randomizer.actions.Action;
-import redactedrice.ptcgr.randomizer.gui.ToolTips;
+import redactedrice.ptcgr.randomizer.gui.common.ToolTips;
 
 public class ActionsTableModel extends AbstractTableModel {
 

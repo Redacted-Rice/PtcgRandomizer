@@ -35,7 +35,7 @@ import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
 import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.ptcgr.randomizer.gui.RandomizerApp;
-import redactedrice.ptcgr.randomizer.gui.SortableTableHelpers;
+import redactedrice.ptcgr.randomizer.gui.common.SortableTableHelpers;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.StructuredGridHelpers;
 import redactedrice.ptcgr.rules.MoveAssignment;
 import redactedrice.ptcgr.rules.MoveAssignments;

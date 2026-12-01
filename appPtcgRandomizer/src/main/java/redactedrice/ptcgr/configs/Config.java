@@ -27,6 +27,12 @@ public final class Config {
     static final String APP_VERSION_KEY = "appVersion";
     private final String appVersion;
 
+    static final String NAME_KEY = "name";
+    private final String name;
+
+    static final String DESCRIPTION_KEY = "description";
+    private final String description;
+
     static final String SEED_KEY = "seed";
     private final String seed;
 
@@ -60,16 +66,26 @@ public final class Config {
             List<ActionConfig> actionConfigs, List<ScriptConfig> preScriptConfigs,
             List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig) {
         this(formatVersion, appVersion, seed, actionConfigs, preScriptConfigs, postScriptConfigs,
-                rulesConfig, true, true, true, true, true, true);
+                rulesConfig, null, null);
+    }
+
+    public Config(int formatVersion, String appVersion, String seed,
+            List<ActionConfig> actionConfigs, List<ScriptConfig> preScriptConfigs,
+            List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig, String name,
+            String description) {
+        this(formatVersion, appVersion, seed, actionConfigs, preScriptConfigs, postScriptConfigs,
+                rulesConfig, name, description, true, true, true, true, true, true);
     }
 
     private Config(int formatVersion, String appVersion, String seed,
             List<ActionConfig> actionConfigs, List<ScriptConfig> preScriptConfigs,
-            List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig, boolean metadataValid,
-            boolean seedLoaded, boolean actionsLoaded, boolean preScriptsLoaded,
-            boolean postScriptsLoaded, boolean rulesLoaded) {
+            List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig, String name,
+            String description, boolean metadataValid, boolean seedLoaded, boolean actionsLoaded,
+            boolean preScriptsLoaded, boolean postScriptsLoaded, boolean rulesLoaded) {
         this.formatVersion = formatVersion;
         this.appVersion = appVersion;
+        this.name = normalizeOptionalText(name);
+        this.description = normalizeOptionalText(description);
         this.seed = Objects.requireNonNull(seed, "seed");
         this.actionConfigs = List.copyOf(actionConfigs);
         this.preScriptConfigs = List.copyOf(preScriptConfigs);
@@ -138,13 +154,18 @@ public final class Config {
                 ? parseRules(root.get(RULES_KEY), sourceLabel)
                 : RulesConfig.empty();
 
+        String name = parseOptionalText(root.get(NAME_KEY), sourceLabel, NAME_KEY);
+        String description = parseOptionalText(root.get(DESCRIPTION_KEY), sourceLabel,
+                DESCRIPTION_KEY);
+
         return new Config(formatVersion, appVersion, seed, actions, preScripts, postScripts, rules,
-                true, seedLoaded, actionsLoaded, preScriptsLoaded, postScriptsLoaded, rulesLoaded);
+                name, description, true, seedLoaded, actionsLoaded, preScriptsLoaded,
+                postScriptsLoaded, rulesLoaded);
     }
 
     private static Config invalidLoad() {
         return new Config(CURRENT_FORMAT_VERSION, null, "Random", List.of(), List.of(), List.of(),
-                RulesConfig.empty(), false, false, false, false, false, false);
+                RulesConfig.empty(), null, null, false, false, false, false, false, false);
     }
 
     private static List<ActionConfig> convertActions(List<Action> actions) {
@@ -169,6 +190,11 @@ public final class Config {
 
     public static Config fromAppState(String seed, List<Action> actions, ActionBank actionBank,
             Rules rules, CardGroup<MonsterCard> cards) {
+        return fromAppState(seed, actions, actionBank, rules, cards, null, null);
+    }
+
+    public static Config fromAppState(String seed, List<Action> actions, ActionBank actionBank,
+            Rules rules, CardGroup<MonsterCard> cards, String name, String description) {
         RulesConfig rulesConfig = RulesConfig.fromRules(rules, cards);
         List<ActionConfig> actionConfigs = convertActions(actions);
         List<ScriptConfig> preScripts = actionConfigs.isEmpty() ? List.of()
@@ -176,7 +202,8 @@ public final class Config {
         List<ScriptConfig> postScripts = actionConfigs.isEmpty() ? List.of()
                 : convertScripts(actionBank.getPostScripts());
         return new Config(CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, seed,
-                actionConfigs, preScripts, postScripts, rulesConfig);
+                actionConfigs, preScripts, postScripts, rulesConfig, normalizeOptionalText(name),
+                normalizeOptionalText(description));
     }
 
     private static List<Map<String, Object>> convertToYamlMapActions(
@@ -198,12 +225,24 @@ public final class Config {
     }
 
     public Map<String, Object> convertToYamlMap() {
+        return convertToYamlMap(true);
+    }
+
+    public Map<String, Object> convertToYamlMap(boolean includeSeed) {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put(FORMAT_VERSION_KEY, formatVersion);
         if (appVersion != null) {
             root.put(APP_VERSION_KEY, appVersion);
         }
-        root.put(SEED_KEY, seed);
+        if (name != null) {
+            root.put(NAME_KEY, name);
+        }
+        if (description != null) {
+            root.put(DESCRIPTION_KEY, description);
+        }
+        if (includeSeed) {
+            root.put(SEED_KEY, seed);
+        }
         root.put(ACTIONS_KEY, convertToYamlMapActions(actionConfigs));
         if (!actionConfigs.isEmpty()) {
             if (!preScriptConfigs.isEmpty()) {
@@ -282,6 +321,14 @@ public final class Config {
 
     public String getAppVersion() {
         return appVersion;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
     }
 
     public String getSeed() {
@@ -391,6 +438,28 @@ public final class Config {
             IssueTracker.addWarning(sourceLabel + ": saved with PtcgRandomizer " + savedAppVersion
                     + "; current version is " + PtcgRandomizerVersion.VERSION + ".");
         }
+    }
+
+    private static String normalizeOptionalText(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
+    }
+
+    private static String parseOptionalText(Object value, String sourceLabel, String fieldKey) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof String text) {
+            return normalizeOptionalText(text);
+        }
+        if (value instanceof Number number) {
+            return String.valueOf(number);
+        }
+        IssueTracker.addWarning(
+                sourceLabel + ": \"" + fieldKey + "\" must be a string; value was ignored.");
+        return null;
     }
 
     private static String parseSeedValue(Object value, String sourceLabel) {

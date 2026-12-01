@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui;
+package redactedrice.ptcgr.randomizer.gui.common;
 
 import java.util.Comparator;
 import java.util.List;

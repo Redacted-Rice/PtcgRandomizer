@@ -1,33 +1,27 @@
 package redactedrice.ptcgr.randomizer.gui.moduleconfig.dialog;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.Insets;
-import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Window;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JComponent;
-import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollBar;
-import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-import javax.swing.JViewport;
 
 import redactedrice.ptcgr.randomizer.actions.Action;
-import redactedrice.ptcgr.randomizer.gui.ToolTips;
+import redactedrice.ptcgr.randomizer.gui.common.FormDialogAction;
+import redactedrice.ptcgr.randomizer.gui.common.FormDialogButtonBar;
+import redactedrice.ptcgr.randomizer.gui.common.FormDialogLayoutSpec;
+import redactedrice.ptcgr.randomizer.gui.common.OutlinedFormDialog;
+import redactedrice.ptcgr.randomizer.gui.common.InvalidInputDialogs;
+import redactedrice.ptcgr.randomizer.gui.common.ToolTips;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.ArgumentConstraintDescription;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.ArgumentValueEditor;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.EnumValuesProvider;
@@ -48,7 +42,7 @@ import redactedrice.randomizer.lua.arguments.TypeDefinition;
 // rows. All rows share a single GridBagLayout so ActionsTableColumn stay lined up regardless of how
 // many
 // rows there are. Opens with a fixed max size and scrolls if there are more rows than fit.
-public class ModuleConfigDialog extends JDialog {
+public class ModuleConfigDialog extends OutlinedFormDialog {
     private static final long serialVersionUID = 1L;
 
     private static final int MAX_WIDTH = 940;
@@ -72,11 +66,9 @@ public class ModuleConfigDialog extends JDialog {
     private static final int VALUE_COLUMN_MIN_WIDTH = ColumnSizing.ENTRY_BOX_WIDTH;
     private static final double COLUMN_GROW_WEIGHT = 1;
 
-    private static final int DIALOG_PADDING = 10;
-    // Tighter gap between the table and buttons
-    private static final int CONTENT_BUTTON_GAP = 4;
+    private static final FormDialogLayoutSpec LAYOUT =
+            new FormDialogLayoutSpec(MAX_WIDTH, MAX_HEIGHT, true);
 
-    private static final Color LINE_COLOR = new Color(215, 215, 215);
     private static final int CELL_PADDING_H = 8;
     private static final int CELL_PADDING_V = 4;
     private static final int LINE_WIDTH = 1;
@@ -96,52 +88,21 @@ public class ModuleConfigDialog extends JDialog {
     private final EnumValuesProvider enumValuesProvider;
     private ArgumentValueEditor seedOffsetEditor;
     private final Map<String, ArgumentValueEditor> argumentEditors = new LinkedHashMap<>();
-    private final JPanel contentPanel;
-    private final JPanel buttonPanel;
     private ModuleConfigGridPanel configGrid;
-    private ModuleConfigScrollPane rowsScrollPane;
-    private JButton defaultButton;
 
     public ModuleConfigDialog(Window owner, Action action, boolean editable,
             EnumValuesProvider enumValuesProvider) {
-        super(owner, editable ? "Edit Configs" : "Show Configs", ModalityType.APPLICATION_MODAL);
+        super(owner, editable ? "Edit Configs" : "Show Configs");
         this.action = action;
         this.editable = editable;
         this.enumValuesProvider = enumValuesProvider;
 
-        setLayout(new BorderLayout());
-        contentPanel = new JPanel(new BorderLayout());
-        contentPanel.setBorder(BorderFactory.createEmptyBorder(DIALOG_PADDING, DIALOG_PADDING,
-                DIALOG_PADDING, DIALOG_PADDING));
-        rowsScrollPane = buildRowsPanel();
-        contentPanel.add(rowsScrollPane, BorderLayout.CENTER);
-
-        buttonPanel = buildButtonPanel();
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(CONTENT_BUTTON_GAP, 0, 0, 0));
-        contentPanel.add(buttonPanel, BorderLayout.SOUTH);
-        add(contentPanel, BorderLayout.CENTER);
-
-        setResizable(true);
-        pack();
-        applySizeConstraints();
+        configGrid = buildConfigGrid();
+        assemble(LAYOUT, configGrid, buildButtonBar());
         setLocationRelativeTo(owner);
-
-        addWindowListener(new java.awt.event.WindowAdapter() {
-            @Override
-            public void windowOpened(java.awt.event.WindowEvent e) {
-                resetScrollPosition();
-                rowsScrollPane.releaseInitialScrollLock();
-                SwingUtilities.invokeLater(() -> {
-                    resetScrollPosition();
-                    if (defaultButton != null) {
-                        defaultButton.requestFocusInWindow();
-                    }
-                });
-            }
-        });
     }
 
-    private ModuleConfigScrollPane buildRowsPanel() {
+    private ModuleConfigGridPanel buildConfigGrid() {
         Module module = action.getModule();
 
         ModuleConfigGridPanel grid = new ModuleConfigGridPanel(COLUMN_SPECS, COLUMN_HORIZONTAL_CHROME);
@@ -209,14 +170,7 @@ public class ModuleConfigDialog extends JDialog {
         }
 
         addHorizontalLine(grid, gbc, row);
-
-        ModuleConfigScrollPane scrollPane = new ModuleConfigScrollPane(grid);
-        scrollPane.setBorder(BorderFactory.createLineBorder(LINE_COLOR, LINE_WIDTH));
-        scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-        scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-        configGrid = grid;
-        return scrollPane;
+        return grid;
     }
 
     private void addHeaderRow(ModuleConfigGridPanel grid, GridBagConstraints gbc, int row) {
@@ -377,109 +331,12 @@ public class ModuleConfigDialog extends JDialog {
         return new WrappingLabel(StructuredText.formatValue(typeDef, value, enumValuesProvider));
     }
 
-    private JPanel buildButtonPanel() {
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    private FormDialogButtonBar buildButtonBar() {
         if (editable) {
-            JButton okButton = new JButton("OK");
-            okButton.addActionListener(e -> saveAndClose());
-            JButton cancelButton = new JButton("Cancel");
-            cancelButton.addActionListener(e -> dispose());
-            buttonPanel.add(okButton);
-            buttonPanel.add(cancelButton);
-            defaultButton = okButton;
-        } else {
-            JButton closeButton = new JButton("Close");
-            closeButton.addActionListener(e -> dispose());
-            buttonPanel.add(closeButton);
-            defaultButton = closeButton;
+            return createButtonBar(new FormDialogAction("Cancel", this::dispose, false),
+                    new FormDialogAction("OK", this::saveAndClose, true));
         }
-        return buttonPanel;
-    }
-
-    private void applySizeConstraints() {
-        Dimension tablePref = tablePreferredSize();
-        rowsScrollPane.setPreferredSize(tablePref);
-        pack();
-
-        Dimension preferred = getPreferredSize();
-        int width = Math.min(preferred.width, MAX_WIDTH);
-
-        if (preferred.height > MAX_HEIGHT) {
-            int chromeHeight = preferred.height - tablePref.height;
-            int scrollHeight = MAX_HEIGHT - chromeHeight;
-            rowsScrollPane
-                    .setPreferredSize(new Dimension(tablePref.width, Math.max(0, scrollHeight)));
-            pack();
-            preferred = getPreferredSize();
-            tablePref = tablePreferredSize();
-            resetScrollPosition();
-        }
-
-        int height = Math.min(preferred.height, MAX_HEIGHT);
-
-        Dimension slack = scrollBarSlack(tablePref.width, tablePref.height);
-        setSize(new Dimension(Math.min(width + slack.width, MAX_WIDTH + slack.width),
-                Math.min(height + slack.height, MAX_HEIGHT)));
-
-        resetScrollPosition();
-    }
-
-    private Dimension tablePreferredSize() {
-        Dimension gridPref = configGrid.getPreferredSize();
-        Insets border = rowsScrollPane.getBorder().getBorderInsets(rowsScrollPane);
-        return new Dimension(gridPref.width + border.left + border.right,
-                gridPref.height + border.top + border.bottom);
-    }
-
-    @Override
-    public void setVisible(boolean visible) {
-        if (visible) {
-            resetScrollPosition();
-        }
-        super.setVisible(visible);
-    }
-
-    private void resetScrollPosition() {
-        JViewport viewport = rowsScrollPane.getViewport();
-        viewport.setViewPosition(new Point(0, 0));
-        rowsScrollPane.getVerticalScrollBar().setValue(0);
-        rowsScrollPane.getHorizontalScrollBar().setValue(0);
-    }
-
-    // Extra dialog size so AS_NEEDED scroll bars are fully visible (one pass, no
-    // loop).
-    // Uses planned scroll-pane dimensions - viewport extent is unreliable
-    // before/while sizing.
-    private Dimension scrollBarSlack(int scrollPaneWidth, int scrollPaneHeight) {
-        Component view = rowsScrollPane.getViewport().getView();
-        if (view == null || scrollPaneWidth <= 0 || scrollPaneHeight <= 0) {
-            return new Dimension(0, 0);
-        }
-
-        Dimension viewSize = view.getPreferredSize();
-        JScrollBar verticalBar = rowsScrollPane.getVerticalScrollBar();
-        JScrollBar horizontalBar = rowsScrollPane.getHorizontalScrollBar();
-        int verticalBarWidth = verticalBar.getPreferredSize().width;
-        int horizontalBarHeight = horizontalBar.getPreferredSize().height;
-
-        Insets insets = rowsScrollPane.getInsets();
-        int viewportWidth = scrollPaneWidth - insets.left - insets.right;
-        int viewportHeight = scrollPaneHeight - insets.top - insets.bottom;
-        if (viewportWidth <= 0 || viewportHeight <= 0) {
-            return new Dimension(0, 0);
-        }
-
-        int extraWidth = 0;
-        int extraHeight = 0;
-        if (viewSize.height > viewportHeight) {
-            extraWidth += verticalBarWidth;
-            viewportWidth -= verticalBarWidth;
-        }
-        // Vertical bar steals viewport width - may require a horizontal bar too.
-        if (viewSize.width > viewportWidth) {
-            extraHeight += horizontalBarHeight;
-        }
-        return new Dimension(extraWidth, extraHeight);
+        return createButtonBar(new FormDialogAction("Close", this::dispose, true));
     }
 
     ArgumentValueEditor argumentEditor(String name) {

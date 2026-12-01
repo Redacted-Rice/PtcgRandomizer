@@ -32,7 +32,9 @@ import redactedrice.ptcgr.randomizer.launch.LaunchUtils;
 import redactedrice.ptcgr.randomizer.Settings;
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.gui.dualselector.table.DualTableSelector;
+import redactedrice.ptcgr.randomizer.gui.presets.PresetMetadata;
 import redactedrice.ptcgr.randomizer.gui.presets.PresetsPanel;
+import redactedrice.ptcgr.randomizer.gui.presets.SavePresetDialog;
 import redactedrice.ptcgr.randomizer.gui.rules.RulesPanel;
 import redactedrice.ptcgr.randomizer.gui.support.SupportPanel;
 import redactedrice.ptcgr.utils.FileExtensionUtils;
@@ -103,6 +105,7 @@ public class RandomizerApp {
         saveRomChooser = new JFileChooser();
         saveConfigChooser = new JFileChooser();
         loadConfigChooser = new JFileChooser();
+        saveConfigChooser.setDialogTitle("Save Randomization Preset");
         saveConfigChooser.setFileFilter(new FileNameExtensionFilter("YAML files", "yaml", "yml"));
         loadConfigChooser.setFileFilter(new FileNameExtensionFilter("YAML files", "yaml", "yml"));
 
@@ -121,9 +124,9 @@ public class RandomizerApp {
         saveLogDetailsBox.setSelected(appPreferences.isLogDetails());
         saveLogDetailsBox.addActionListener(e -> saveAppPreferencesQuietly());
 
-        saveSettingsBox = new JCheckBox("Save Randomization Config");
+        saveSettingsBox = new JCheckBox("Save Randomization Preset");
         saveSettingsBox.setToolTipText(
-                "Save the randomization config to a YAML file that can be loaded to repeat the same randomization again later.");
+                "Save the current seed, rules, and actions to a preset file you can load or apply later.");
         saveRomPanel.add(saveSettingsBox);
         saveSettingsBox.setSelected(appPreferences.isSaveSettings());
         saveSettingsBox.addActionListener(e -> saveAppPreferencesQuietly());
@@ -167,6 +170,11 @@ public class RandomizerApp {
                 Settings settings = createSettingsFromState();
 
                 if (saveSettingsBox.isSelected()) {
+                    PresetMetadata preset = SavePresetDialog.show(frmTradingCard);
+                    if (preset == null) {
+                        return;
+                    }
+
                     int configReturnVal = saveConfigChooser.showSaveDialog(frmTradingCard);
                     if (configReturnVal != JFileChooser.APPROVE_OPTION) {
                         return;
@@ -177,12 +185,13 @@ public class RandomizerApp {
                     try {
                         Config config = Config.fromAppState(settings.getSeedString(),
                                 dualPanel.getSelectedActions(), randomizer.getActionBank(),
-                                randomizer.getRules(), randomizer.getReferenceMonsterCards());
-                        YamlIO.save(configFile, config.convertToYamlMap());
+                                randomizer.getRules(), randomizer.getReferenceMonsterCards(),
+                                preset.name, preset.description);
+                        YamlIO.save(configFile, config.convertToYamlMap(preset.includeSeed));
                     } catch (IOException configError) {
                         configError.printStackTrace();
                         JOptionPane.showMessageDialog(frmTradingCard, configError.getMessage(),
-                                "Config Save Failed", JOptionPane.ERROR_MESSAGE);
+                                "Preset Save Failed", JOptionPane.ERROR_MESSAGE);
                         return;
                     }
                     saveAppPreferencesQuietly();

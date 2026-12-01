@@ -3,7 +3,7 @@ package redactedrice.ptcgr.randomizer.gui.moduleconfig.support;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.dialog.InvalidInputDialogs;
+import redactedrice.ptcgr.randomizer.gui.common.InvalidInputDialogs;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.NumericEditing;
 
 public abstract class ModuleConfigGuiTestSupport {

@@ -16,8 +16,8 @@ import javax.swing.JTable;
 import javax.swing.table.AbstractTableModel;
 
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
-import redactedrice.ptcgr.randomizer.gui.SortableTableHelpers;
-import redactedrice.ptcgr.randomizer.gui.ToolTips;
+import redactedrice.ptcgr.randomizer.gui.common.SortableTableHelpers;
+import redactedrice.ptcgr.randomizer.gui.common.ToolTips;
 import redactedrice.randomizer.lua.Module;
 
 /** Read only list of loaded pre/post scripts. */
