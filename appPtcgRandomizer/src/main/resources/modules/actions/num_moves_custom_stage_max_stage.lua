@@ -23,7 +23,7 @@ module = {
 			name = "numMovesPools",
 			displayName = "Move Count Pools by Max Stage then Stage",
 			description = "Weighted move counts keyed by the evolution line's max stage then card's evo"
-					.. " stage (weight then stage). When randomizing it will pick the pool that matches the"
+					.. " stage (weight then num moves). When randomizing it will pick the pool that matches the"
 					.. " current cards max stage and evo stage to pull a value from",
 			definition = common_field_defs.TYPE_NUM_MOVES_WEIGHTED_POOL_BY_MAX_STAGE_AND_STAGE,
 			default = {

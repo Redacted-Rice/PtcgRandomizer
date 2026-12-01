@@ -18,7 +18,7 @@ module = {
 		{
 			name = "numMovesPools",
 			displayName = "Move Count Pools by Stage",
-			description = "Weighted move counts for each card's evolution stage (weight then stage). "
+			description = "Weighted move counts for each card's evolution stage (weight then num moves)."
 					.. " When randomizing it will take a value from the pool that matches the current card's evo stage",
 			definition = common_field_defs.TYPE_NUM_MOVES_WEIGHTED_POOL_BY_STAGE,
 			default = {

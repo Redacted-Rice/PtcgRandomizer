@@ -1,5 +1,5 @@
--- Pool validation and group building for user defined value lists (HP and retreat
--- currently, maybe more in the future).
+-- Pool validation and group building for user defined value lists (HP, retreat,
+-- and num moves).
 -- Require as modules.util.custom_pool_utils
 local randomizer = require("randomizer")
 
