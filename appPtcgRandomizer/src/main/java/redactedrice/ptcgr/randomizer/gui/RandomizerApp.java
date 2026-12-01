@@ -32,6 +32,7 @@ import redactedrice.ptcgr.randomizer.launch.LaunchUtils;
 import redactedrice.ptcgr.randomizer.Settings;
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.gui.dualselector.table.DualTableSelector;
+import redactedrice.ptcgr.randomizer.gui.presets.PresetsPanel;
 import redactedrice.ptcgr.randomizer.gui.rules.RulesPanel;
 import redactedrice.ptcgr.randomizer.gui.support.SupportPanel;
 import redactedrice.ptcgr.utils.FileExtensionUtils;
@@ -64,6 +65,7 @@ public class RandomizerApp {
     private JCheckBox saveLogDetailsBox;
     private JCheckBox saveSettingsBox;
     private JTextField saveSetSeedVal;
+    private PresetsPanel presetsPanel;
     private DualTableSelector dualPanel;
     private RulesPanel rulesPanel;
     private SupportPanel supportPanel;
@@ -157,7 +159,7 @@ public class RandomizerApp {
                 }
                 if (dualPanel.getSelectedActions().isEmpty()) {
                     JOptionPane.showMessageDialog(frmTradingCard,
-                            "Add at least one module to the selected list on the Actions tab.",
+                            "Add at least one module to the selected list on the Detailed tab.",
                             "No Modules Selected", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
@@ -255,17 +257,21 @@ public class RandomizerApp {
         JTabbedPane actionsTab = new JTabbedPane(JTabbedPane.TOP);
         frmTradingCard.getContentPane().add(actionsTab, BorderLayout.CENTER);
 
+        presetsPanel = new PresetsPanel();
+        actionsTab.addTab("Presets", null, presetsPanel,
+                "Load a preset configuration for rules and actions");
+
+        dualPanel = new DualTableSelector(randomizer.getActionBank(), appPreferences, this);
+        actionsTab.addTab("Detailed", null, dualPanel, null);
+
         rulesPanel = new RulesPanel(randomizer, appPreferences, this);
         actionsTab.addTab("Rules", null, rulesPanel,
                 "Move exclusions and assignments applied during randomization");
 
-        dualPanel = new DualTableSelector(randomizer.getActionBank(), appPreferences, this);
-        actionsTab.addTab("Actions", null, dualPanel, null);
-
         supportPanel = new SupportPanel(randomizer.getActionBank());
         actionsTab.addTab("Support", null, supportPanel,
                 "Prescripts and postscripts loaded with the randomizer");
-        actionsTab.setSelectedComponent(dualPanel);
+        actionsTab.setSelectedComponent(presetsPanel);
 
         actionsTab.addChangeListener(e -> {
             if (actionsTab.getSelectedComponent() == rulesPanel) {
