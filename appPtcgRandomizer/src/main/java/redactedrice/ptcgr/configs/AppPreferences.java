@@ -33,8 +33,6 @@ public final class AppPreferences {
     static final String PATCH_FILE_NAME_KEY = "patchFileName";
     static final String SAVE_CONFIG_DIRECTORY_KEY = "saveConfigDirectory";
     static final String SAVE_CONFIG_FILE_NAME_KEY = "saveConfigFileName";
-    static final String LOAD_CONFIG_DIRECTORY_KEY = "loadConfigDirectory";
-    static final String LOAD_CONFIG_FILE_NAME_KEY = "loadConfigFileName";
     static final String EXPORT_USER_RULES_DIRECTORY_KEY = "exportUserRulesDirectory";
     static final String EXPORT_USER_RULES_FILE_NAME_KEY = "exportUserRulesFileName";
     static final String EXPORT_ACTIONS_DIRECTORY_KEY = "exportActionsDirectory";
@@ -58,8 +56,6 @@ public final class AppPreferences {
     private String patchFileName;
     private String saveConfigDirectory;
     private String saveConfigFileName;
-    private String loadConfigDirectory;
-    private String loadConfigFileName;
     private String exportUserRulesDirectory;
     private String exportUserRulesFileName;
     private String exportActionsDirectory;
@@ -123,8 +119,8 @@ public final class AppPreferences {
             boolean popupWarnings, boolean saveSettings, int windowX, int windowY, int windowWidth,
             int windowHeight,
             String lastRomPath, File openRomDirectory, File openRomFile, File patchDirectory,
-            File patchFile, File saveConfigDirectory, File saveConfigFile, File loadConfigDirectory,
-            File loadConfigFile, File exportUserRulesDirectory, File exportUserRulesFile,
+            File patchFile, File saveConfigDirectory, File saveConfigFile,
+            File exportUserRulesDirectory, File exportUserRulesFile,
             File exportActionsDirectory, File exportActionsFile) {
         AppPreferences prefs = new AppPreferences();
         prefs.setLogLevel(logLevel);
@@ -142,8 +138,6 @@ public final class AppPreferences {
         prefs.setPatchFileName(nameOrNull(patchFile));
         prefs.setSaveConfigDirectory(pathOrNull(saveConfigDirectory));
         prefs.setSaveConfigFileName(nameOrNull(saveConfigFile));
-        prefs.setLoadConfigDirectory(pathOrNull(loadConfigDirectory));
-        prefs.setLoadConfigFileName(nameOrNull(loadConfigFile));
         prefs.setExportUserRulesDirectory(pathOrNull(exportUserRulesDirectory));
         prefs.setExportUserRulesFileName(nameOrNull(exportUserRulesFile));
         prefs.setExportActionsDirectory(pathOrNull(exportActionsDirectory));
@@ -184,10 +178,6 @@ public final class AppPreferences {
                 emptyToNull(ParserHelpers.parseOptionalString(root.get(SAVE_CONFIG_DIRECTORY_KEY)));
         prefs.saveConfigFileName =
                 emptyToNull(ParserHelpers.parseOptionalString(root.get(SAVE_CONFIG_FILE_NAME_KEY)));
-        prefs.loadConfigDirectory =
-                emptyToNull(ParserHelpers.parseOptionalString(root.get(LOAD_CONFIG_DIRECTORY_KEY)));
-        prefs.loadConfigFileName =
-                emptyToNull(ParserHelpers.parseOptionalString(root.get(LOAD_CONFIG_FILE_NAME_KEY)));
         prefs.exportUserRulesDirectory = emptyToNull(
                 ParserHelpers.parseOptionalString(root.get(EXPORT_USER_RULES_DIRECTORY_KEY)));
         prefs.exportUserRulesFileName = emptyToNull(
@@ -217,8 +207,6 @@ public final class AppPreferences {
         putIfNotNull(root, PATCH_FILE_NAME_KEY, patchFileName);
         putIfNotNull(root, SAVE_CONFIG_DIRECTORY_KEY, saveConfigDirectory);
         putIfNotNull(root, SAVE_CONFIG_FILE_NAME_KEY, saveConfigFileName);
-        putIfNotNull(root, LOAD_CONFIG_DIRECTORY_KEY, loadConfigDirectory);
-        putIfNotNull(root, LOAD_CONFIG_FILE_NAME_KEY, loadConfigFileName);
         putIfNotNull(root, EXPORT_USER_RULES_DIRECTORY_KEY, exportUserRulesDirectory);
         putIfNotNull(root, EXPORT_USER_RULES_FILE_NAME_KEY, exportUserRulesFileName);
         putIfNotNull(root, EXPORT_ACTIONS_DIRECTORY_KEY, exportActionsDirectory);
@@ -396,22 +384,6 @@ public final class AppPreferences {
         this.saveConfigFileName = emptyToNull(saveConfigFileName);
     }
 
-    public String getLoadConfigDirectory() {
-        return loadConfigDirectory;
-    }
-
-    public void setLoadConfigDirectory(String loadConfigDirectory) {
-        this.loadConfigDirectory = emptyToNull(loadConfigDirectory);
-    }
-
-    public String getLoadConfigFileName() {
-        return loadConfigFileName;
-    }
-
-    public void setLoadConfigFileName(String loadConfigFileName) {
-        this.loadConfigFileName = emptyToNull(loadConfigFileName);
-    }
-
     public String getExportUserRulesDirectory() {
         return exportUserRulesDirectory;
     }
@@ -466,10 +438,6 @@ public final class AppPreferences {
     public File resolveSaveConfigFile() {
         return resolveNamedFile(saveConfigDirectory, saveConfigFileName,
                 YamlIO.PRESET_DEFAULT_FILE_NAME);
-    }
-
-    public File resolveLoadConfigFile() {
-        return resolveNamedFile(loadConfigDirectory, loadConfigFileName, YamlIO.DEFAULT_FILE_NAME);
     }
 
     public File resolveExportUserRulesFile() {

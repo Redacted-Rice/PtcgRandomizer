@@ -4,6 +4,8 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Window;
@@ -80,8 +82,15 @@ public class OutlinedFormDialog extends JDialog {
     }
 
     protected static JComponent topAlign(JComponent body) {
-        JPanel wrapper = new JPanel(new BorderLayout());
-        wrapper.add(body, BorderLayout.NORTH);
+        JPanel wrapper = new JPanel(new GridBagLayout());
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = 0;
+        constraints.gridy = 0;
+        constraints.weightx = 1.0;
+        constraints.weighty = 1.0;
+        constraints.anchor = GridBagConstraints.NORTHWEST;
+        constraints.fill = GridBagConstraints.NONE;
+        wrapper.add(body, constraints);
         return wrapper;
     }
 

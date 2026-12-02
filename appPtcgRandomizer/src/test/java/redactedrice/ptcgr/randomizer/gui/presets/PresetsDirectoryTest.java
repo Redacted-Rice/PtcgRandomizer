@@ -29,6 +29,24 @@ class PresetsDirectoryTest {
     }
 
     @Test
+    void scanReadsDescriptionField() throws Exception {
+        Path presetsDir = tempDir.resolve("presets");
+        Files.createDirectories(presetsDir);
+        Files.writeString(presetsDir.resolve("annotated.yaml"), """
+                version: 1
+                appVersion: 0.9.0
+                name: With notes
+                description: |
+                  First line.
+                  Second line.
+                """);
+
+        PresetEntry entry = PresetsDirectory.scan(presetsDir.toFile()).get(0);
+        assertEquals("With notes", entry.getDisplayName());
+        assertEquals("First line.\nSecond line.", entry.getDescription());
+    }
+
+    @Test
     void scanFallsBackToFileNameWhenNameMissing() throws Exception {
         Path presetsDir = tempDir.resolve("presets");
         Files.createDirectories(presetsDir);
@@ -39,5 +57,6 @@ class PresetsDirectoryTest {
 
         PresetEntry entry = PresetsDirectory.scan(presetsDir.toFile()).get(0);
         assertEquals("rules_only", entry.getDisplayName());
+        assertEquals("", entry.getDescription());
     }
 }

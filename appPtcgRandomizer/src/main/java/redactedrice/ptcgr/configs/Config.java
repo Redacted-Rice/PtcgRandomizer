@@ -315,6 +315,10 @@ public final class Config {
         return rulesLoaded && rulesConfig.hasAnySection();
     }
 
+    public boolean hasLoadableSections(boolean includeSeed) {
+        return (includeSeed && hasSeed()) || hasRules() || hasAddableActions();
+    }
+
     public int getFormatVersion() {
         return formatVersion;
     }

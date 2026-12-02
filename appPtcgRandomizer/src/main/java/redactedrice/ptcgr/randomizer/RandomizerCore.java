@@ -162,6 +162,15 @@ public class RandomizerCore {
         rules.syncWithCards(getReferenceMonsterCards());
     }
 
+    /** Clears session rules and loads a full rules section from a preset or config file. */
+    public void replaceRulesFromConfig(RulesConfig rulesConfig) {
+        rules.clear();
+        if (rulesConfig != null) {
+            rulesConfig.applyTo(rules, getReferenceMonsterCards());
+        }
+        rules.syncWithCards(getReferenceMonsterCards());
+    }
+
     public CardGroup<MonsterCard> getReferenceMonsterCards() {
         return romData != null ? romData.getReferenceMonsterCards() : null;
     }

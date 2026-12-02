@@ -10,7 +10,10 @@ import redactedrice.ptcgr.randomizer.gui.presets.PresetEntry;
 public class PresetsTableModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;
-    private static final String[] COLUMN_HEADERS = { "Name" };
+    public static final int COLUMN_NAME = 0;
+    public static final int COLUMN_DESCRIPTION = 1;
+
+    private static final String[] COLUMN_HEADERS = { "Name", "Description" };
 
     private List<PresetEntry> rows = List.of();
 
@@ -31,7 +34,23 @@ public class PresetsTableModel extends AbstractTableModel {
 
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
-        return rows.get(rowIndex).getDisplayName();
+        PresetEntry entry = rows.get(rowIndex);
+        if (columnIndex == COLUMN_DESCRIPTION) {
+            return formatDescriptionForTable(entry.getDescription());
+        }
+        return entry.getDisplayName();
+    }
+
+    public String getTableTextAt(int rowIndex, int columnIndex) {
+        Object value = getValueAt(rowIndex, columnIndex);
+        return value == null ? "" : value.toString();
+    }
+
+    static String formatDescriptionForTable(String description) {
+        if (description == null || description.isEmpty()) {
+            return "";
+        }
+        return description.replaceAll("\\s+", " ");
     }
 
     @Override

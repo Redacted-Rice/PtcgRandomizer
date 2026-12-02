@@ -58,23 +58,19 @@ class AppPreferencesTest {
         Path romDir = tempDir.resolve("roms");
         Path outDir = tempDir.resolve("out");
         Path cfgDir = tempDir.resolve("cfg");
-        Path loadDir = tempDir.resolve("load");
         Files.createDirectories(romDir);
         Files.createDirectories(outDir);
         Files.createDirectories(cfgDir);
-        Files.createDirectories(loadDir);
 
         File romFile = romDir.resolve("ptcg.gbc").toFile();
         File patchFile = outDir.resolve("ptcg_randomized.bps").toFile();
         File saveConfigFile = cfgDir.resolve("ptcg_randomize.yaml").toFile();
-        File loadConfigFile = loadDir.resolve("last.yaml").toFile();
 
         AppPreferences original = AppPreferences.fromAppState(LogLevel.DEBUG, false, true, false, 10,
                 20,
                 800, 600, romFile.getAbsolutePath(), romDir.toFile(), romFile, outDir.toFile(),
-                patchFile, cfgDir.toFile(), saveConfigFile, loadDir.toFile(), loadConfigFile,
-                cfgDir.toFile(), new File("user_config.yaml"), cfgDir.toFile(),
-                new File("actions_config.yaml"));
+                patchFile, cfgDir.toFile(), saveConfigFile, cfgDir.toFile(),
+                new File("user_config.yaml"), cfgDir.toFile(), new File("actions_config.yaml"));
 
         File output = tempDir.resolve(AppPreferences.DEFAULT_FILE_NAME).toFile();
         original.save(output);
@@ -100,8 +96,6 @@ class AppPreferencesTest {
         assertEquals("ptcg_randomized.bps", reloaded.getPatchFileName());
         assertEquals(cfgDir.toFile().getAbsolutePath(), reloaded.getSaveConfigDirectory());
         assertEquals("ptcg_randomize.yaml", reloaded.getSaveConfigFileName());
-        assertEquals(loadDir.toFile().getAbsolutePath(), reloaded.getLoadConfigDirectory());
-        assertEquals("last.yaml", reloaded.getLoadConfigFileName());
     }
 
     @Test
@@ -164,7 +158,6 @@ class AppPreferencesTest {
         assertEquals(RandomizerCore.DEFAULT_PATCH_BASE_NAME,
                 prefs.resolvePatchFile().getName());
         assertEquals(YamlIO.PRESET_DEFAULT_FILE_NAME, prefs.resolveSaveConfigFile().getName());
-        assertEquals(YamlIO.DEFAULT_FILE_NAME, prefs.resolveLoadConfigFile().getName());
         assertEquals("user_rules.yaml", prefs.resolveExportUserRulesFile().getName());
         assertEquals("user_actions.yaml", prefs.resolveExportActionsFile().getName());
         assertEquals("ptcg.gbc", prefs.resolveOpenRomFile("ptcg.gbc").getName());
