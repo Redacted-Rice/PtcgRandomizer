@@ -20,6 +20,7 @@ import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
 import redactedrice.ptcgr.randomizer.gui.presets.ConfigConflictDialog;
 import redactedrice.ptcgr.randomizer.gui.presets.LoadSectionsDialog;
+import redactedrice.ptcgr.randomizer.gui.presets.LoadedIndicatorState;
 import redactedrice.ptcgr.randomizer.gui.presets.PresetEntry;
 import redactedrice.ptcgr.rules.Rules;
 import redactedrice.ptcgr.utils.IssuePresenter;
@@ -30,8 +31,40 @@ public final class RandomizerAppConfigHelper {
 
     private final RandomizerApp app;
 
+    private File loadedConfigFile;
+    private Config loadedSessionBaseline;
+    private ConfigSections loadedAppliedSections;
+    private boolean loadedConfigIncludeSeed;
+    private boolean loadedAfterMergeAppend;
+
     public RandomizerAppConfigHelper(RandomizerApp app) {
         this.app = app;
+    }
+
+    public LoadedIndicatorState loadedIndicatorFor(File candidate) {
+        if (loadedConfigFile == null || candidate == null || loadedSessionBaseline == null
+                || loadedAppliedSections == null) {
+            return LoadedIndicatorState.NOT_LOADED;
+        }
+        try {
+            File canonicalCandidate = candidate.getCanonicalFile();
+            if (!canonicalCandidate.equals(loadedConfigFile)) {
+                return LoadedIndicatorState.NOT_LOADED;
+            }
+        } catch (IOException ignored) {
+            if (!candidate.getAbsoluteFile().equals(loadedConfigFile)) {
+                return LoadedIndicatorState.NOT_LOADED;
+            }
+        }
+        if (loadedAfterMergeAppend) {
+            return LoadedIndicatorState.LOADED_MODIFIED;
+        }
+        boolean modified = detectSessionChanges(loadedSessionBaseline, loadedAppliedSections,
+                app.getSeedField().getText(), app.getDualPanel().getSelectedActions(),
+                app.getRandomizer().getRules(), app.getRandomizer().getReferenceMonsterCards(),
+                app.getRandomizer().getActionBank(), loadedConfigIncludeSeed).hasAny();
+        return modified ? LoadedIndicatorState.LOADED_MODIFIED
+                : LoadedIndicatorState.LOADED_UNCHANGED;
     }
 
     public void loadStartupConfigIfRequested() {
@@ -49,14 +82,20 @@ public final class RandomizerAppConfigHelper {
         if (loaded == null) {
             return;
         }
-        applyLoadedConfig(loaded, ConfigSections.FOR_FULL_LOAD, ConfigConflictApproach.OVERWRITE,
-                true);
+        ConfigSections sections = ConfigSections.FOR_FULL_LOAD;
+        applyLoadedConfig(loaded, sections, ConfigConflictApproach.OVERWRITE, true);
         verifyLoadedConfigActions(loaded);
         IssuePresenter.finishPhase(app.getMainFrame(), "config load");
+        markConfigLoaded(configFile, true, sections, ConfigConflictApproach.OVERWRITE,
+                new ConfigSections(false, false, false));
     }
 
     public void loadPreset(PresetEntry entry, boolean partial) {
         loadConfigFromSource(entry.getFile(), entry.getDisplayName(), false, partial);
+    }
+
+    public void loadUserConfig(PresetEntry entry, boolean partial) {
+        loadConfigFromSource(entry.getFile(), entry.getDisplayName(), true, partial);
     }
 
     public void clearToDefaults() {
@@ -71,6 +110,7 @@ public final class RandomizerAppConfigHelper {
         app.getRandomizer().resetRulesToBundledDefaults(app.getMainFrame());
         app.getRulesPanel().refresh();
         app.saveAppPreferencesQuietly();
+        clearLoadedConfigTracking();
     }
 
     void loadConfigFromSource(File configFile, String displayName, boolean includeSeed,
@@ -108,6 +148,39 @@ public final class RandomizerAppConfigHelper {
         app.getRulesPanel().refresh();
         finishConfigLoad(loaded, includeSeed);
         showConfigLoadedSuccess(displayName, includeSeed);
+        markConfigLoaded(configFile, includeSeed, sections, approach, conflicts);
+    }
+
+    private void markConfigLoaded(File configFile, boolean includeSeed, ConfigSections appliedSections,
+            ConfigConflictApproach approach, ConfigSections conflictsBeforeApply) {
+        if (configFile == null || appliedSections == null || approach == null) {
+            return;
+        }
+        try {
+            loadedConfigFile = configFile.getCanonicalFile();
+        } catch (IOException ignored) {
+            loadedConfigFile = configFile.getAbsoluteFile();
+        }
+        loadedConfigIncludeSeed = includeSeed;
+        loadedAppliedSections = appliedSections;
+        loadedAfterMergeAppend = approach == ConfigConflictApproach.APPEND
+                && conflictsBeforeApply != null && conflictsBeforeApply.hasAny();
+        loadedSessionBaseline = snapshotCurrentConfig();
+        app.refreshPresetLoadIndicators();
+    }
+
+    private void clearLoadedConfigTracking() {
+        loadedConfigFile = null;
+        loadedSessionBaseline = null;
+        loadedAppliedSections = null;
+        loadedAfterMergeAppend = false;
+        app.refreshPresetLoadIndicators();
+    }
+
+    private Config snapshotCurrentConfig() {
+        return Config.fromAppState(app.getSeedField().getText(), app.getDualPanel().getSelectedActions(),
+                app.getRandomizer().getActionBank(), app.getRandomizer().getRules(),
+                app.getRandomizer().getReferenceMonsterCards());
     }
 
     static ConfigSections detectSessionChanges(Config loaded, ConfigSections selection,

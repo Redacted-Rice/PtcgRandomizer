@@ -21,10 +21,10 @@ import redactedrice.randomizer.lua.Module;
 public final class Config {
     public static final int CURRENT_FORMAT_VERSION = 1;
 
-    static final String FORMAT_VERSION_KEY = "version";
+    public static final String FORMAT_VERSION_KEY = "version";
     private final int formatVersion;
 
-    static final String APP_VERSION_KEY = "appVersion";
+    public static final String APP_VERSION_KEY = "appVersion";
     private final String appVersion;
 
     static final String NAME_KEY = "name";
@@ -123,9 +123,9 @@ public final class Config {
             return invalidLoad();
         }
 
-        boolean seedLoaded = root.containsKey(SEED_KEY);
-        boolean actionsLoaded = root.containsKey(ACTIONS_KEY);
-        boolean rulesLoaded = root.containsKey(RULES_KEY);
+        boolean seedLoaded = hasSeedSection(root);
+        boolean actionsLoaded = hasActionsSection(root);
+        boolean rulesLoaded = hasRulesSection(root);
 
         String seed = seedLoaded
                 ? parseSeedValue(root.get(SEED_KEY), sourceLabel)
@@ -229,6 +229,10 @@ public final class Config {
     }
 
     public Map<String, Object> convertToYamlMap(boolean includeSeed) {
+        return convertToYamlMap(includeSeed, null);
+    }
+
+    public Map<String, Object> convertToYamlMap(boolean includeSeed, ConfigFileKind fileKind) {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put(FORMAT_VERSION_KEY, formatVersion);
         if (appVersion != null) {
@@ -239,6 +243,9 @@ public final class Config {
         }
         if (description != null) {
             root.put(DESCRIPTION_KEY, description);
+        }
+        if (fileKind != null) {
+            root.put(ConfigFileKind.YAML_KEY, fileKind.toYamlValue());
         }
         if (includeSeed) {
             root.put(SEED_KEY, seed);
@@ -260,6 +267,7 @@ public final class Config {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put(FORMAT_VERSION_KEY, CURRENT_FORMAT_VERSION);
         root.put(APP_VERSION_KEY, PtcgRandomizerVersion.VERSION);
+        root.put(ConfigFileKind.YAML_KEY, ConfigFileKind.CONFIG.toYamlValue());
         root.put(RULES_KEY, rulesConfig.convertToYamlMap());
         return root;
     }
@@ -269,6 +277,7 @@ public final class Config {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put(FORMAT_VERSION_KEY, CURRENT_FORMAT_VERSION);
         root.put(APP_VERSION_KEY, PtcgRandomizerVersion.VERSION);
+        root.put(ConfigFileKind.YAML_KEY, ConfigFileKind.CONFIG.toYamlValue());
         root.put(ACTIONS_KEY, convertToYamlMapActions(convertActions(actions)));
         if (!actions.isEmpty()) {
             List<ScriptConfig> preScripts = convertScripts(actionBank.getPreScripts());
@@ -281,6 +290,53 @@ public final class Config {
             }
         }
         return root;
+    }
+
+    public static String formatSectionSummary(Map<String, Object> root) {
+        if (root == null || root.isEmpty()) {
+            return "";
+        }
+        List<String> parts = new ArrayList<>();
+        if (hasSeedSection(root)) {
+            parts.add("seed");
+        }
+        if (hasRulesSection(root)) {
+            parts.add("rules");
+        }
+        if (hasActionsSection(root)) {
+            parts.add("actions");
+        }
+        return String.join(", ", parts);
+    }
+
+    private static boolean hasSeedSection(Map<String, Object> root) {
+        if (root == null || !root.containsKey(SEED_KEY)) {
+            return false;
+        }
+        Object seed = root.get(SEED_KEY);
+        return seed != null && !seed.toString().isBlank();
+    }
+
+    private static boolean hasRulesSection(Map<String, Object> root) {
+        if (root == null) {
+            return false;
+        }
+        Object rules = root.get(RULES_KEY);
+        if (!(rules instanceof Map<?, ?> rulesMap)) {
+            return false;
+        }
+        return !rulesMap.isEmpty();
+    }
+
+    private static boolean hasActionsSection(Map<String, Object> root) {
+        if (root == null) {
+            return false;
+        }
+        Object actions = root.get(ACTIONS_KEY);
+        if (!(actions instanceof List<?> actionList)) {
+            return false;
+        }
+        return !actionList.isEmpty();
     }
 
     public boolean isValid() {
@@ -300,7 +356,7 @@ public final class Config {
     }
 
     public boolean hasActionsSection() {
-        return hasAddableActions();
+        return actionsLoaded;
     }
 
     public boolean hasPreScripts() {
@@ -312,11 +368,11 @@ public final class Config {
     }
 
     public boolean hasRules() {
-        return rulesLoaded && rulesConfig.hasAnySection();
+        return rulesLoaded;
     }
 
     public boolean hasLoadableSections(boolean includeSeed) {
-        return (includeSeed && hasSeed()) || hasRules() || hasAddableActions();
+        return (includeSeed && hasSeed()) || hasRules() || hasActionsSection();
     }
 
     public int getFormatVersion() {

@@ -9,6 +9,7 @@ import java.io.File;
 
 import org.junit.jupiter.api.Test;
 
+import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.configs.YamlIO;
 import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.ptcgr.randomizer.Settings;
@@ -56,12 +57,11 @@ class HeadlessRunnerTest {
     }
 
     @Test
-    void outputDirDefaultsToUserDir() {
-        String cwd = System.getProperty("user.dir");
+    void outputDirDefaultsToAppDirectory() {
         CommandLineArgs launch = CommandLineArgs.parse(new String[] {CommandLineArgs.CONFIG_FLAG,
                 "batch.yaml"});
 
-        assertEquals(new File(cwd).getAbsoluteFile(), HeadlessRunner.resolveOutputDir(launch));
+        assertEquals(AppDirectory.resolve(), HeadlessRunner.resolveOutputDir(launch));
     }
 
     @Test

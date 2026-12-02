@@ -13,6 +13,8 @@ import redactedrice.ptcgr.randomizer.gui.common.SortableTableHelpers;
 import redactedrice.ptcgr.randomizer.gui.common.ToolTips;
 import redactedrice.ptcgr.randomizer.gui.presets.model.PresetsTableModel;
 
+import javax.swing.table.TableColumn;
+
 /** Preset list with description tooltips when text is clipped. */
 public class PresetsTable extends JTable {
     private static final long serialVersionUID = 1L;
@@ -26,6 +28,11 @@ public class PresetsTable extends JTable {
         setRowHeight(24);
         SortableTableHelpers.resizeColumnsFromHeaders(this, false);
         SortableTableHelpers.configureRowSorter(this, PresetsTableModel.COLUMN_NAME);
+        TableColumn loadedColumn = getColumnModel().getColumn(PresetsTableModel.COLUMN_LOADED);
+        loadedColumn.setMinWidth(32);
+        loadedColumn.setMaxWidth(32);
+        loadedColumn.setResizable(false);
+        setDefaultRenderer(LoadedIndicatorState.class, new LoadedConfigIndicatorRenderer());
     }
 
     @Override

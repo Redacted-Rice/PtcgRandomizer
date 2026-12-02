@@ -65,22 +65,9 @@ public final class AppPreferences {
         return new File(resolveAppDirectory(), DEFAULT_FILE_NAME);
     }
 
+    // TODO: Remove and call appDirectory directly as needed instead
     public static File resolveAppDirectory() {
-        try {
-            var codeSource = AppPreferences.class.getProtectionDomain().getCodeSource();
-            if (codeSource != null && codeSource.getLocation() != null) {
-                File codeLocation = new File(codeSource.getLocation().toURI());
-                if (codeLocation.isFile()) {
-                    File parent = codeLocation.getParentFile();
-                    if (parent != null) {
-                        return parent;
-                    }
-                }
-            }
-        } catch (Exception ignored) {
-            // fall back to cwd below
-        }
-        return new File(System.getProperty("user.dir"));
+        return AppDirectory.resolve();
     }
 
     public static AppPreferences loadDefaults() {
@@ -164,20 +151,13 @@ public final class AppPreferences {
         prefs.windowY = ParserHelpers.parseInteger(root.get(WINDOW_Y_KEY));
         prefs.windowWidth = ParserHelpers.parseInteger(root.get(WINDOW_WIDTH_KEY));
         prefs.windowHeight = ParserHelpers.parseInteger(root.get(WINDOW_HEIGHT_KEY));
-        prefs.lastRomPath =
-                emptyToNull(ParserHelpers.parseOptionalString(root.get(LAST_ROM_PATH_KEY)));
-        prefs.openRomDirectory =
-                emptyToNull(ParserHelpers.parseOptionalString(root.get(OPEN_ROM_DIRECTORY_KEY)));
-        prefs.openRomFileName =
-                emptyToNull(ParserHelpers.parseOptionalString(root.get(OPEN_ROM_FILE_NAME_KEY)));
-        prefs.patchDirectory =
-                emptyToNull(ParserHelpers.parseOptionalString(root.get(PATCH_DIRECTORY_KEY)));
-        prefs.patchFileName =
-                emptyToNull(ParserHelpers.parseOptionalString(root.get(PATCH_FILE_NAME_KEY)));
-        prefs.saveConfigDirectory =
-                emptyToNull(ParserHelpers.parseOptionalString(root.get(SAVE_CONFIG_DIRECTORY_KEY)));
-        prefs.saveConfigFileName =
-                emptyToNull(ParserHelpers.parseOptionalString(root.get(SAVE_CONFIG_FILE_NAME_KEY)));
+        prefs.lastRomPath = emptyToNull(ParserHelpers.parseOptionalString(root.get(LAST_ROM_PATH_KEY)));
+        prefs.openRomDirectory = emptyToNull(ParserHelpers.parseOptionalString(root.get(OPEN_ROM_DIRECTORY_KEY)));
+        prefs.openRomFileName = emptyToNull(ParserHelpers.parseOptionalString(root.get(OPEN_ROM_FILE_NAME_KEY)));
+        prefs.patchDirectory = emptyToNull(ParserHelpers.parseOptionalString(root.get(PATCH_DIRECTORY_KEY)));
+        prefs.patchFileName = emptyToNull(ParserHelpers.parseOptionalString(root.get(PATCH_FILE_NAME_KEY)));
+        prefs.saveConfigDirectory = emptyToNull(ParserHelpers.parseOptionalString(root.get(SAVE_CONFIG_DIRECTORY_KEY)));
+        prefs.saveConfigFileName = emptyToNull(ParserHelpers.parseOptionalString(root.get(SAVE_CONFIG_FILE_NAME_KEY)));
         prefs.exportUserRulesDirectory = emptyToNull(
                 ParserHelpers.parseOptionalString(root.get(EXPORT_USER_RULES_DIRECTORY_KEY)));
         prefs.exportUserRulesFileName = emptyToNull(

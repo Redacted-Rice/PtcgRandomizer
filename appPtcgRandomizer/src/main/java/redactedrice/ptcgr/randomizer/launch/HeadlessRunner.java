@@ -6,7 +6,9 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.Map;
 
+import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.configs.Config;
+import redactedrice.ptcgr.configs.ConfigFileKind;
 import redactedrice.ptcgr.configs.YamlIO;
 import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.ptcgr.randomizer.Settings;
@@ -107,7 +109,8 @@ public final class HeadlessRunner {
                 Config configSnapshot = Config.fromAppState(settings.getSeedString(), actions,
                         randomizer.getActionBank(), randomizer.getRules(),
                         randomizer.getReferenceMonsterCards());
-                YamlIO.save(savedConfig, configSnapshot.convertToYamlMap());
+                YamlIO.save(savedConfig,
+                        configSnapshot.convertToYamlMap(true, ConfigFileKind.CONFIG));
             }
             IssuePresenter.finishPhase(null, "randomize");
             System.out.println(WROTE_PATCH_LOG_PREFIX + " " + patchFile.getAbsolutePath());
@@ -149,7 +152,7 @@ public final class HeadlessRunner {
         if (outputDirPath != null && !outputDirPath.isBlank()) {
             return new File(outputDirPath).getAbsoluteFile();
         }
-        return new File(System.getProperty("user.dir")).getAbsoluteFile();
+        return AppDirectory.resolve();
     }
 
     static File resolvePatchOutputFile(CommandLineArgs launch) {

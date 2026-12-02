@@ -42,6 +42,8 @@ import redactedrice.ptcgr.configs.YamlIO;
 
 import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.ptcgr.configs.Config;
+import redactedrice.ptcgr.configs.ConfigFileKind;
+import redactedrice.ptcgr.randomizer.gui.presets.LoadedIndicatorState;
 import redactedrice.randomizer.utils.LogLevel;
 import redactedrice.randomizer.utils.Logger;
 
@@ -245,6 +247,8 @@ public class RandomizerApp {
         JTabbedPane actionsTab = new JTabbedPane(JTabbedPane.TOP);
         frmTradingCard.getContentPane().add(actionsTab, BorderLayout.CENTER);
 
+        configHelper = new RandomizerAppConfigHelper(this);
+
         presetsPanel = new PresetsPanel(this);
         actionsTab.addTab("Presets", null, presetsPanel,
                 "Load a preset configuration for rules and actions");
@@ -278,7 +282,6 @@ public class RandomizerApp {
             }
         });
 
-        configHelper = new RandomizerAppConfigHelper(this);
         clearConfigsButton.addActionListener(event -> configHelper.clearToDefaults());
 
         openRomIfExists();
@@ -417,7 +420,7 @@ public class RandomizerApp {
             return;
         }
         saveAppPreferencesQuietly();
-        if (isUnderDirectory(configFile, randomizer.getPresetsDir())) {
+        if (isUnderDirectory(configFile, getAppInstallDirectory())) {
             presetsPanel.refreshFromDisk();
         }
     }
@@ -448,7 +451,9 @@ public class RandomizerApp {
         Config config = Config.fromAppState(settings.getSeedString(), dualPanel.getSelectedActions(),
                 randomizer.getActionBank(), randomizer.getRules(),
                 randomizer.getReferenceMonsterCards(), name, description);
-        YamlIO.save(configFile, config.convertToYamlMap(includeSeed));
+        ConfigFileKind fileKind =
+                preset != null ? ConfigFileKind.PRESET : ConfigFileKind.CONFIG;
+        YamlIO.save(configFile, config.convertToYamlMap(includeSeed, fileKind));
     }
 
     private void applyDebugOptionsFromPreferences() {
@@ -460,8 +465,26 @@ public class RandomizerApp {
         return randomizer.getPresetsDir();
     }
 
+    public File getAppInstallDirectory() {
+        return randomizer.getInstallDirectory();
+    }
+
     public void loadPreset(PresetEntry entry, boolean partial) {
         configHelper.loadPreset(entry, partial);
+    }
+
+    public void loadUserConfig(PresetEntry entry, boolean partial) {
+        configHelper.loadUserConfig(entry, partial);
+    }
+
+    public LoadedIndicatorState loadedIndicatorFor(File candidate) {
+        return configHelper.loadedIndicatorFor(candidate);
+    }
+
+    void refreshPresetLoadIndicators() {
+        if (presetsPanel != null) {
+            presetsPanel.refreshLoadIndicators();
+        }
     }
 
     private void openRomIfExists() {

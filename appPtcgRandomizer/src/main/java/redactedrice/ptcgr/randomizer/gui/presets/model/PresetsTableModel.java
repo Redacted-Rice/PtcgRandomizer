@@ -5,17 +5,24 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
+import java.util.function.Function;
+
+import redactedrice.ptcgr.randomizer.gui.presets.LoadedIndicatorState;
 import redactedrice.ptcgr.randomizer.gui.presets.PresetEntry;
 
 public class PresetsTableModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;
-    public static final int COLUMN_NAME = 0;
-    public static final int COLUMN_DESCRIPTION = 1;
+    public static final int COLUMN_LOADED = 0;
+    public static final int COLUMN_NAME = 1;
+    public static final int COLUMN_SECTIONS = 2;
+    public static final int COLUMN_DESCRIPTION = 3;
 
-    private static final String[] COLUMN_HEADERS = { "Name", "Description" };
+    private static final String[] COLUMN_HEADERS = { "", "Name", "Sections", "Description" };
 
     private List<PresetEntry> rows = List.of();
+    private Function<PresetEntry, LoadedIndicatorState> loadedIndicatorLookup =
+            entry -> LoadedIndicatorState.NOT_LOADED;
 
     @Override
     public int getRowCount() {
@@ -35,6 +42,12 @@ public class PresetsTableModel extends AbstractTableModel {
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
         PresetEntry entry = rows.get(rowIndex);
+        if (columnIndex == COLUMN_LOADED) {
+            return loadedIndicatorLookup.apply(entry);
+        }
+        if (columnIndex == COLUMN_SECTIONS) {
+            return entry.getSectionSummary();
+        }
         if (columnIndex == COLUMN_DESCRIPTION) {
             return formatDescriptionForTable(entry.getDescription());
         }
@@ -55,6 +68,9 @@ public class PresetsTableModel extends AbstractTableModel {
 
     @Override
     public Class<?> getColumnClass(int columnIndex) {
+        if (columnIndex == COLUMN_LOADED) {
+            return LoadedIndicatorState.class;
+        }
         return String.class;
     }
 
@@ -66,6 +82,25 @@ public class PresetsTableModel extends AbstractTableModel {
     public void setRows(List<PresetEntry> rows) {
         this.rows = new ArrayList<>(rows);
         fireTableDataChanged();
+    }
+
+    public void setLoadedIndicatorLookup(Function<PresetEntry, LoadedIndicatorState> lookup) {
+        this.loadedIndicatorLookup =
+                lookup != null ? lookup : entry -> LoadedIndicatorState.NOT_LOADED;
+        fireTableDataChanged();
+    }
+
+    public void refreshLoadedIndicators() {
+        fireTableColumnUpdated(COLUMN_LOADED);
+    }
+
+    private void fireTableColumnUpdated(int column) {
+        if (rows.isEmpty()) {
+            return;
+        }
+        for (int row = 0; row < rows.size(); row++) {
+            fireTableCellUpdated(row, column);
+        }
     }
 
     public PresetEntry getEntryAt(int rowIndex) {
