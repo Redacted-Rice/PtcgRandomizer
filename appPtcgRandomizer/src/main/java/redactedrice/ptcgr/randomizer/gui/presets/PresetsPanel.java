@@ -3,18 +3,20 @@ package redactedrice.ptcgr.randomizer.gui.presets;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.io.File;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.io.File;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.SwingUtilities;
 
-import redactedrice.ptcgr.randomizer.gui.common.SortableTableHelpers;
+import redactedrice.ptcgr.randomizer.gui.RandomizerApp;
 import redactedrice.ptcgr.randomizer.gui.presets.model.PresetsTableModel;
 
 /** Preset configurations to load and apply in one step. */
@@ -24,11 +26,14 @@ public class PresetsPanel extends JPanel {
     private static final int SECTION_SCROLL_WIDTH = 1000;
     private static final int SECTION_SCROLL_HEIGHT = 360;
 
+    private final RandomizerApp app;
     private final File presetsDir;
     private final PresetsTableModel presetsModel;
+    private PresetsTable presetsTable;
 
-    public PresetsPanel(File presetsDir) {
-        this.presetsDir = presetsDir;
+    public PresetsPanel(RandomizerApp app) {
+        this.app = app;
+        this.presetsDir = app.getPresetsDir();
         presetsModel = new PresetsTableModel();
         createUi();
         refreshFromDisk();
@@ -42,23 +47,31 @@ public class PresetsPanel extends JPanel {
         setLayout(new BorderLayout(0, 8));
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        JTable table = createPresetsTable();
-        JPanel section = createSection("Presets", table);
+        presetsTable = new PresetsTable(presetsModel);
+        JPanel section = createSection("Presets", presetsTable);
         add(section, BorderLayout.CENTER);
 
-        JButton applyButton = new JButton("Apply");
-        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        buttonRow.add(applyButton);
+        JButton loadButton = new JButton("Load");
+        loadButton.addActionListener(e -> loadSelectedPreset(false));
+        JButton loadPartialButton = new JButton("Load Partial");
+        loadPartialButton.addActionListener(e -> loadSelectedPreset(true));
+        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        buttonRow.add(loadPartialButton);
+        buttonRow.add(loadButton);
         add(buttonRow, BorderLayout.SOUTH);
     }
 
-    private JTable createPresetsTable() {
-        JTable table = new JTable(presetsModel);
-        table.setAutoResizeMode(JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
-        table.setRowHeight(24);
-        SortableTableHelpers.resizeColumnsFromHeaders(table, false);
-        SortableTableHelpers.configureRowSorter(table, 0);
-        return table;
+    private void loadSelectedPreset(boolean partial) {
+        int viewRow = presetsTable.getSelectedRow();
+        if (viewRow < 0) {
+            JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(this),
+                    "Select a preset in the list to load.", "No Preset Selected",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        int modelRow = presetsTable.convertRowIndexToModel(viewRow);
+        PresetEntry entry = presetsModel.getEntryAt(modelRow);
+        app.loadPreset(entry, partial);
     }
 
     private static JPanel createSection(String title, JTable table) {

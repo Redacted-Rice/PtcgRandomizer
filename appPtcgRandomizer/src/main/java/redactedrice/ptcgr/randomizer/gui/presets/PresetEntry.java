@@ -6,15 +6,21 @@ import java.util.Objects;
 /** One preset file discovered in the app presets directory. */
 public final class PresetEntry {
     private final String displayName;
+    private final String description;
     private final File file;
 
-    public PresetEntry(String displayName, File file) {
+    public PresetEntry(String displayName, String description, File file) {
         this.displayName = Objects.requireNonNull(displayName, "displayName");
+        this.description = description == null ? "" : description;
         this.file = Objects.requireNonNull(file, "file");
     }
 
     public String getDisplayName() {
         return displayName;
+    }
+
+    public String getDescription() {
+        return description;
     }
 
     public File getFile() {

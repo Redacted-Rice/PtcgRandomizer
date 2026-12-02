@@ -31,7 +31,7 @@ public final class PresetsDirectory {
             if (!hasYamlExtension(child.getName())) {
                 continue;
             }
-            entries.add(new PresetEntry(resolveDisplayName(child), child));
+            entries.add(readEntry(child));
         }
 
         entries.sort(Comparator.comparing(PresetEntry::getDisplayName, String.CASE_INSENSITIVE_ORDER)
@@ -39,19 +39,25 @@ public final class PresetsDirectory {
         return List.copyOf(entries);
     }
 
-    private static String resolveDisplayName(File presetFile) {
+    private static PresetEntry readEntry(File presetFile) {
+        String displayName = stripYamlExtension(presetFile.getName());
+        String description = "";
         try {
             Map<String, Object> root = YamlIO.load(presetFile);
             if (root != null) {
                 Object nameValue = root.get("name");
                 if (nameValue instanceof String name && !name.isBlank()) {
-                    return name.trim();
+                    displayName = name.trim();
+                }
+                Object descriptionValue = root.get("description");
+                if (descriptionValue instanceof String text && !text.isBlank()) {
+                    description = text.trim();
                 }
             }
         } catch (IOException ignored) {
             // Fall back to the file name when the preset cannot be read.
         }
-        return stripYamlExtension(presetFile.getName());
+        return new PresetEntry(displayName, description, presetFile);
     }
 
     private static boolean hasYamlExtension(String fileName) {
