@@ -41,7 +41,7 @@ class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
 
     @Test
     void editIntegerArgumentsThroughDialogRoundTripsPreset() {
-        ActionBank actionBank = environment.actionBank();
+        ActionBank actionBank = environment.actionBank;
         Action action = ModuleConfigEndToEndSupport.newAction(actionBank, "dev_test_int_args");
 
         ModuleConfigDialog dialog = ModuleConfigEndToEndSupport.openEditableDialog(actionBank, action);
@@ -74,7 +74,7 @@ class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
 
     @Test
     void editStructuredArgumentsThroughDialogRoundTripsPreset() {
-        ActionBank actionBank = environment.actionBank();
+        ActionBank actionBank = environment.actionBank;
         Action action = ModuleConfigEndToEndSupport.newAction(actionBank, "dev_test_list_args");
 
         ModuleConfigDialog dialog = ModuleConfigEndToEndSupport.openEditableDialog(actionBank, action);
@@ -109,7 +109,7 @@ class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
 
     @Test
     void yamlPresetLoadEditThroughDialogAndSave() {
-        ActionBank actionBank = environment.actionBank();
+        ActionBank actionBank = environment.actionBank;
         Map<String, Object> yamlNode = new LinkedHashMap<>();
         yamlNode.put("module", "dev_test_int_args");
         yamlNode.put("version", "0.1");
@@ -146,7 +146,7 @@ class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
 
     @Test
     void invalidPresetValueOnRealModuleFallsBackWithWarning() {
-        ActionBank actionBank = environment.actionBank();
+        ActionBank actionBank = environment.actionBank;
         Map<String, Object> yamlNode = Map.of(
                 "module", "dev_test_int_args",
                 "version", "0.1",
@@ -163,7 +163,7 @@ class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
 
     @Test
     void enumArgumentsResolveThroughDialogAndExecution() {
-        ActionBank actionBank = environment.actionBank();
+        ActionBank actionBank = environment.actionBank;
         Action action = ModuleConfigEndToEndSupport.newAction(actionBank, "dev_test_enum_args");
 
         ModuleConfigDialog dialog = ModuleConfigEndToEndSupport.openEditableDialog(actionBank, action);
@@ -181,7 +181,7 @@ class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
 
     @Test
     void realModuleDefaultsProduceValidExecutionRequest() {
-        ActionBank actionBank = environment.actionBank();
+        ActionBank actionBank = environment.actionBank;
 
         Action listAction = ModuleConfigEndToEndSupport.newAction(actionBank, "dev_test_list_args");
         ExecutionRequest listRequest = assertDoesNotThrow(listAction::toExecutionRequest);
