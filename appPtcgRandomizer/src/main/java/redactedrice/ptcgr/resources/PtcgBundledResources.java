@@ -11,16 +11,24 @@ import redactedrice.randomizer.utils.ResourceInstallMode;
 import redactedrice.randomizer.utils.VersionedResourceInstaller;
 
 /**
- * Installs PTCG specific bundled resources and the URJ randomizer Lua library into the app working
+ * Installs PTCG specific bundled resources and the URJ randomizer Lua library
+ * into the app working
  * directory.
  *
- * modules/rules/run-scripts/script_tests are meant to be user editable (custom modules, tweaked
- * rules, hand edited wrapper scripts, extra test cases) but should still pick up new bundled
- * content on upgrade (see VersionedResourceInstaller). modules/rules/run-scripts always move
- * together so they share one marker at the working dir root. script_tests is only installed on
- * demand, so it gets its own marker instead. When the running app version doesn't match whats
- * recorded, whatever is currently installed gets moved into backups/ before the new copy is
- * installed. Nothing is modified until the next version change. Pass --reinstall-resources or
+ * modules/rules/presets/run-scripts/script_tests are meant to be user editable
+ * (custom modules, tweaked
+ * rules, hand edited wrapper scripts, extra test cases) but should still pick
+ * up new bundled
+ * content on upgrade (see VersionedResourceInstaller).
+ * modules/rules/run-scripts always move
+ * together so they share one marker at the working dir root. script_tests is
+ * only installed on
+ * demand, so it gets its own marker instead. When the running app version
+ * doesn't match whats
+ * recorded, whatever is currently installed gets moved into backups/ before the
+ * new copy is
+ * installed. Nothing is modified until the next version change. Pass
+ * --reinstall-resources or
  * --clean-reinstall-resources to force this.
  */
 public final class PtcgBundledResources {
@@ -28,25 +36,30 @@ public final class PtcgBundledResources {
     public static final String MODULES_DIR_NAME = "modules";
     public static final String RULES_RESOURCE = "rules";
     public static final String RULES_DIR_NAME = "rules";
+    public static final String PRESETS_RESOURCE = "presets";
+    public static final String PRESETS_DIR_NAME = "presets";
     public static final String UNSUPPORTED_MOVES_FILE_NAME = "unsupported_moves.yaml";
-    public static final String UNSUPPORTED_MOVES_CLASSPATH =
-            "/" + RULES_DIR_NAME + "/" + UNSUPPORTED_MOVES_FILE_NAME;
+    public static final String UNSUPPORTED_MOVES_CLASSPATH = "/" + RULES_DIR_NAME + "/" + UNSUPPORTED_MOVES_FILE_NAME;
 
-    // Dev only test modules (e.g. exercising every argument constraint type in the config UI).
-    // These live in a separate resource root so they can be excluded from release packages
-    // (see appPtcgRandomizer's fatJar task) while still being installed for dev builds/runs.
+    // Dev only test modules (e.g. exercising every argument constraint type in the
+    // config UI).
+    // These live in a separate resource root so they can be excluded from release
+    // packages
+    // (see appPtcgRandomizer's fatJar task) while still being installed for dev
+    // builds/runs.
     public static final String DEV_MODULES_RESOURCE = "devmodules";
     public static final String SCRIPT_TESTS_RESOURCE = "script_tests";
     public static final String SCRIPT_TESTS_DIR_NAME = "script_tests";
     public static final String RUN_SCRIPTS_RESOURCE = "run-scripts";
     public static final String BACKUPS_DIR_NAME = "backups";
     private static final String DEV_MODULES_SYSTEM_PROPERTY = "ptcgr.devModules";
-    // Soft reset - reinstall even if the version marker matches, per manifest file backup only
+    // Soft reset - reinstall even if the version marker matches, per manifest file
+    // backup only
     public static final String REINSTALL_RESOURCES_SYSTEM_PROPERTY = "ptcgr.reinstallResources";
     // Hard reset - reinstall with a full dir wipe for dedicated install dirs
-    public static final String CLEAN_REINSTALL_RESOURCES_SYSTEM_PROPERTY =
-            "ptcgr.cleanReinstallResources";
-    // Shared by modules/rules/run-scripts since they always move together. Lives at the working
+    public static final String CLEAN_REINSTALL_RESOURCES_SYSTEM_PROPERTY = "ptcgr.cleanReinstallResources";
+    // Shared by modules/rules/run-scripts since they always move together. Lives at
+    // the working
     // dir root since run-scripts has no dedicated subdir of its own to hold it in.
     private static final String RESOURCES_VERSION_FILE_NAME = "ptcgr-res-ver";
 
@@ -86,14 +99,19 @@ public final class PtcgBundledResources {
                 VersionedResourceInstaller.backupAndInstall(RULES_RESOURCE,
                         new File(workingDir, RULES_DIR_NAME), backupsDir, RULES_DIR_NAME,
                         installMode, resources);
+                // Upgrade only - overwrite bundled preset files by name andleave other YAML
+                VersionedResourceInstaller.backupAndInstall(PRESETS_RESOURCE,
+                        new File(workingDir, PRESETS_DIR_NAME), backupsDir, PRESETS_DIR_NAME,
+                        ResourceInstallMode.UPGRADE, resources);
                 // No backupSubDir: run-scripts extracts to workingDir's root, so back it up
                 // there too instead of nesting it under a "run-scripts" folder.
                 VersionedResourceInstaller.backupAndInstall(RUN_SCRIPTS_RESOURCE, workingDir,
                         backupsDir, null, ResourceInstallMode.UPGRADE, resources);
                 VersionedResourceInstaller.writeVersionMarker(marker, version);
 
-                System.out.println("Updated bundled modules/rules/run-scripts to version " + version
-                        + ". Previous copies (if any) are in " + backupsDir.getAbsolutePath());
+                System.out.println(
+                        "Updated bundled modules/rules/presets/run-scripts to version " + version
+                                + ". Previous copies (if any) are in " + backupsDir.getAbsolutePath());
             }
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to install PTCG bundled resources", e);
@@ -105,9 +123,12 @@ public final class PtcgBundledResources {
     }
 
     /**
-     * Installs the dev only test modules into the same modules directory as the regular ones (so
-     * they show up alongside them in the UI). Only called when dev modules are enabled. These are
-     * never present in a packaged release jar. Must run after installAppResources so the regular
+     * Installs the dev only test modules into the same modules directory as the
+     * regular ones (so
+     * they show up alongside them in the UI). Only called when dev modules are
+     * enabled. These are
+     * never present in a packaged release jar. Must run after installAppResources
+     * so the regular
      * modules are already in place.
      */
     public void installDevAppResources() {
@@ -147,6 +168,10 @@ public final class PtcgBundledResources {
         return new File(new File(workingDir, RULES_DIR_NAME), UNSUPPORTED_MOVES_FILE_NAME);
     }
 
+    public File getPresetsDir() {
+        return new File(workingDir, PRESETS_DIR_NAME);
+    }
+
     public File getScriptTestsDir() {
         return new File(workingDir, SCRIPT_TESTS_DIR_NAME);
     }
@@ -155,8 +180,10 @@ public final class PtcgBundledResources {
         return new File(workingDir, BACKUPS_DIR_NAME);
     }
 
-    // Only installed on demand (running with --script-tests), independently of installAppResources
-    // above so it gets backed up and refreshed on its own first run under a new version
+    // Only installed on demand (running with --script-tests), independently of
+    // installAppResources
+    // above so it gets backed up and refreshed on its own first run under a new
+    // version
     // regardless of whether installAppResources() already ran.
     public void installScriptTests() {
         try {
@@ -172,7 +199,8 @@ public final class PtcgBundledResources {
     }
 
     /**
-     * Install only entry point used by build verification and manual smoke tests. Optional first
+     * Install only entry point used by build verification and manual smoke tests.
+     * Optional first
      * argument is the working directory to extract into.
      */
     public static void main(String[] args) {
@@ -187,6 +215,7 @@ public final class PtcgBundledResources {
                 .toFile());
         requireFile(new File(dir, "modules/actions/hp_cards_together_and_stage.lua"));
         requireFile(new File(dir, "rules/unsupported_moves.yaml"));
+        requireFile(new File(dir, "presets/preset_moves_free_for_all.yaml"));
     }
 
     private static void requireFile(File file) {

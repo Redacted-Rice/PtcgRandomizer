@@ -3,6 +3,7 @@ package redactedrice.ptcgr.randomizer.gui.presets;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.io.File;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -23,11 +24,18 @@ public class PresetsPanel extends JPanel {
     private static final int SECTION_SCROLL_WIDTH = 1000;
     private static final int SECTION_SCROLL_HEIGHT = 360;
 
+    private final File presetsDir;
     private final PresetsTableModel presetsModel;
 
-    public PresetsPanel() {
+    public PresetsPanel(File presetsDir) {
+        this.presetsDir = presetsDir;
         presetsModel = new PresetsTableModel();
         createUi();
+        refreshFromDisk();
+    }
+
+    public void refreshFromDisk() {
+        presetsModel.setRows(PresetsDirectory.scan(presetsDir));
     }
 
     private void createUi() {
