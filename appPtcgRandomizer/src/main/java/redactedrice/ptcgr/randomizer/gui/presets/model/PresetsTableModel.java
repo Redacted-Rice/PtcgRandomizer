@@ -5,12 +5,14 @@ import java.util.List;
 
 import javax.swing.table.AbstractTableModel;
 
+import redactedrice.ptcgr.randomizer.gui.presets.PresetEntry;
+
 public class PresetsTableModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;
     private static final String[] COLUMN_HEADERS = { "Name" };
 
-    private List<String> rows = List.of();
+    private List<PresetEntry> rows = List.of();
 
     @Override
     public int getRowCount() {
@@ -29,7 +31,7 @@ public class PresetsTableModel extends AbstractTableModel {
 
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
-        return rows.get(rowIndex);
+        return rows.get(rowIndex).getDisplayName();
     }
 
     @Override
@@ -42,8 +44,12 @@ public class PresetsTableModel extends AbstractTableModel {
         return false;
     }
 
-    public void setRows(List<String> rows) {
+    public void setRows(List<PresetEntry> rows) {
         this.rows = new ArrayList<>(rows);
         fireTableDataChanged();
+    }
+
+    public PresetEntry getEntryAt(int rowIndex) {
+        return rows.get(rowIndex);
     }
 }

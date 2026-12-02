@@ -258,7 +258,7 @@ public class RandomizerApp {
         JTabbedPane actionsTab = new JTabbedPane(JTabbedPane.TOP);
         frmTradingCard.getContentPane().add(actionsTab, BorderLayout.CENTER);
 
-        presetsPanel = new PresetsPanel();
+        presetsPanel = new PresetsPanel(randomizer.getPresetsDir());
         actionsTab.addTab("Presets", null, presetsPanel,
                 "Load a preset configuration for rules and actions");
 
@@ -275,7 +275,9 @@ public class RandomizerApp {
         actionsTab.setSelectedComponent(presetsPanel);
 
         actionsTab.addChangeListener(e -> {
-            if (actionsTab.getSelectedComponent() == rulesPanel) {
+            if (actionsTab.getSelectedComponent() == presetsPanel) {
+                presetsPanel.refreshFromDisk();
+            } else if (actionsTab.getSelectedComponent() == rulesPanel) {
                 rulesPanel.refresh();
             } else if (actionsTab.getSelectedComponent() == supportPanel) {
                 supportPanel.refresh();
@@ -425,6 +427,20 @@ public class RandomizerApp {
             return;
         }
         saveAppPreferencesQuietly();
+        if (isUnderDirectory(configFile, randomizer.getPresetsDir())) {
+            presetsPanel.refreshFromDisk();
+        }
+    }
+
+    private static boolean isUnderDirectory(File file, File directory) {
+        if (file == null || directory == null || !directory.isDirectory()) {
+            return false;
+        }
+        try {
+            return file.getCanonicalFile().toPath().startsWith(directory.getCanonicalFile().toPath());
+        } catch (IOException ignored) {
+            return false;
+        }
     }
 
     private static File configFileBesidePatch(File patchFile) {

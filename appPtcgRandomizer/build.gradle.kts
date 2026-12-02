@@ -63,6 +63,37 @@ val generateAppVersion = tasks.register("generateAppVersion") {
 sourceSets.main.get().resources.srcDir(
     layout.buildDirectory.dir("generated/resources"))
 
+fun registerFlatDirManifestTask(
+    taskName: String,
+    descriptionText: String,
+    resourcesSubdir: String,
+    fileFilter: (java.io.File) -> Boolean = { file ->
+        file.isFile && file.name != ".manifest"
+    },
+) {
+    tasks.register(taskName) {
+        group = "build"
+        description = descriptionText
+
+        val resourceDir = layout.projectDirectory.dir("src/main/resources/$resourcesSubdir")
+        val manifestFile =
+            layout.projectDirectory.file("src/main/resources/$resourcesSubdir/.manifest")
+
+        doLast {
+            val dir = resourceDir.asFile
+            val files = mutableListOf<String>()
+            if (dir.exists() && dir.isDirectory) {
+                dir.listFiles()?.forEach { file ->
+                    if (fileFilter(file)) {
+                        files.add(file.name)
+                    }
+                }
+            }
+            manifestFile.asFile.writeText(files.sorted().joinToString("\n"))
+        }
+    }
+}
+
 tasks.register("generateModulesManifest") {
     group = "build"
     description = "Generates manifest file for modules resource folder"
@@ -153,55 +184,26 @@ tasks.register("generateScriptTestsManifest") {
     }
 }
 
-tasks.register("generateRulesManifest") {
-    group = "build"
-    description = "Generates manifest file for rules resource folder"
-
-    val manifestFile = layout.projectDirectory.file("src/main/resources/rules/.manifest")
-    val rulesDir = layout.projectDirectory.dir("src/main/resources/rules")
-
-    doLast {
-        val rulesDirFile = rulesDir.asFile
-        val files = mutableListOf<String>()
-
-        if (rulesDirFile.exists() && rulesDirFile.isDirectory) {
-            rulesDirFile.listFiles()?.forEach { file ->
-                if (file.isFile && file.name != ".manifest") {
-                    files.add(file.name)
-                }
-            }
-        }
-
-        manifestFile.asFile.writeText(files.sorted().joinToString("\n"))
-    }
-}
-
-tasks.register("generateRunScriptsManifest") {
-    group = "build"
-    description = "Generates manifest file for the run-scripts resource folder"
-
-    val manifestFile = layout.projectDirectory.file("src/main/resources/run-scripts/.manifest")
-    val runScriptsDir = layout.projectDirectory.dir("src/main/resources/run-scripts")
-
-    doLast {
-        val runScriptsDirFile = runScriptsDir.asFile
-        val files = mutableListOf<String>()
-
-        if (runScriptsDirFile.exists() && runScriptsDirFile.isDirectory) {
-            runScriptsDirFile.listFiles()?.forEach { file ->
-                if (file.isFile && file.name != ".manifest") {
-                    files.add(file.name)
-                }
-            }
-        }
-
-        manifestFile.asFile.writeText(files.sorted().joinToString("\n"))
-    }
-}
+registerFlatDirManifestTask(
+    "generateRulesManifest",
+    "Generates manifest file for rules resource folder",
+    "rules",
+)
+registerFlatDirManifestTask(
+    "generateRunScriptsManifest",
+    "Generates manifest file for the run-scripts resource folder",
+    "run-scripts",
+)
+registerFlatDirManifestTask(
+    "generatePresetsManifest",
+    "Generates manifest file for the presets resource folder",
+    "presets",
+)
 
 tasks.named<ProcessResources>("processResources") {
     dependsOn("generateAppVersion", "generateModulesManifest", "generateDevModulesManifest",
-        "generateRulesManifest", "generateScriptTestsManifest", "generateRunScriptsManifest")
+        "generateRulesManifest", "generateScriptTestsManifest", "generateRunScriptsManifest",
+        "generatePresetsManifest")
 }
 
 tasks.register<Jar>("fatJar") {

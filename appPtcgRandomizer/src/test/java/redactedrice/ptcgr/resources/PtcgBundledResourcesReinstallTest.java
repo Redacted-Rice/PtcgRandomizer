@@ -50,6 +50,26 @@ class PtcgBundledResourcesReinstallTest {
     }
 
     @Test
+    void cleanReinstallKeepsUserPresetFiles(@TempDir Path tempDir) throws Exception {
+        PtcgBundledResources resources = new PtcgBundledResources(tempDir.toFile());
+        resources.installAppResources();
+
+        Path customPreset = tempDir.resolve("presets/my_custom.yaml");
+        Files.createDirectories(customPreset.getParent());
+        Files.writeString(customPreset, """
+                version: 1
+                appVersion: 0.9.0
+                name: My custom preset
+                """, StandardCharsets.UTF_8);
+
+        System.setProperty(PtcgBundledResources.CLEAN_REINSTALL_RESOURCES_SYSTEM_PROPERTY, "true");
+        resources.installAppResources();
+
+        assertTrue(Files.exists(customPreset));
+        assertTrue(Files.exists(tempDir.resolve("presets/preset_moves_free_for_all.yaml")));
+    }
+
+    @Test
     void cleanReinstallRemovesOrphanModules(@TempDir Path tempDir) throws Exception {
         PtcgBundledResources resources = new PtcgBundledResources(tempDir.toFile());
         resources.installAppResources();
