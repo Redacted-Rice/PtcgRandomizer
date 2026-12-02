@@ -139,6 +139,10 @@ public class RandomizerCore {
         return bundledResources.getPresetsDir();
     }
 
+    public File getInstallDirectory() {
+        return bundledResources.getInstallDirectory();
+    }
+
     public boolean openRom(File romFile, Component toCenterPopupsOn) {
         try {
             romData = RomIO.readFromFile(romFile, rules);

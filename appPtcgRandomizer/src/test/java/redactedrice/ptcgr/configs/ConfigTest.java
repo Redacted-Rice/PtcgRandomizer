@@ -70,6 +70,16 @@ class ConfigTest {
     }
 
     @Test
+    void convertToYamlMapWritesFileKind() {
+        Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "42",
+                List.of(), List.of(), List.of(), RulesConfig.empty());
+        Map<String, Object> presetDoc = config.convertToYamlMap(false, ConfigFileKind.PRESET);
+        Map<String, Object> configDoc = config.convertToYamlMap(true, ConfigFileKind.CONFIG);
+        assertEquals("preset", presetDoc.get(ConfigFileKind.YAML_KEY));
+        assertEquals("config", configDoc.get(ConfigFileKind.YAML_KEY));
+    }
+
+    @Test
     void convertToYamlMapCanOmitSeed() {
         Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "42",
                 List.of(), List.of(), List.of(), RulesConfig.empty());

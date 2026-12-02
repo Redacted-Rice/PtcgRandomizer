@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
+import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.constants.PtcgRandomizerVersion;
 import redactedrice.randomizer.utils.ManifestResourceExtractor;
 import redactedrice.randomizer.utils.RandomizerBundledResources;
@@ -66,7 +67,7 @@ public final class PtcgBundledResources {
     private final File workingDir;
 
     public PtcgBundledResources() {
-        this(new File(System.getProperty("user.dir")));
+        this(AppDirectory.resolve());
     }
 
     public PtcgBundledResources(File workingDir) {
@@ -172,6 +173,10 @@ public final class PtcgBundledResources {
         return new File(workingDir, PRESETS_DIR_NAME);
     }
 
+    public File getInstallDirectory() {
+        return workingDir;
+    }
+
     public File getScriptTestsDir() {
         return new File(workingDir, SCRIPT_TESTS_DIR_NAME);
     }
@@ -204,7 +209,7 @@ public final class PtcgBundledResources {
      * argument is the working directory to extract into.
      */
     public static void main(String[] args) {
-        File dir = args.length > 0 ? new File(args[0]) : new File(System.getProperty("user.dir"));
+        File dir = args.length > 0 ? new File(args[0]) : AppDirectory.resolve();
         PtcgBundledResources installer = new PtcgBundledResources(dir);
         installer.installAll();
         verifyInstalled(dir);
