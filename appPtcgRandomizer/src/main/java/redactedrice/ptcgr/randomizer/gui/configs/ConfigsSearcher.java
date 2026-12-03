@@ -12,7 +12,8 @@ import java.util.Set;
 
 import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.configs.Config;
-import redactedrice.ptcgr.configs.ConfigFileKind;
+import redactedrice.ptcgr.configs.ConfigMetadataFileType;
+import redactedrice.ptcgr.configs.ConfigMetadata;
 import redactedrice.ptcgr.configs.YamlIO;
 import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
 import redactedrice.ptcgr.resources.PtcgBundledResources;
@@ -35,14 +36,14 @@ public final class ConfigsSearcher {
     }
 
     public static List<ConfigEntry> scanPresets(File appRoot) {
-        return scan(appRoot, ConfigFileKind.PRESET);
+        return scan(appRoot, ConfigMetadataFileType.PRESET);
     }
 
     public static List<ConfigEntry> scanConfigs(File appRoot) {
-        return scan(appRoot, ConfigFileKind.CONFIG);
+        return scan(appRoot, ConfigMetadataFileType.CONFIG);
     }
 
-    private static List<ConfigEntry> scan(File rootDir, ConfigFileKind expectedKind) {
+    private static List<ConfigEntry> scan(File rootDir, ConfigMetadataFileType expectedFileType) {
         if (rootDir == null || !rootDir.isDirectory()) {
             return List.of();
         }
@@ -53,7 +54,7 @@ public final class ConfigsSearcher {
 
         List<ConfigEntry> entries = new ArrayList<>();
         for (File yamlFile : yamlFiles) {
-            ConfigEntry entry = readEntry(rootDir, yamlFile, expectedKind);
+            ConfigEntry entry = readEntry(rootDir, yamlFile, expectedFileType);
             if (entry != null) {
                 entries.add(entry);
             }
@@ -130,22 +131,25 @@ public final class ConfigsSearcher {
         }
     }
 
-    private static ConfigEntry readEntry(File rootDir, File presetFile, ConfigFileKind expectedKind) {
+    private static ConfigEntry readEntry(File rootDir, File presetFile,
+            ConfigMetadataFileType expectedFileType) {
         String displayName = stripYamlExtension(presetFile.getName());
         String description = "";
         String sectionSummary = "";
         try {
             Map<String, Object> root = YamlIO.load(presetFile);
-            if (root == null || !ConfigFileKind.matchesListFilter(root, expectedKind)) {
+            if (root == null) {
                 return null;
             }
-            Object nameValue = root.get("name");
-            if (nameValue instanceof String name && !name.isBlank()) {
-                displayName = name.trim();
+            ConfigMetadata fileMetadata = ConfigMetadata.readFromYamlRoot(root, presetFile.getName());
+            if (!fileMetadata.matchesTableFilter(expectedFileType)) {
+                return null;
             }
-            Object descriptionValue = root.get("description");
-            if (descriptionValue instanceof String text && !text.isBlank()) {
-                description = text.trim();
+            if (fileMetadata.name != null) {
+                displayName = fileMetadata.name;
+            }
+            if (fileMetadata.description != null) {
+                description = fileMetadata.description;
             }
             sectionSummary = Config.formatSectionSummary(root);
         } catch (IOException ignored) {

@@ -1,6 +1,8 @@
 ﻿# Minimal headless regression: randomize HP from ROM values (fixed seed).
 version: 1
 appVersion: 0.9.0
+metadata:
+  fileType: config
 seed: '42'
 actions:
   - module: hp_cards_together_and_stage

@@ -27,11 +27,7 @@ public final class Config {
     public static final String APP_VERSION_KEY = "appVersion";
     private final String appVersion;
 
-    static final String NAME_KEY = "name";
-    private final String name;
-
-    static final String DESCRIPTION_KEY = "description";
-    private final String description;
+    private final ConfigMetadata metadata;
 
     static final String SEED_KEY = "seed";
     private final String seed;
@@ -66,7 +62,7 @@ public final class Config {
             List<ActionConfig> actionConfigs, List<ScriptConfig> preScriptConfigs,
             List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig) {
         this(formatVersion, appVersion, seed, actionConfigs, preScriptConfigs, postScriptConfigs,
-                rulesConfig, null, null);
+                rulesConfig, ConfigMetadata.empty());
     }
 
     public Config(int formatVersion, String appVersion, String seed,
@@ -74,18 +70,24 @@ public final class Config {
             List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig, String name,
             String description) {
         this(formatVersion, appVersion, seed, actionConfigs, preScriptConfigs, postScriptConfigs,
-                rulesConfig, name, description, true, true, true, true, true, true);
+                rulesConfig, new ConfigMetadata(name, description, null));
+    }
+
+    public Config(int formatVersion, String appVersion, String seed,
+            List<ActionConfig> actionConfigs, List<ScriptConfig> preScriptConfigs,
+            List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig, ConfigMetadata metadata) {
+        this(formatVersion, appVersion, seed, actionConfigs, preScriptConfigs, postScriptConfigs,
+                rulesConfig, metadata, true, true, true, true, true, true);
     }
 
     private Config(int formatVersion, String appVersion, String seed,
             List<ActionConfig> actionConfigs, List<ScriptConfig> preScriptConfigs,
-            List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig, String name,
-            String description, boolean metadataValid, boolean seedLoaded, boolean actionsLoaded,
+            List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig, ConfigMetadata metadata,
+            boolean metadataValid, boolean seedLoaded, boolean actionsLoaded,
             boolean preScriptsLoaded, boolean postScriptsLoaded, boolean rulesLoaded) {
         this.formatVersion = formatVersion;
         this.appVersion = appVersion;
-        this.name = normalizeOptionalText(name);
-        this.description = normalizeOptionalText(description);
+        this.metadata = metadata != null ? metadata : ConfigMetadata.empty();
         this.seed = Objects.requireNonNull(seed, "seed");
         this.actionConfigs = List.copyOf(actionConfigs);
         this.preScriptConfigs = List.copyOf(preScriptConfigs);
@@ -154,18 +156,17 @@ public final class Config {
                 ? parseRules(root.get(RULES_KEY), sourceLabel)
                 : RulesConfig.empty();
 
-        String name = parseOptionalText(root.get(NAME_KEY), sourceLabel, NAME_KEY);
-        String description = parseOptionalText(root.get(DESCRIPTION_KEY), sourceLabel,
-                DESCRIPTION_KEY);
+        ConfigMetadata fileMetadata = ConfigMetadata.readFromYamlRoot(root, sourceLabel);
 
         return new Config(formatVersion, appVersion, seed, actions, preScripts, postScripts, rules,
-                name, description, true, seedLoaded, actionsLoaded, preScriptsLoaded,
+                fileMetadata, true, seedLoaded, actionsLoaded, preScriptsLoaded,
                 postScriptsLoaded, rulesLoaded);
     }
 
     private static Config invalidLoad() {
         return new Config(CURRENT_FORMAT_VERSION, null, "Random", List.of(), List.of(), List.of(),
-                RulesConfig.empty(), null, null, false, false, false, false, false, false);
+                RulesConfig.empty(), ConfigMetadata.empty(), false, false, false, false, false,
+                false);
     }
 
     private static List<ActionConfig> convertActions(List<Action> actions) {
@@ -202,8 +203,8 @@ public final class Config {
         List<ScriptConfig> postScripts = actionConfigs.isEmpty() ? List.of()
                 : convertScripts(actionBank.getPostScripts());
         return new Config(CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, seed,
-                actionConfigs, preScripts, postScripts, rulesConfig, normalizeOptionalText(name),
-                normalizeOptionalText(description));
+                actionConfigs, preScripts, postScripts, rulesConfig,
+                new ConfigMetadata(name, description, null));
     }
 
     private static List<Map<String, Object>> convertToYamlMapActions(
@@ -232,20 +233,15 @@ public final class Config {
         return convertToYamlMap(includeSeed, null);
     }
 
-    public Map<String, Object> convertToYamlMap(boolean includeSeed, ConfigFileKind fileKind) {
+    public Map<String, Object> convertToYamlMap(boolean includeSeed, ConfigMetadataFileType fileType) {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put(FORMAT_VERSION_KEY, formatVersion);
         if (appVersion != null) {
             root.put(APP_VERSION_KEY, appVersion);
         }
-        if (name != null) {
-            root.put(NAME_KEY, name);
-        }
-        if (description != null) {
-            root.put(DESCRIPTION_KEY, description);
-        }
-        if (fileKind != null) {
-            root.put(ConfigFileKind.YAML_KEY, fileKind.toYamlValue());
+        ConfigMetadata yamlMetadata = metadata.withFileType(fileType);
+        if (yamlMetadata.hasYamlSection()) {
+            root.put(ConfigMetadata.SECTION_KEY, yamlMetadata.toYamlSection());
         }
         if (includeSeed) {
             root.put(SEED_KEY, seed);
@@ -267,7 +263,8 @@ public final class Config {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put(FORMAT_VERSION_KEY, CURRENT_FORMAT_VERSION);
         root.put(APP_VERSION_KEY, PtcgRandomizerVersion.VERSION);
-        root.put(ConfigFileKind.YAML_KEY, ConfigFileKind.CONFIG.toYamlValue());
+        root.put(ConfigMetadata.SECTION_KEY,
+                new ConfigMetadata(null, null, ConfigMetadataFileType.CONFIG).toYamlSection());
         root.put(RULES_KEY, rulesConfig.convertToYamlMap());
         return root;
     }
@@ -277,7 +274,8 @@ public final class Config {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put(FORMAT_VERSION_KEY, CURRENT_FORMAT_VERSION);
         root.put(APP_VERSION_KEY, PtcgRandomizerVersion.VERSION);
-        root.put(ConfigFileKind.YAML_KEY, ConfigFileKind.CONFIG.toYamlValue());
+        root.put(ConfigMetadata.SECTION_KEY,
+                new ConfigMetadata(null, null, ConfigMetadataFileType.CONFIG).toYamlSection());
         root.put(ACTIONS_KEY, convertToYamlMapActions(convertActions(actions)));
         if (!actions.isEmpty()) {
             List<ScriptConfig> preScripts = convertScripts(actionBank.getPreScripts());
@@ -383,12 +381,8 @@ public final class Config {
         return appVersion;
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public String getDescription() {
-        return description;
+    public ConfigMetadata getMetadata() {
+        return metadata;
     }
 
     public String getSeed() {
