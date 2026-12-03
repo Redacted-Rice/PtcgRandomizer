@@ -23,6 +23,17 @@ public final class LoadedConfigIndicatorRenderer implements TableCellRenderer {
         label.setOpaque(true);
     }
 
+    public static String toolTipText(LoadedIndicatorState state) {
+        if (state == null) {
+            state = LoadedIndicatorState.NOT_LOADED;
+        }
+        return switch (state) {
+            case LOADED_UNCHANGED -> "Loaded - matches session at load time";
+            case LOADED_MODIFIED -> "Loaded - configs have changed since load";
+            default -> "Not loaded";
+        };
+    }
+
     @Override
     public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
             boolean hasFocus, int row, int column) {
@@ -33,11 +44,6 @@ public final class LoadedConfigIndicatorRenderer implements TableCellRenderer {
             case LOADED_UNCHANGED -> UNCHANGED_MARK;
             case LOADED_MODIFIED -> MODIFIED_MARK;
             default -> NOT_LOADED_MARK;
-        });
-        label.setToolTipText(switch (state) {
-            case LOADED_UNCHANGED -> "Loaded - matches session at load time";
-            case LOADED_MODIFIED -> "Loaded - configs have changed since load";
-            default -> "Not loaded";
         });
         Font tableFont = table.getFont();
         if (tableFont != null) {

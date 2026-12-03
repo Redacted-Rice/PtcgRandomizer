@@ -18,7 +18,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.event.ListSelectionListener;
 
-import redactedrice.ptcgr.randomizer.gui.RandomizerApp;
+import redactedrice.ptcgr.randomizer.gui.RandomizerAppConfigHelper;
 import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
 import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigsTableModel;
 import redactedrice.ptcgr.randomizer.gui.configs.table.ConfigsTable;
@@ -30,20 +30,22 @@ public class ConfigsPanel extends JPanel {
     private static final int SECTION_SCROLL_WIDTH = 1000;
     private static final int SECTION_SCROLL_HEIGHT = 280;
 
-    private final RandomizerApp app;
+    private final RandomizerAppConfigHelper configHelper;
     private final File appRoot;
     private final ConfigsTableModel presetsModel;
     private final ConfigsTableModel configsModel;
     private ConfigsTable ConfigsTable;
     private ConfigsTable configsTable;
 
-    public ConfigsPanel(RandomizerApp app) {
-        this.app = app;
-        this.appRoot = app.getAppInstallDirectory();
+    public ConfigsPanel(RandomizerAppConfigHelper configHelper, File appRoot) {
+        this.configHelper = configHelper;
+        this.appRoot = appRoot;
         presetsModel = new ConfigsTableModel();
         configsModel = new ConfigsTableModel();
-        presetsModel.setLoadedIndicatorLookup(entry -> app.loadedIndicatorFor(entry.getFile()));
-        configsModel.setLoadedIndicatorLookup(entry -> app.loadedIndicatorFor(entry.getFile()));
+        presetsModel.setLoadedIndicatorLookup(
+                entry -> configHelper.loadedIndicatorFor(entry.getFile()));
+        configsModel.setLoadedIndicatorLookup(
+                entry -> configHelper.loadedIndicatorFor(entry.getFile()));
         createUi();
         refreshFromDisk();
     }
@@ -83,11 +85,16 @@ public class ConfigsPanel extends JPanel {
 
         add(center, BorderLayout.CENTER);
 
-        JButton loadButton = new JButton("Load");
-        loadButton.addActionListener(e -> loadSelected(false));
+        JButton saveAsPresetButton = new JButton("Save as Preset");
+        saveAsPresetButton.setToolTipText(
+                "Save a named preset file with optional title, description, and seed settings.");
+        saveAsPresetButton.addActionListener(e -> configHelper.saveAsPreset());
         JButton loadPartialButton = new JButton("Load Partial");
         loadPartialButton.addActionListener(e -> loadSelected(true));
+        JButton loadButton = new JButton("Load");
+        loadButton.addActionListener(e -> loadSelected(false));
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        buttonRow.add(saveAsPresetButton);
         buttonRow.add(loadPartialButton);
         buttonRow.add(loadButton);
         add(buttonRow, BorderLayout.SOUTH);
@@ -122,13 +129,13 @@ public class ConfigsPanel extends JPanel {
         if (presetRow >= 0) {
             int modelRow = ConfigsTable.convertRowIndexToModel(presetRow);
             ConfigEntry entry = presetsModel.getEntryAt(modelRow);
-            app.loadPreset(entry, partial);
+            configHelper.loadPreset(entry, partial);
             return;
         }
         if (configRow >= 0) {
             int modelRow = configsTable.convertRowIndexToModel(configRow);
             ConfigEntry entry = configsModel.getEntryAt(modelRow);
-            app.loadUserConfig(entry, partial);
+            configHelper.loadUserConfig(entry, partial);
             return;
         }
         JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(this),

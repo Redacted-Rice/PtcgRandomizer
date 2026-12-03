@@ -6,10 +6,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
+import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.ptcgr.configs.Config;
 import redactedrice.ptcgr.configs.ConfigConflictApproach;
+import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.configs.ConfigSections;
 import redactedrice.ptcgr.configs.YamlIO;
 import redactedrice.ptcgr.configs.modules.ActionConfig;
@@ -18,8 +22,13 @@ import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
+import redactedrice.ptcgr.randomizer.gui.configs.ConfigsPanel;
 import redactedrice.ptcgr.randomizer.gui.configs.dialog.ConfigConflictDialog;
+import redactedrice.ptcgr.randomizer.gui.configs.dialog.ConfigMetadata;
 import redactedrice.ptcgr.randomizer.gui.configs.dialog.LoadSectionsDialog;
+import redactedrice.ptcgr.randomizer.gui.configs.dialog.SavePresetDialog;
+import redactedrice.ptcgr.randomizer.Settings;
+import redactedrice.ptcgr.utils.FileExtensionUtils;
 import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
 import redactedrice.ptcgr.randomizer.gui.configs.model.LoadedIndicatorState;
 import redactedrice.ptcgr.rules.Rules;
@@ -30,6 +39,9 @@ import redactedrice.randomizer.utils.IssueTracker;
 public final class RandomizerAppConfigHelper {
 
     private final RandomizerApp app;
+    private final JFileChooser saveConfigChooser;
+
+    private ConfigsPanel configsPanel;
 
     private File loadedConfigFile;
     private Config loadedSessionBaseline;
@@ -39,6 +51,89 @@ public final class RandomizerAppConfigHelper {
 
     public RandomizerAppConfigHelper(RandomizerApp app) {
         this.app = app;
+        saveConfigChooser = new JFileChooser();
+        saveConfigChooser.setDialogTitle("Save Randomization Preset");
+        saveConfigChooser.setFileFilter(new FileNameExtensionFilter("YAML files", "yaml", "yml"));
+    }
+
+    public void attachConfigsPanel(ConfigsPanel configsPanel) {
+        this.configsPanel = configsPanel;
+    }
+
+    public void applySaveConfigChooserPreferences(AppPreferences preferences) {
+        AppPreferences.applyChooserDirectory(saveConfigChooser, preferences.getSaveConfigDirectory());
+        saveConfigChooser.setSelectedFile(preferences.resolveSaveConfigFile());
+    }
+
+    public JFileChooser getSaveConfigChooser() {
+        return saveConfigChooser;
+    }
+
+    public Settings createSettingsFromState() {
+        Settings settings = new Settings();
+        settings.setSeed(app.getSeedField().getText());
+        settings.setLogDetails(app.isSaveLogDetailsSelected());
+        settings.setLogLevel(app.getAppPreferences().getLogLevel());
+        return settings;
+    }
+
+    public boolean trySaveConfigBesidePatch(File patchFile) {
+        try {
+            saveConfigBesidePatch(patchFile);
+            return true;
+        } catch (IOException configError) {
+            configError.printStackTrace();
+            JOptionPane.showMessageDialog(app.getMainFrame(), configError.getMessage(),
+                    "Config Save Failed", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+    }
+
+    public void saveConfigBesidePatch(File patchFile) throws IOException {
+        writeSessionConfig(configBesidePatch(patchFile), createSettingsFromState(),
+                app.getDualPanel().getSelectedActions(), app.getRandomizer().getActionBank(),
+                app.getRandomizer().getRules(), app.getRandomizer().getReferenceMonsterCards(), null);
+    }
+
+    private static void writeSessionConfig(File configFile, Settings settings, List<Action> selectedActions,
+            ActionBank actionBank, Rules rules, CardGroup<MonsterCard> monsterCards,
+            ConfigMetadata presetDialog) throws IOException {
+        String name = presetDialog != null ? presetDialog.name : null;
+        String description = presetDialog != null ? presetDialog.description : null;
+        boolean includeSeed = presetDialog == null;
+        ConfigMetadataFileType fileType =
+                presetDialog != null ? ConfigMetadataFileType.PRESET : ConfigMetadataFileType.CONFIG;
+        Config config = Config.fromAppState(settings.getSeedString(), selectedActions, actionBank, rules,
+                monsterCards, name, description);
+        YamlIO.save(configFile, config.convertToYamlMap(includeSeed, fileType));
+    }
+
+    public static void writeRulesExport(File file, RulesConfig rulesConfig) throws IOException {
+        YamlIO.save(file, Config.convertRulesOnlyToYamlMap(rulesConfig));
+    }
+
+    public static void writeActionsExport(File file, List<Action> actions, ActionBank actionBank)
+            throws IOException {
+        YamlIO.save(file, Config.convertActionsOnlyToYamlMap(actions, actionBank));
+    }
+
+    private static File configBesidePatch(File patchFile) {
+        String path = patchFile.getPath();
+        int extensionStart = path.lastIndexOf('.');
+        String basePath = extensionStart >= 0 ? path.substring(0, extensionStart) : path;
+        return new File(basePath + YamlIO.FILE_EXTENSION);
+    }
+
+    private void refreshConfigLoadIndicators() {
+        if (configsPanel != null) {
+            configsPanel.refreshLoadIndicators();
+        }
+    }
+
+    private void refreshConfigsFromDisk() {
+        if (configsPanel != null) {
+            configsPanel.refreshFromDisk();
+        }
     }
 
     public LoadedIndicatorState loadedIndicatorFor(File candidate) {
@@ -96,6 +191,46 @@ public final class RandomizerAppConfigHelper {
 
     public void loadUserConfig(ConfigEntry entry, boolean partial) {
         loadConfigFromSource(entry.getFile(), entry.getDisplayName(), true, partial);
+    }
+
+    public void saveAsPreset() {
+        if (!ensureRomLoadedForConfig()) {
+            return;
+        }
+        if (app.getDualPanel().getSelectedActions().isEmpty()) {
+            JOptionPane.showMessageDialog(app.getMainFrame(),
+                    "Add at least one module to the selected list on the Detailed tab.",
+                    "No Modules Selected", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        ConfigMetadata preset = SavePresetDialog.show(app.getMainFrame());
+        if (preset == null) {
+            return;
+        }
+
+        int configReturnVal = saveConfigChooser.showSaveDialog(app.getMainFrame());
+        if (configReturnVal != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
+        File configFile = FileExtensionUtils.ensureExtension(saveConfigChooser.getSelectedFile(),
+                YamlIO.FILE_EXTENSION);
+        try {
+            writeSessionConfig(configFile, createSettingsFromState(),
+                    app.getDualPanel().getSelectedActions(), app.getRandomizer().getActionBank(),
+                    app.getRandomizer().getRules(), app.getRandomizer().getReferenceMonsterCards(),
+                    preset);
+        } catch (IOException configError) {
+            configError.printStackTrace();
+            JOptionPane.showMessageDialog(app.getMainFrame(), configError.getMessage(),
+                    "Preset Save Failed", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        app.saveAppPreferencesQuietly();
+        if (isUnderDirectory(configFile, app.getAppInstallDirectory())) {
+            refreshConfigsFromDisk();
+        }
     }
 
     public void clearToDefaults() {
@@ -166,7 +301,7 @@ public final class RandomizerAppConfigHelper {
         loadedAfterMergeAppend = approach == ConfigConflictApproach.APPEND
                 && conflictsBeforeApply != null && conflictsBeforeApply.hasAny();
         loadedSessionBaseline = snapshotCurrentConfig();
-        app.refreshConfigLoadIndicators();
+        refreshConfigLoadIndicators();
     }
 
     private void clearLoadedConfigTracking() {
@@ -174,7 +309,7 @@ public final class RandomizerAppConfigHelper {
         loadedSessionBaseline = null;
         loadedAppliedSections = null;
         loadedAfterMergeAppend = false;
-        app.refreshConfigLoadIndicators();
+        refreshConfigLoadIndicators();
     }
 
     private Config snapshotCurrentConfig() {
@@ -323,5 +458,16 @@ public final class RandomizerAppConfigHelper {
         RulesConfig current = RulesConfig.fromRules(rules, cards);
         RulesConfig target = loaded.hasRules() ? loaded.getRulesConfig() : RulesConfig.empty();
         return !Objects.equals(current.convertToYamlMap(), target.convertToYamlMap());
+    }
+
+    private static boolean isUnderDirectory(File file, File directory) {
+        if (file == null || directory == null || !directory.isDirectory()) {
+            return false;
+        }
+        try {
+            return file.getCanonicalFile().toPath().startsWith(directory.getCanonicalFile().toPath());
+        } catch (IOException ignored) {
+            return false;
+        }
     }
 }

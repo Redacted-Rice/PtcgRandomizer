@@ -31,19 +31,11 @@ import redactedrice.ptcgr.randomizer.launch.LaunchUtils;
 import redactedrice.ptcgr.randomizer.Settings;
 import redactedrice.ptcgr.randomizer.gui.dualselector.table.DualTableSelector;
 import redactedrice.ptcgr.randomizer.gui.configs.ConfigsPanel;
-import redactedrice.ptcgr.randomizer.gui.configs.dialog.ConfigMetadata;
-import redactedrice.ptcgr.randomizer.gui.configs.dialog.SavePresetDialog;
-import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
 import redactedrice.ptcgr.randomizer.gui.rules.RulesPanel;
 import redactedrice.ptcgr.randomizer.gui.support.SupportPanel;
 import redactedrice.ptcgr.utils.FileExtensionUtils;
 import redactedrice.ptcgr.utils.IssuePresenter;
-import redactedrice.ptcgr.configs.YamlIO;
-
 import redactedrice.ptcgr.configs.AppPreferences;
-import redactedrice.ptcgr.configs.Config;
-import redactedrice.ptcgr.configs.ConfigMetadataFileType;
-import redactedrice.ptcgr.randomizer.gui.configs.model.LoadedIndicatorState;
 import redactedrice.randomizer.utils.LogLevel;
 import redactedrice.randomizer.utils.Logger;
 
@@ -56,7 +48,6 @@ public class RandomizerApp {
     private JFrame frmTradingCard;
     private JFileChooser openRomChooser;
     private JFileChooser saveRomChooser;
-    private JFileChooser saveConfigChooser;
     private JButton openRomButton;
 
     private RandomizerCore randomizer;
@@ -102,9 +93,7 @@ public class RandomizerApp {
 
         openRomChooser = new JFileChooser();
         saveRomChooser = new JFileChooser();
-        saveConfigChooser = new JFileChooser();
-        saveConfigChooser.setDialogTitle("Save Randomization Preset");
-        saveConfigChooser.setFileFilter(new FileNameExtensionFilter("YAML files", "yaml", "yml"));
+        configHelper = new RandomizerAppConfigHelper(this);
 
         applyFileChooserPreferences();
         applyWindowPreferences();
@@ -151,13 +140,6 @@ public class RandomizerApp {
         JButton randomizeButton = new JButton("Randomize!");
         randomizeBtnPanel.add(randomizeButton);
 
-        JButton saveAsPresetButton = new JButton("Save as Preset");
-        saveAsPresetButton.setToolTipText(
-                "Save a named preset file with optional title, description, and seed settings.");
-        saveAsPresetButton.addActionListener(e -> saveAsPreset());
-        JPanel saveAsPresetPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 7, 0));
-        saveAsPresetPanel.add(saveAsPresetButton);
-        saveRomPanel.add(saveAsPresetPanel, BorderLayout.EAST);
         randomizeButton.addActionListener(event -> {
             try {
                 if (!randomizer.isRomLoaded()) {
@@ -173,23 +155,16 @@ public class RandomizerApp {
                     return;
                 }
 
-                Settings settings = createSettingsFromState();
+                Settings settings = configHelper.createSettingsFromState();
 
                 int returnVal = saveRomChooser.showSaveDialog(frmTradingCard);
                 if (returnVal == JFileChooser.APPROVE_OPTION) {
                     saveAppPreferencesQuietly();
                     File saveFile = FileExtensionUtils.ensureExtension(
                             saveRomChooser.getSelectedFile(), RandomizerCore.PATCH_FILE_EXTENSION);
-                    if (saveSettingsBox.isSelected()) {
-                        try {
-                            writeRandomizationConfig(configFileBesidePatch(saveFile), settings,
-                                    null);
-                        } catch (IOException configError) {
-                            configError.printStackTrace();
-                            JOptionPane.showMessageDialog(frmTradingCard, configError.getMessage(),
-                                    "Config Save Failed", JOptionPane.ERROR_MESSAGE);
-                            return;
-                        }
+                    if (saveSettingsBox.isSelected()
+                            && !configHelper.trySaveConfigBesidePatch(saveFile)) {
+                        return;
                     }
                     if (!randomizer.randomizeAndSaveRom(saveFile, settings,
                             dualPanel.getSelectedActions())) {
@@ -247,9 +222,8 @@ public class RandomizerApp {
         JTabbedPane actionsTab = new JTabbedPane(JTabbedPane.TOP);
         frmTradingCard.getContentPane().add(actionsTab, BorderLayout.CENTER);
 
-        configHelper = new RandomizerAppConfigHelper(this);
-
-        configsPanel = new ConfigsPanel(this);
+        configsPanel = new ConfigsPanel(configHelper, getAppInstallDirectory());
+        configHelper.attachConfigsPanel(configsPanel);
         actionsTab.addTab("Presets", null, configsPanel,
                 "Load preset and config YAML files into the session");
 
@@ -328,9 +302,7 @@ public class RandomizerApp {
         applyChooserDirectory(saveRomChooser, appPreferences.getPatchDirectory());
         saveRomChooser.setSelectedFile(appPreferences.resolvePatchFile());
 
-        applyChooserDirectory(saveConfigChooser, appPreferences.getSaveConfigDirectory());
-        saveConfigChooser.setSelectedFile(appPreferences.resolveSaveConfigFile());
-
+        configHelper.applySaveConfigChooserPreferences(appPreferences);
     }
 
     private void applyChooserDirectory(JFileChooser chooser, String directoryPath) {
@@ -371,89 +343,16 @@ public class RandomizerApp {
                 bounds.width, bounds.height,
                 lastOpenedRomPath, openRomChooser.getCurrentDirectory(),
                 openRomChooser.getSelectedFile(), saveRomChooser.getCurrentDirectory(),
-                saveRomChooser.getSelectedFile(), saveConfigChooser.getCurrentDirectory(),
-                saveConfigChooser.getSelectedFile(), rulesPanel.getExportUserRulesDirectory(),
+                saveRomChooser.getSelectedFile(),
+                configHelper.getSaveConfigChooser().getCurrentDirectory(),
+                configHelper.getSaveConfigChooser().getSelectedFile(),
+                rulesPanel.getExportUserRulesDirectory(),
                 rulesPanel.getExportUserRulesSelectedFile(), dualPanel.getExportActionsDirectory(),
                 dualPanel.getExportActionsSelectedFile());
     }
 
-    private Settings createSettingsFromState() {
-        Settings settings = new Settings();
-        settings.setSeed(saveSetSeedVal.getText());
-        settings.setLogDetails(saveLogDetailsBox.isSelected());
-        settings.setLogLevel(appPreferences.getLogLevel());
-        return settings;
-    }
-
-    private void saveAsPreset() {
-        if (!randomizer.isRomLoaded()) {
-            JOptionPane.showMessageDialog(frmTradingCard,
-                    "A ROM must be loaded before saving a preset.\nUse Open ROM to load one.",
-                    "No ROM Loaded", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (dualPanel.getSelectedActions().isEmpty()) {
-            JOptionPane.showMessageDialog(frmTradingCard,
-                    "Add at least one module to the selected list on the Detailed tab.",
-                    "No Modules Selected", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        ConfigMetadata preset = SavePresetDialog.show(frmTradingCard);
-        if (preset == null) {
-            return;
-        }
-
-        int configReturnVal = saveConfigChooser.showSaveDialog(frmTradingCard);
-        if (configReturnVal != JFileChooser.APPROVE_OPTION) {
-            return;
-        }
-
-        File configFile = FileExtensionUtils.ensureExtension(saveConfigChooser.getSelectedFile(),
-                YamlIO.FILE_EXTENSION);
-        try {
-            writeRandomizationConfig(configFile, createSettingsFromState(), preset);
-        } catch (IOException configError) {
-            configError.printStackTrace();
-            JOptionPane.showMessageDialog(frmTradingCard, configError.getMessage(),
-                    "Preset Save Failed", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        saveAppPreferencesQuietly();
-        if (isUnderDirectory(configFile, getAppInstallDirectory())) {
-            configsPanel.refreshFromDisk();
-        }
-    }
-
-    private static boolean isUnderDirectory(File file, File directory) {
-        if (file == null || directory == null || !directory.isDirectory()) {
-            return false;
-        }
-        try {
-            return file.getCanonicalFile().toPath().startsWith(directory.getCanonicalFile().toPath());
-        } catch (IOException ignored) {
-            return false;
-        }
-    }
-
-    private static File configFileBesidePatch(File patchFile) {
-        String path = patchFile.getPath();
-        int extensionStart = path.lastIndexOf('.');
-        String basePath = extensionStart >= 0 ? path.substring(0, extensionStart) : path;
-        return new File(basePath + YamlIO.FILE_EXTENSION);
-    }
-
-    private void writeRandomizationConfig(File configFile, Settings settings, ConfigMetadata preset)
-            throws IOException {
-        String name = preset != null ? preset.name : null;
-        String description = preset != null ? preset.description : null;
-        boolean includeSeed = preset == null;
-        Config config = Config.fromAppState(settings.getSeedString(), dualPanel.getSelectedActions(),
-                randomizer.getActionBank(), randomizer.getRules(),
-                randomizer.getReferenceMonsterCards(), name, description);
-        ConfigMetadataFileType fileType =
-                preset != null ? ConfigMetadataFileType.PRESET : ConfigMetadataFileType.CONFIG;
-        YamlIO.save(configFile, config.convertToYamlMap(includeSeed, fileType));
+    boolean isSaveLogDetailsSelected() {
+        return saveLogDetailsBox.isSelected();
     }
 
     private void applyDebugOptionsFromPreferences() {
@@ -461,30 +360,8 @@ public class RandomizerApp {
         IssuePresenter.setPopupWarningsEnabled(appPreferences.isPopupWarnings());
     }
 
-    public File getPresetsDir() {
-        return randomizer.getPresetsDir();
-    }
-
-    public File getAppInstallDirectory() {
+    File getAppInstallDirectory() {
         return randomizer.getInstallDirectory();
-    }
-
-    public void loadPreset(ConfigEntry entry, boolean partial) {
-        configHelper.loadPreset(entry, partial);
-    }
-
-    public void loadUserConfig(ConfigEntry entry, boolean partial) {
-        configHelper.loadUserConfig(entry, partial);
-    }
-
-    public LoadedIndicatorState loadedIndicatorFor(File candidate) {
-        return configHelper.loadedIndicatorFor(candidate);
-    }
-
-    void refreshConfigLoadIndicators() {
-        if (configsPanel != null) {
-            configsPanel.refreshLoadIndicators();
-        }
     }
 
     private void openRomIfExists() {

@@ -25,8 +25,8 @@ import javax.swing.JTable;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import redactedrice.ptcgr.configs.AppPreferences;
-import redactedrice.ptcgr.configs.Config;
 import redactedrice.ptcgr.configs.YamlIO;
+import redactedrice.ptcgr.randomizer.gui.RandomizerAppConfigHelper;
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
 import redactedrice.ptcgr.randomizer.gui.RandomizerApp;
@@ -103,8 +103,7 @@ public class DualTableSelector extends JPanel {
         File exportPath = FileExtensionUtils.ensureExtension(
                 exportActionsChooser.getSelectedFile(), YamlIO.FILE_EXTENSION);
         try {
-            YamlIO.save(exportPath,
-                    Config.convertActionsOnlyToYamlMap(actions, actionBank));
+            RandomizerAppConfigHelper.writeActionsExport(exportPath, actions, actionBank);
             appPreferences.setExportActionsDirectory(
                     exportActionsChooser.getCurrentDirectory().getAbsolutePath());
             appPreferences.setExportActionsFileName(exportPath.getName());
