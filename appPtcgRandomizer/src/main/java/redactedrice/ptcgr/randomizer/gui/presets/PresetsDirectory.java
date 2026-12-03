@@ -2,6 +2,7 @@ package redactedrice.ptcgr.randomizer.gui.presets;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.configs.Config;
 import redactedrice.ptcgr.configs.ConfigFileKind;
 import redactedrice.ptcgr.configs.YamlIO;
@@ -16,14 +18,17 @@ import redactedrice.ptcgr.resources.PtcgBundledResources;
 
 /** Lists preset and config YAML files under the app install root. */
 public final class PresetsDirectory {
-    // A number of folders to skip for the typical install and for running with
-    // gradle for dev to make it less annoying
-    private static final Set<String> SKIP_DIRECTORY_NAMES = Set.of(
-            PtcgBundledResources.MODULES_DIR_NAME.toLowerCase(Locale.ROOT),
-            PtcgBundledResources.BACKUPS_DIR_NAME.toLowerCase(Locale.ROOT),
-            PtcgBundledResources.SCRIPT_TESTS_DIR_NAME.toLowerCase(Locale.ROOT),
-            PtcgBundledResources.DEV_MODULES_RESOURCE.toLowerCase(Locale.ROOT),
-            "build", ".git", ".gradle");
+    private static final List<String> ALWAYS_EXCLUDED_DIRECTORY_ROOTS = List.of(
+            PtcgBundledResources.MODULES_DIR_NAME,
+            PtcgBundledResources.BACKUPS_DIR_NAME,
+            PtcgBundledResources.SCRIPT_TESTS_DIR_NAME,
+            PtcgBundledResources.DEV_MODULES_RESOURCE);
+
+    // Only under exploded classpath (gradle run/test). Paths are relative to the
+    // install root. This prevents tons of files from the dev directory setup
+    // from showing and mimics a JAR run files
+    private static final List<String> DEV_EXCLUDED_DIRECTORY_ROOTS = List.of(
+            "build", "bin", "app", "src", "gradle", ".gradle", ".git");
 
     private PresetsDirectory() {
     }
@@ -42,7 +47,8 @@ public final class PresetsDirectory {
         }
 
         List<File> yamlFiles = new ArrayList<>();
-        collectYamlFiles(rootDir, yamlFiles);
+        Set<String> excludedRoots = excludedDirectoryRoots();
+        collectYamlFiles(rootDir, rootDir, yamlFiles, excludedRoots);
 
         List<PresetEntry> entries = new ArrayList<>();
         for (File yamlFile : yamlFiles) {
@@ -53,21 +59,31 @@ public final class PresetsDirectory {
         }
 
         entries.sort(Comparator.comparing(PresetEntry::getDisplayName, String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(PresetEntry::getRelativePath, String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(entry -> entry.getFile().getName(), String.CASE_INSENSITIVE_ORDER));
         return List.copyOf(entries);
     }
 
-    private static void collectYamlFiles(File directory, List<File> yamlFiles) {
+    static Set<String> excludedDirectoryRoots() {
+        List<String> roots = new ArrayList<>(ALWAYS_EXCLUDED_DIRECTORY_ROOTS);
+        if (AppDirectory.isRunningFromExplodedClasspath()) {
+            roots.addAll(DEV_EXCLUDED_DIRECTORY_ROOTS);
+        }
+        return Set.copyOf(roots);
+    }
+
+    private static void collectYamlFiles(File appRoot, File directory, List<File> yamlFiles,
+            Set<String> excludedRoots) {
         File[] children = directory.listFiles();
         if (children == null) {
             return;
         }
         for (File child : children) {
             if (child.isDirectory()) {
-                if (shouldSkipDirectory(child)) {
+                if (shouldSkipScanDirectory(appRoot, child, excludedRoots)) {
                     continue;
                 }
-                collectYamlFiles(child, yamlFiles);
+                collectYamlFiles(appRoot, child, yamlFiles, excludedRoots);
             } else if (child.isFile() && !child.getName().startsWith(".")) {
                 if (hasYamlExtension(child.getName())) {
                     yamlFiles.add(child);
@@ -76,9 +92,41 @@ public final class PresetsDirectory {
         }
     }
 
-    private static boolean shouldSkipDirectory(File directory) {
-        String name = directory.getName().toLowerCase(Locale.ROOT);
-        return SKIP_DIRECTORY_NAMES.contains(name);
+    static boolean shouldSkipScanDirectory(File appRoot, File directory, Set<String> excludedRoots) {
+        String relative = relativeDirectoryPath(appRoot, directory);
+        if (relative.isEmpty()) {
+            return false;
+        }
+        String normalized = relative.toLowerCase(Locale.ROOT);
+        for (String excluded : excludedRoots) {
+            if (normalized.equals(excluded.toLowerCase(Locale.ROOT))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String relativeDirectoryPath(File appRoot, File directory) {
+        try {
+            Path root = appRoot.getCanonicalFile().toPath();
+            Path dir = directory.getCanonicalFile().toPath();
+            Path relative = root.relativize(dir);
+            if (relative.getNameCount() == 0) {
+                return "";
+            }
+            return relative.toString().replace('\\', '/');
+        } catch (IOException ignored) {
+            String absRoot = appRoot.getAbsolutePath();
+            String absDir = directory.getAbsolutePath();
+            if (!absDir.startsWith(absRoot)) {
+                return "";
+            }
+            String tail = absDir.substring(absRoot.length());
+            if (tail.startsWith(File.separator)) {
+                tail = tail.substring(1);
+            }
+            return tail.replace('\\', '/');
+        }
     }
 
     private static PresetEntry readEntry(File rootDir, File presetFile, ConfigFileKind expectedKind) {
@@ -102,24 +150,28 @@ public final class PresetsDirectory {
         } catch (IOException ignored) {
             return null;
         }
-        String locationHint = formatLocationHint(rootDir, presetFile);
-        if (!locationHint.isEmpty()) {
-            displayName = displayName + " (" + locationHint + ")";
-        }
-        return new PresetEntry(displayName, description, sectionSummary, presetFile);
+        String relativePath = formatRelativePath(rootDir, presetFile);
+        return new PresetEntry(displayName, relativePath, description, sectionSummary, presetFile);
     }
 
-    private static String formatLocationHint(File rootDir, File file) {
+    private static String formatRelativePath(File rootDir, File file) {
         try {
             var root = rootDir.getCanonicalFile().toPath();
             var relative = root.relativize(file.getCanonicalFile().toPath());
             if (relative.getNameCount() <= 1) {
-                return "";
+                return "/";
             }
             var parent = relative.getParent();
-            return parent == null ? "" : parent.toString().replace('\\', '/');
+            if (parent == null) {
+                return "/";
+            }
+            String path = parent.toString().replace('\\', '/');
+            if (path.isEmpty()) {
+                return "/";
+            }
+            return path.endsWith("/") ? path : path + "/";
         } catch (IOException ignored) {
-            return "";
+            return "/";
         }
     }
 

@@ -1,13 +1,17 @@
 package redactedrice.ptcgr.randomizer.gui.presets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import redactedrice.ptcgr.configs.AppDirectory;
 
 class PresetsDirectoryTest {
     @TempDir
@@ -77,7 +81,8 @@ class PresetsDirectoryTest {
                 """);
 
         PresetEntry entry = PresetsDirectory.scanPresets(appRoot.toFile()).get(0);
-        assertEquals("Nested preset (presets/extra)", entry.getDisplayName());
+        assertEquals("Nested preset", entry.getDisplayName());
+        assertEquals("presets/extra/", entry.getRelativePath());
     }
 
     @Test
@@ -94,7 +99,8 @@ class PresetsDirectoryTest {
 
         assertTrue(PresetsDirectory.scanPresets(appRoot.toFile()).isEmpty());
         PresetEntry entry = PresetsDirectory.scanConfigs(appRoot.toFile()).get(0);
-        assertEquals("User rules export (rules)", entry.getDisplayName());
+        assertEquals("User rules export", entry.getDisplayName());
+        assertEquals("rules/", entry.getRelativePath());
         assertEquals("rules", entry.getSectionSummary());
     }
 
@@ -114,6 +120,7 @@ class PresetsDirectoryTest {
 
         PresetEntry entry = PresetsDirectory.scanPresets(appRoot.toFile()).get(0);
         assertEquals("Root preset", entry.getDisplayName());
+        assertEquals("/", entry.getRelativePath());
         assertEquals("actions", entry.getSectionSummary());
     }
 
@@ -171,5 +178,62 @@ class PresetsDirectoryTest {
                 """);
 
         assertTrue(PresetsDirectory.scanConfigs(appRoot.toFile()).isEmpty());
+    }
+
+    @Test
+    void scanSkipsInstallRootPathsNotSameNameElsewhere() throws Exception {
+        Path appRoot = tempDir.resolve("app");
+        Path nestedModules = appRoot.resolve("presets/modules");
+        Files.createDirectories(nestedModules);
+        Files.writeString(nestedModules.resolve("still_visible.yaml"), """
+                version: 1
+                appVersion: 0.9.0
+                fileKind: preset
+                name: Not install modules
+                """);
+
+        Path installModules = appRoot.resolve("modules");
+        Files.createDirectories(installModules);
+        Files.writeString(installModules.resolve("hidden.yaml"), """
+                version: 1
+                appVersion: 0.9.0
+                fileKind: preset
+                name: Install modules tree
+                """);
+
+        assertEquals(1, PresetsDirectory.scanPresets(appRoot.toFile()).size());
+        PresetEntry visible = PresetsDirectory.scanPresets(appRoot.toFile()).get(0);
+        assertEquals("Not install modules", visible.getDisplayName());
+        assertEquals("presets/modules/", visible.getRelativePath());
+    }
+
+    @Test
+    void devScanRootsSkipSrcAndBuildTrees() throws Exception {
+        Assumptions.assumeTrue(AppDirectory.isRunningFromExplodedClasspath(),
+                "dev scan roots only apply under exploded classpath");
+
+        Path appRoot = tempDir.resolve("app");
+        Files.createDirectories(appRoot.resolve("src/main/resources/presets"));
+        Files.writeString(appRoot.resolve("src/main/resources/presets/hidden.yaml"), """
+                version: 1
+                appVersion: 0.9.0
+                fileKind: preset
+                name: Classpath copy
+                """);
+
+        var excluded = PresetsDirectory.excludedDirectoryRoots();
+        assertTrue(excluded.contains("build"));
+        assertTrue(excluded.contains("src"));
+        assertTrue(PresetsDirectory.shouldSkipScanDirectory(appRoot.toFile(),
+                appRoot.resolve("src").toFile(), excluded));
+        assertTrue(PresetsDirectory.shouldSkipScanDirectory(appRoot.toFile(),
+                appRoot.resolve("build").toFile(), excluded));
+        assertTrue(PresetsDirectory.shouldSkipScanDirectory(appRoot.toFile(),
+                appRoot.resolve("bin").toFile(), excluded));
+        assertTrue(PresetsDirectory.shouldSkipScanDirectory(appRoot.toFile(),
+                appRoot.resolve("app").toFile(), excluded));
+        assertFalse(PresetsDirectory.shouldSkipScanDirectory(appRoot.toFile(),
+                appRoot.resolve("rules").toFile(), excluded));
+        assertTrue(PresetsDirectory.scanPresets(appRoot.toFile()).isEmpty());
     }
 }

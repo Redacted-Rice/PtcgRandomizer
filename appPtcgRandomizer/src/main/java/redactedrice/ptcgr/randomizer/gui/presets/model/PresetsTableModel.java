@@ -15,10 +15,11 @@ public class PresetsTableModel extends AbstractTableModel {
     private static final long serialVersionUID = 1L;
     public static final int COLUMN_LOADED = 0;
     public static final int COLUMN_NAME = 1;
-    public static final int COLUMN_SECTIONS = 2;
-    public static final int COLUMN_DESCRIPTION = 3;
+    public static final int COLUMN_PATH = 2;
+    public static final int COLUMN_SECTIONS = 3;
+    public static final int COLUMN_DESCRIPTION = 4;
 
-    private static final String[] COLUMN_HEADERS = { "", "Name", "Sections", "Description" };
+    private static final String[] COLUMN_HEADERS = { "", "Name", "Path", "Sections", "Description" };
 
     private List<PresetEntry> rows = List.of();
     private Function<PresetEntry, LoadedIndicatorState> loadedIndicatorLookup =
@@ -44,6 +45,9 @@ public class PresetsTableModel extends AbstractTableModel {
         PresetEntry entry = rows.get(rowIndex);
         if (columnIndex == COLUMN_LOADED) {
             return loadedIndicatorLookup.apply(entry);
+        }
+        if (columnIndex == COLUMN_PATH) {
+            return entry.getRelativePath();
         }
         if (columnIndex == COLUMN_SECTIONS) {
             return entry.getSectionSummary();
