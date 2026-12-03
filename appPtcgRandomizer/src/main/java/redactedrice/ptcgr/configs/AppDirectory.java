@@ -12,13 +12,33 @@ public final class AppDirectory {
 
     public static File resolve() {
         if (cached == null) {
-            File fromLaunch = resolveFromCodeSource();
-            if (fromLaunch != null) {
-                return fromLaunch.getAbsoluteFile();
-            }
-            cached = new File(System.getProperty("user.dir")).getAbsoluteFile();
+            cached = resolveOnce();
         }
         return cached;
+    }
+
+    private static File resolveOnce() {
+        File fromLaunch = resolveFromCodeSource();
+        if (fromLaunch != null) {
+            return fromLaunch.getAbsoluteFile();
+        }
+        return new File(System.getProperty("user.dir")).getAbsoluteFile();
+    }
+
+    /**
+     * True when the app runs from build output classes rather than a release jar.
+     */
+    public static boolean isRunningFromExplodedClasspath() {
+        try {
+            var codeSource = AppDirectory.class.getProtectionDomain().getCodeSource();
+            if (codeSource == null || codeSource.getLocation() == null) {
+                return false;
+            }
+            File codeLocation = new File(codeSource.getLocation().toURI()).getAbsoluteFile();
+            return codeLocation.isDirectory();
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     private static File resolveFromCodeSource() {
