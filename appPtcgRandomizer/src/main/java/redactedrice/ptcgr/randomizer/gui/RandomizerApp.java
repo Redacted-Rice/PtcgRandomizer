@@ -30,10 +30,10 @@ import redactedrice.ptcgr.randomizer.launch.CommandLineArgs;
 import redactedrice.ptcgr.randomizer.launch.LaunchUtils;
 import redactedrice.ptcgr.randomizer.Settings;
 import redactedrice.ptcgr.randomizer.gui.dualselector.table.DualTableSelector;
-import redactedrice.ptcgr.randomizer.gui.presets.PresetEntry;
-import redactedrice.ptcgr.randomizer.gui.presets.PresetMetadata;
-import redactedrice.ptcgr.randomizer.gui.presets.PresetsPanel;
-import redactedrice.ptcgr.randomizer.gui.presets.SavePresetDialog;
+import redactedrice.ptcgr.randomizer.gui.configs.ConfigsPanel;
+import redactedrice.ptcgr.randomizer.gui.configs.dialog.ConfigMetadata;
+import redactedrice.ptcgr.randomizer.gui.configs.dialog.SavePresetDialog;
+import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
 import redactedrice.ptcgr.randomizer.gui.rules.RulesPanel;
 import redactedrice.ptcgr.randomizer.gui.support.SupportPanel;
 import redactedrice.ptcgr.utils.FileExtensionUtils;
@@ -43,7 +43,7 @@ import redactedrice.ptcgr.configs.YamlIO;
 import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.ptcgr.configs.Config;
 import redactedrice.ptcgr.configs.ConfigFileKind;
-import redactedrice.ptcgr.randomizer.gui.presets.LoadedIndicatorState;
+import redactedrice.ptcgr.randomizer.gui.configs.model.LoadedIndicatorState;
 import redactedrice.randomizer.utils.LogLevel;
 import redactedrice.randomizer.utils.Logger;
 
@@ -65,7 +65,7 @@ public class RandomizerApp {
     private JCheckBox saveLogDetailsBox;
     private JCheckBox saveSettingsBox;
     private JTextField saveSetSeedVal;
-    private PresetsPanel presetsPanel;
+    private ConfigsPanel configsPanel;
     private DualTableSelector dualPanel;
     private RulesPanel rulesPanel;
     private SupportPanel supportPanel;
@@ -249,9 +249,9 @@ public class RandomizerApp {
 
         configHelper = new RandomizerAppConfigHelper(this);
 
-        presetsPanel = new PresetsPanel(this);
-        actionsTab.addTab("Presets", null, presetsPanel,
-                "Load a preset configuration for rules and actions");
+        configsPanel = new ConfigsPanel(this);
+        actionsTab.addTab("Presets", null, configsPanel,
+                "Load preset and config YAML files into the session");
 
         dualPanel = new DualTableSelector(randomizer.getActionBank(), appPreferences, this);
         actionsTab.addTab("Detailed", null, dualPanel, null);
@@ -263,11 +263,11 @@ public class RandomizerApp {
         supportPanel = new SupportPanel(randomizer.getActionBank());
         actionsTab.addTab("Support", null, supportPanel,
                 "Prescripts and postscripts loaded with the randomizer");
-        actionsTab.setSelectedComponent(presetsPanel);
+        actionsTab.setSelectedComponent(configsPanel);
 
         actionsTab.addChangeListener(e -> {
-            if (actionsTab.getSelectedComponent() == presetsPanel) {
-                presetsPanel.refreshFromDisk();
+            if (actionsTab.getSelectedComponent() == configsPanel) {
+                configsPanel.refreshFromDisk();
             } else if (actionsTab.getSelectedComponent() == rulesPanel) {
                 rulesPanel.refresh();
             } else if (actionsTab.getSelectedComponent() == supportPanel) {
@@ -399,7 +399,7 @@ public class RandomizerApp {
             return;
         }
 
-        PresetMetadata preset = SavePresetDialog.show(frmTradingCard);
+        ConfigMetadata preset = SavePresetDialog.show(frmTradingCard);
         if (preset == null) {
             return;
         }
@@ -421,7 +421,7 @@ public class RandomizerApp {
         }
         saveAppPreferencesQuietly();
         if (isUnderDirectory(configFile, getAppInstallDirectory())) {
-            presetsPanel.refreshFromDisk();
+            configsPanel.refreshFromDisk();
         }
     }
 
@@ -443,7 +443,7 @@ public class RandomizerApp {
         return new File(basePath + YamlIO.FILE_EXTENSION);
     }
 
-    private void writeRandomizationConfig(File configFile, Settings settings, PresetMetadata preset)
+    private void writeRandomizationConfig(File configFile, Settings settings, ConfigMetadata preset)
             throws IOException {
         String name = preset != null ? preset.name : null;
         String description = preset != null ? preset.description : null;
@@ -469,11 +469,11 @@ public class RandomizerApp {
         return randomizer.getInstallDirectory();
     }
 
-    public void loadPreset(PresetEntry entry, boolean partial) {
+    public void loadPreset(ConfigEntry entry, boolean partial) {
         configHelper.loadPreset(entry, partial);
     }
 
-    public void loadUserConfig(PresetEntry entry, boolean partial) {
+    public void loadUserConfig(ConfigEntry entry, boolean partial) {
         configHelper.loadUserConfig(entry, partial);
     }
 
@@ -481,9 +481,9 @@ public class RandomizerApp {
         return configHelper.loadedIndicatorFor(candidate);
     }
 
-    void refreshPresetLoadIndicators() {
-        if (presetsPanel != null) {
-            presetsPanel.refreshLoadIndicators();
+    void refreshConfigLoadIndicators() {
+        if (configsPanel != null) {
+            configsPanel.refreshLoadIndicators();
         }
     }
 

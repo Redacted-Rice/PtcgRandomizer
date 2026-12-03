@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui.presets;
+package redactedrice.ptcgr.randomizer.gui.configs.dialog;
 
 import java.awt.Component;
 import java.awt.Dimension;
@@ -47,7 +47,7 @@ public final class SavePresetDialog extends OutlinedFormDialog {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     }
 
-    public static PresetMetadata show(Component parent) {
+    public static ConfigMetadata show(Component parent) {
         if (parent == null) {
             return null;
         }
@@ -58,7 +58,7 @@ public final class SavePresetDialog extends OutlinedFormDialog {
         if (!dialog.confirmed) {
             return null;
         }
-        return new PresetMetadata(trimToNull(dialog.titleField.getText()),
+        return new ConfigMetadata(trimToNull(dialog.titleField.getText()),
                 trimToNull(dialog.descriptionArea.getText()));
     }
 

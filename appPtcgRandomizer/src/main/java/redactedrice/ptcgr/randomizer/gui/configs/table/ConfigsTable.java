@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui.presets;
+package redactedrice.ptcgr.randomizer.gui.configs.table;
 
 import java.awt.Component;
 import java.awt.FontMetrics;
@@ -8,27 +8,29 @@ import java.awt.event.MouseEvent;
 import javax.swing.JComponent;
 import javax.swing.JTable;
 import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumn;
 
 import redactedrice.ptcgr.randomizer.gui.common.SortableTableHelpers;
 import redactedrice.ptcgr.randomizer.gui.common.ToolTips;
-import redactedrice.ptcgr.randomizer.gui.presets.model.PresetsTableModel;
-
-import javax.swing.table.TableColumn;
+import redactedrice.ptcgr.randomizer.gui.configs.cell.LoadedConfigIndicatorRenderer;
+import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
+import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigsTableModel;
+import redactedrice.ptcgr.randomizer.gui.configs.model.LoadedIndicatorState;
 
 /** Preset list with description tooltips when text is clipped. */
-public class PresetsTable extends JTable {
+public class ConfigsTable extends JTable {
     private static final long serialVersionUID = 1L;
 
-    private final PresetsTableModel presetsModel;
+    private final ConfigsTableModel presetsModel;
 
-    public PresetsTable(PresetsTableModel presetsModel) {
+    public ConfigsTable(ConfigsTableModel presetsModel) {
         super(presetsModel);
         this.presetsModel = presetsModel;
         setAutoResizeMode(JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
         setRowHeight(24);
         SortableTableHelpers.resizeColumnsFromHeaders(this, false);
-        SortableTableHelpers.configureRowSorter(this, PresetsTableModel.COLUMN_NAME);
-        TableColumn loadedColumn = getColumnModel().getColumn(PresetsTableModel.COLUMN_LOADED);
+        SortableTableHelpers.configureRowSorter(this, ConfigsTableModel.COLUMN_NAME);
+        TableColumn loadedColumn = getColumnModel().getColumn(ConfigsTableModel.COLUMN_LOADED);
         loadedColumn.setMinWidth(32);
         loadedColumn.setMaxWidth(32);
         loadedColumn.setResizable(false);
@@ -44,11 +46,11 @@ public class PresetsTable extends JTable {
         }
         int modelRow = convertRowIndexToModel(viewRow);
         int modelColumn = convertColumnIndexToModel(viewColumn);
-        if (modelColumn != PresetsTableModel.COLUMN_DESCRIPTION) {
+        if (modelColumn != ConfigsTableModel.COLUMN_DESCRIPTION) {
             return null;
         }
 
-        PresetEntry entry = presetsModel.getEntryAt(modelRow);
+        ConfigEntry entry = presetsModel.getEntryAt(modelRow);
         String tableText = presetsModel.getTableTextAt(modelRow, modelColumn);
         if (tableText.isEmpty() || !isTextTruncated(this, viewRow, viewColumn, tableText)) {
             return null;
@@ -56,7 +58,7 @@ public class PresetsTable extends JTable {
         return clippedDescriptionToolTip(entry);
     }
 
-    private static String clippedDescriptionToolTip(PresetEntry entry) {
+    private static String clippedDescriptionToolTip(ConfigEntry entry) {
         String title = entry.getDisplayName();
         if (title == null || title.isBlank()) {
             return null;

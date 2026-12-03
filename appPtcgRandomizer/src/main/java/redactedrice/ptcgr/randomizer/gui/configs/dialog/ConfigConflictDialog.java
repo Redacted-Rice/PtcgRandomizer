@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui.presets;
+package redactedrice.ptcgr.randomizer.gui.configs.dialog;
 
 import java.awt.Component;
 import java.util.ArrayList;

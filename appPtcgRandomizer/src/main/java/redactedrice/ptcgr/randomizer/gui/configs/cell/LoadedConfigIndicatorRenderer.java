@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui.presets;
+package redactedrice.ptcgr.randomizer.gui.configs.cell;
 
 import java.awt.Component;
 import java.awt.Font;
@@ -7,6 +7,8 @@ import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.TableCellRenderer;
+
+import redactedrice.ptcgr.randomizer.gui.configs.model.LoadedIndicatorState;
 
 /** Loaded column: empty, half, and full circle. */
 public final class LoadedConfigIndicatorRenderer implements TableCellRenderer {
