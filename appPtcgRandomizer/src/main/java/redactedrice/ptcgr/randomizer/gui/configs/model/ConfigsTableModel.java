@@ -61,7 +61,7 @@ public class ConfigsTableModel extends AbstractTableModel {
         return value == null ? "" : value.toString();
     }
 
-    static String formatDescriptionForTable(String description) {
+    public static String formatDescriptionForTable(String description) {
         if (description == null || description.isEmpty()) {
             return "";
         }

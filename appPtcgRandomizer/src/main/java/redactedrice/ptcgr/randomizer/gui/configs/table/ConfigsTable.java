@@ -229,14 +229,18 @@ public class ConfigsTable extends JTable {
                     : LoadedIndicatorState.NOT_LOADED;
             return LoadedConfigIndicatorRenderer.toolTipText(state);
         }
-        return descriptionToolTip(presetsModel.getEntryAt(modelRow));
+        return entryToolTip(presetsModel.getEntryAt(modelRow));
     }
 
-    private static String descriptionToolTip(ConfigEntry entry) {
-        String description = entry.getDescription();
-        if (description == null || description.isBlank()) {
+    private static String entryToolTip(ConfigEntry entry) {
+        String name = entry.getDisplayName();
+        if (name == null || name.isBlank()) {
             return null;
         }
-        return ToolTips.wrapping(description.trim());
+        String description = ConfigsTableModel.formatDescriptionForTable(entry.getDescription());
+        if (description.isEmpty()) {
+            return ToolTips.wrapping(name.trim());
+        }
+        return ToolTips.wrapping(name.trim() + " - " + description);
     }
 }

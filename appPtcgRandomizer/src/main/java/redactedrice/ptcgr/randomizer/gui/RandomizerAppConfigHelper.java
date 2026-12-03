@@ -40,6 +40,7 @@ public final class RandomizerAppConfigHelper {
 
     private final RandomizerApp app;
     private final JFileChooser saveConfigChooser;
+    private final JFileChooser openPresetChooser;
 
     private ConfigsPanel configsPanel;
 
@@ -54,6 +55,9 @@ public final class RandomizerAppConfigHelper {
         saveConfigChooser = new JFileChooser();
         saveConfigChooser.setDialogTitle("Save Randomization Preset");
         saveConfigChooser.setFileFilter(new FileNameExtensionFilter("YAML files", "yaml", "yml"));
+        openPresetChooser = new JFileChooser();
+        openPresetChooser.setDialogTitle("Open Preset or Config");
+        openPresetChooser.setFileFilter(new FileNameExtensionFilter("YAML files", "yaml", "yml"));
     }
 
     public void attachConfigsPanel(ConfigsPanel configsPanel) {
@@ -63,6 +67,8 @@ public final class RandomizerAppConfigHelper {
     public void applySaveConfigChooserPreferences(AppPreferences preferences) {
         AppPreferences.applyChooserDirectory(saveConfigChooser, preferences.getSaveConfigDirectory());
         saveConfigChooser.setSelectedFile(preferences.resolveSaveConfigFile());
+        AppPreferences.applyChooserDirectory(openPresetChooser, preferences.getSaveConfigDirectory());
+        openPresetChooser.setSelectedFile(preferences.resolveSaveConfigFile());
     }
 
     public JFileChooser getSaveConfigChooser() {
@@ -191,6 +197,25 @@ public final class RandomizerAppConfigHelper {
 
     public void loadUserConfig(ConfigEntry entry, boolean partial) {
         loadConfigFromSource(entry.getFile(), entry.getDisplayName(), true, partial);
+    }
+
+    public void choosePresetFileAndLoad(boolean partial) {
+        int returnVal = openPresetChooser.showOpenDialog(app.getMainFrame());
+        if (returnVal != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File selected = openPresetChooser.getSelectedFile();
+        if (selected == null || !selected.isFile()) {
+            JOptionPane.showMessageDialog(app.getMainFrame(), "Choose a YAML preset or config file.",
+                    "No File Selected", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        saveConfigChooser.setCurrentDirectory(openPresetChooser.getCurrentDirectory());
+        saveConfigChooser.setSelectedFile(openPresetChooser.getSelectedFile());
+        boolean includeSeed = includeSeedForYamlFile(selected);
+        String label = displayNameForYamlFile(selected);
+        loadConfigFromSource(selected, label, includeSeed, partial);
+        app.saveAppPreferencesQuietly();
     }
 
     public void saveAsPreset() {
@@ -458,6 +483,36 @@ public final class RandomizerAppConfigHelper {
         RulesConfig current = RulesConfig.fromRules(rules, cards);
         RulesConfig target = loaded.hasRules() ? loaded.getRulesConfig() : RulesConfig.empty();
         return !Objects.equals(current.convertToYamlMap(), target.convertToYamlMap());
+    }
+
+    private static boolean includeSeedForYamlFile(File file) {
+        try {
+            Map<String, Object> root = YamlIO.load(file);
+            redactedrice.ptcgr.configs.ConfigMetadata metadata =
+                    redactedrice.ptcgr.configs.ConfigMetadata.readFromYamlRoot(root, file.getName());
+            return metadata.fileType != ConfigMetadataFileType.PRESET;
+        } catch (IOException ignored) {
+            return true;
+        }
+    }
+
+    private static String displayNameForYamlFile(File file) {
+        String displayName = file.getName();
+        int extensionStart = displayName.lastIndexOf('.');
+        if (extensionStart > 0) {
+            displayName = displayName.substring(0, extensionStart);
+        }
+        try {
+            Map<String, Object> root = YamlIO.load(file);
+            redactedrice.ptcgr.configs.ConfigMetadata metadata =
+                    redactedrice.ptcgr.configs.ConfigMetadata.readFromYamlRoot(root, file.getName());
+            if (metadata.name != null && !metadata.name.isBlank()) {
+                displayName = metadata.name.trim();
+            }
+        } catch (IOException ignored) {
+            // keep file based name
+        }
+        return displayName;
     }
 
     private static boolean isUnderDirectory(File file, File directory) {
