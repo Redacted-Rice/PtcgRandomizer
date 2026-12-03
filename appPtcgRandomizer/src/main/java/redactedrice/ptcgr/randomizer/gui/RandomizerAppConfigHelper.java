@@ -18,10 +18,10 @@ import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
-import redactedrice.ptcgr.randomizer.gui.presets.ConfigConflictDialog;
-import redactedrice.ptcgr.randomizer.gui.presets.LoadSectionsDialog;
-import redactedrice.ptcgr.randomizer.gui.presets.LoadedIndicatorState;
-import redactedrice.ptcgr.randomizer.gui.presets.PresetEntry;
+import redactedrice.ptcgr.randomizer.gui.configs.dialog.ConfigConflictDialog;
+import redactedrice.ptcgr.randomizer.gui.configs.dialog.LoadSectionsDialog;
+import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
+import redactedrice.ptcgr.randomizer.gui.configs.model.LoadedIndicatorState;
 import redactedrice.ptcgr.rules.Rules;
 import redactedrice.ptcgr.utils.IssuePresenter;
 import redactedrice.randomizer.utils.IssueTracker;
@@ -90,11 +90,11 @@ public final class RandomizerAppConfigHelper {
                 new ConfigSections(false, false, false));
     }
 
-    public void loadPreset(PresetEntry entry, boolean partial) {
+    public void loadPreset(ConfigEntry entry, boolean partial) {
         loadConfigFromSource(entry.getFile(), entry.getDisplayName(), false, partial);
     }
 
-    public void loadUserConfig(PresetEntry entry, boolean partial) {
+    public void loadUserConfig(ConfigEntry entry, boolean partial) {
         loadConfigFromSource(entry.getFile(), entry.getDisplayName(), true, partial);
     }
 
@@ -166,7 +166,7 @@ public final class RandomizerAppConfigHelper {
         loadedAfterMergeAppend = approach == ConfigConflictApproach.APPEND
                 && conflictsBeforeApply != null && conflictsBeforeApply.hasAny();
         loadedSessionBaseline = snapshotCurrentConfig();
-        app.refreshPresetLoadIndicators();
+        app.refreshConfigLoadIndicators();
     }
 
     private void clearLoadedConfigTracking() {
@@ -174,7 +174,7 @@ public final class RandomizerAppConfigHelper {
         loadedSessionBaseline = null;
         loadedAppliedSections = null;
         loadedAfterMergeAppend = false;
-        app.refreshPresetLoadIndicators();
+        app.refreshConfigLoadIndicators();
     }
 
     private Config snapshotCurrentConfig() {

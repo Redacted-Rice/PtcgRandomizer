@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui.presets;
+package redactedrice.ptcgr.randomizer.gui.configs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -12,8 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import redactedrice.ptcgr.configs.AppDirectory;
+import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
 
-class PresetsDirectoryTest {
+class ConfigsSearcherTest {
     @TempDir
     Path tempDir;
 
@@ -28,7 +29,7 @@ class PresetsDirectoryTest {
                 name: Full randomizer
                 """);
 
-        PresetEntry entry = PresetsDirectory.scanPresets(presetsDir.toFile()).get(0);
+        ConfigEntry entry = ConfigsSearcher.scanPresets(presetsDir.toFile()).get(0);
         assertEquals("Full randomizer", entry.getDisplayName());
         assertTrue(entry.getFile().getName().endsWith("alpha.yaml"));
     }
@@ -47,7 +48,7 @@ class PresetsDirectoryTest {
                   Second line.
                 """);
 
-        PresetEntry entry = PresetsDirectory.scanPresets(presetsDir.toFile()).get(0);
+        ConfigEntry entry = ConfigsSearcher.scanPresets(presetsDir.toFile()).get(0);
         assertEquals("With notes", entry.getDisplayName());
         assertEquals("First line.\nSecond line.", entry.getDescription());
     }
@@ -62,8 +63,8 @@ class PresetsDirectoryTest {
                 seed: TestSeed
                 """);
 
-        assertTrue(PresetsDirectory.scanPresets(appRoot.toFile()).isEmpty());
-        PresetEntry entry = PresetsDirectory.scanConfigs(appRoot.toFile()).get(0);
+        assertTrue(ConfigsSearcher.scanPresets(appRoot.toFile()).isEmpty());
+        ConfigEntry entry = ConfigsSearcher.scanConfigs(appRoot.toFile()).get(0);
         assertEquals("session_snapshot", entry.getDisplayName());
         assertEquals("seed", entry.getSectionSummary());
     }
@@ -80,7 +81,7 @@ class PresetsDirectoryTest {
                 name: Nested preset
                 """);
 
-        PresetEntry entry = PresetsDirectory.scanPresets(appRoot.toFile()).get(0);
+        ConfigEntry entry = ConfigsSearcher.scanPresets(appRoot.toFile()).get(0);
         assertEquals("Nested preset", entry.getDisplayName());
         assertEquals("presets/extra/", entry.getRelativePath());
     }
@@ -97,8 +98,8 @@ class PresetsDirectoryTest {
                   moveExclusions: []
                 """);
 
-        assertTrue(PresetsDirectory.scanPresets(appRoot.toFile()).isEmpty());
-        PresetEntry entry = PresetsDirectory.scanConfigs(appRoot.toFile()).get(0);
+        assertTrue(ConfigsSearcher.scanPresets(appRoot.toFile()).isEmpty());
+        ConfigEntry entry = ConfigsSearcher.scanConfigs(appRoot.toFile()).get(0);
         assertEquals("User rules export", entry.getDisplayName());
         assertEquals("rules/", entry.getRelativePath());
         assertEquals("rules", entry.getSectionSummary());
@@ -118,7 +119,7 @@ class PresetsDirectoryTest {
                   version: '0.9'
                 """);
 
-        PresetEntry entry = PresetsDirectory.scanPresets(appRoot.toFile()).get(0);
+        ConfigEntry entry = ConfigsSearcher.scanPresets(appRoot.toFile()).get(0);
         assertEquals("Root preset", entry.getDisplayName());
         assertEquals("/", entry.getRelativePath());
         assertEquals("actions", entry.getSectionSummary());
@@ -135,7 +136,7 @@ class PresetsDirectoryTest {
                 name: Should hide
                 """);
 
-        assertTrue(PresetsDirectory.scanPresets(presetsDir.toFile()).isEmpty());
+        assertTrue(ConfigsSearcher.scanPresets(presetsDir.toFile()).isEmpty());
     }
 
     @Test
@@ -148,7 +149,7 @@ class PresetsDirectoryTest {
                 seed: TestSeed
                 """);
 
-        PresetEntry entry = PresetsDirectory.scanConfigs(appRoot.toFile()).get(0);
+        ConfigEntry entry = ConfigsSearcher.scanConfigs(appRoot.toFile()).get(0);
         assertEquals("session", entry.getDisplayName());
         assertEquals("seed", entry.getSectionSummary());
     }
@@ -163,8 +164,8 @@ class PresetsDirectoryTest {
                 fileKind: not_a_kind
                 """);
 
-        assertTrue(PresetsDirectory.scanPresets(appRoot.toFile()).isEmpty());
-        assertTrue(PresetsDirectory.scanConfigs(appRoot.toFile()).isEmpty());
+        assertTrue(ConfigsSearcher.scanPresets(appRoot.toFile()).isEmpty());
+        assertTrue(ConfigsSearcher.scanConfigs(appRoot.toFile()).isEmpty());
     }
 
     @Test
@@ -177,7 +178,7 @@ class PresetsDirectoryTest {
                 fileKind: preset
                 """);
 
-        assertTrue(PresetsDirectory.scanConfigs(appRoot.toFile()).isEmpty());
+        assertTrue(ConfigsSearcher.scanConfigs(appRoot.toFile()).isEmpty());
     }
 
     @Test
@@ -201,8 +202,8 @@ class PresetsDirectoryTest {
                 name: Install modules tree
                 """);
 
-        assertEquals(1, PresetsDirectory.scanPresets(appRoot.toFile()).size());
-        PresetEntry visible = PresetsDirectory.scanPresets(appRoot.toFile()).get(0);
+        assertEquals(1, ConfigsSearcher.scanPresets(appRoot.toFile()).size());
+        ConfigEntry visible = ConfigsSearcher.scanPresets(appRoot.toFile()).get(0);
         assertEquals("Not install modules", visible.getDisplayName());
         assertEquals("presets/modules/", visible.getRelativePath());
     }
@@ -221,19 +222,19 @@ class PresetsDirectoryTest {
                 name: Classpath copy
                 """);
 
-        var excluded = PresetsDirectory.excludedDirectoryRoots();
+        var excluded = ConfigsSearcher.excludedDirectoryRoots();
         assertTrue(excluded.contains("build"));
         assertTrue(excluded.contains("src"));
-        assertTrue(PresetsDirectory.shouldSkipScanDirectory(appRoot.toFile(),
+        assertTrue(ConfigsSearcher.shouldSkipScanDirectory(appRoot.toFile(),
                 appRoot.resolve("src").toFile(), excluded));
-        assertTrue(PresetsDirectory.shouldSkipScanDirectory(appRoot.toFile(),
+        assertTrue(ConfigsSearcher.shouldSkipScanDirectory(appRoot.toFile(),
                 appRoot.resolve("build").toFile(), excluded));
-        assertTrue(PresetsDirectory.shouldSkipScanDirectory(appRoot.toFile(),
+        assertTrue(ConfigsSearcher.shouldSkipScanDirectory(appRoot.toFile(),
                 appRoot.resolve("bin").toFile(), excluded));
-        assertTrue(PresetsDirectory.shouldSkipScanDirectory(appRoot.toFile(),
+        assertTrue(ConfigsSearcher.shouldSkipScanDirectory(appRoot.toFile(),
                 appRoot.resolve("app").toFile(), excluded));
-        assertFalse(PresetsDirectory.shouldSkipScanDirectory(appRoot.toFile(),
+        assertFalse(ConfigsSearcher.shouldSkipScanDirectory(appRoot.toFile(),
                 appRoot.resolve("rules").toFile(), excluded));
-        assertTrue(PresetsDirectory.scanPresets(appRoot.toFile()).isEmpty());
+        assertTrue(ConfigsSearcher.scanPresets(appRoot.toFile()).isEmpty());
     }
 }

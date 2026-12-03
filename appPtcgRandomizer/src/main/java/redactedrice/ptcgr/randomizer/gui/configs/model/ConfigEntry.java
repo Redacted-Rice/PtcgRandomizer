@@ -1,17 +1,17 @@
-package redactedrice.ptcgr.randomizer.gui.presets;
+package redactedrice.ptcgr.randomizer.gui.configs.model;
 
 import java.io.File;
 import java.util.Objects;
 
-/** One preset file discovered in the app presets directory. */
-public final class PresetEntry {
+/** One preset or config YAML row in the configs tab tables. */
+public final class ConfigEntry {
     private final String displayName;
     private final String relativePath;
     private final String description;
     private final String sectionSummary;
     private final File file;
 
-    public PresetEntry(String displayName, String relativePath, String description, String sectionSummary,
+    public ConfigEntry(String displayName, String relativePath, String description, String sectionSummary,
             File file) {
         this.displayName = Objects.requireNonNull(displayName, "displayName");
         this.relativePath = relativePath == null ? "" : relativePath;

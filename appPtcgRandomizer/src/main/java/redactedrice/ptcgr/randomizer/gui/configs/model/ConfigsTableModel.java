@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui.presets.model;
+package redactedrice.ptcgr.randomizer.gui.configs.model;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,10 +7,8 @@ import javax.swing.table.AbstractTableModel;
 
 import java.util.function.Function;
 
-import redactedrice.ptcgr.randomizer.gui.presets.LoadedIndicatorState;
-import redactedrice.ptcgr.randomizer.gui.presets.PresetEntry;
 
-public class PresetsTableModel extends AbstractTableModel {
+public class ConfigsTableModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;
     public static final int COLUMN_LOADED = 0;
@@ -21,8 +19,8 @@ public class PresetsTableModel extends AbstractTableModel {
 
     private static final String[] COLUMN_HEADERS = { "", "Name", "Path", "Sections", "Description" };
 
-    private List<PresetEntry> rows = List.of();
-    private Function<PresetEntry, LoadedIndicatorState> loadedIndicatorLookup =
+    private List<ConfigEntry> rows = List.of();
+    private Function<ConfigEntry, LoadedIndicatorState> loadedIndicatorLookup =
             entry -> LoadedIndicatorState.NOT_LOADED;
 
     @Override
@@ -42,7 +40,7 @@ public class PresetsTableModel extends AbstractTableModel {
 
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
-        PresetEntry entry = rows.get(rowIndex);
+        ConfigEntry entry = rows.get(rowIndex);
         if (columnIndex == COLUMN_LOADED) {
             return loadedIndicatorLookup.apply(entry);
         }
@@ -83,12 +81,12 @@ public class PresetsTableModel extends AbstractTableModel {
         return false;
     }
 
-    public void setRows(List<PresetEntry> rows) {
+    public void setRows(List<ConfigEntry> rows) {
         this.rows = new ArrayList<>(rows);
         fireTableDataChanged();
     }
 
-    public void setLoadedIndicatorLookup(Function<PresetEntry, LoadedIndicatorState> lookup) {
+    public void setLoadedIndicatorLookup(Function<ConfigEntry, LoadedIndicatorState> lookup) {
         this.loadedIndicatorLookup =
                 lookup != null ? lookup : entry -> LoadedIndicatorState.NOT_LOADED;
         fireTableDataChanged();
@@ -107,7 +105,7 @@ public class PresetsTableModel extends AbstractTableModel {
         }
     }
 
-    public PresetEntry getEntryAt(int rowIndex) {
+    public ConfigEntry getEntryAt(int rowIndex) {
         return rows.get(rowIndex);
     }
 }

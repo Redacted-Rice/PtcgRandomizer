@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui.presets;
+package redactedrice.ptcgr.randomizer.gui.configs;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -19,10 +19,12 @@ import javax.swing.SwingUtilities;
 import javax.swing.event.ListSelectionListener;
 
 import redactedrice.ptcgr.randomizer.gui.RandomizerApp;
-import redactedrice.ptcgr.randomizer.gui.presets.model.PresetsTableModel;
+import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
+import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigsTableModel;
+import redactedrice.ptcgr.randomizer.gui.configs.table.ConfigsTable;
 
 /** Preset and config files to load into the session. */
-public class PresetsPanel extends JPanel {
+public class ConfigsPanel extends JPanel {
     private static final long serialVersionUID = 1L;
 
     private static final int SECTION_SCROLL_WIDTH = 1000;
@@ -30,16 +32,16 @@ public class PresetsPanel extends JPanel {
 
     private final RandomizerApp app;
     private final File appRoot;
-    private final PresetsTableModel presetsModel;
-    private final PresetsTableModel configsModel;
-    private PresetsTable presetsTable;
-    private PresetsTable configsTable;
+    private final ConfigsTableModel presetsModel;
+    private final ConfigsTableModel configsModel;
+    private ConfigsTable ConfigsTable;
+    private ConfigsTable configsTable;
 
-    public PresetsPanel(RandomizerApp app) {
+    public ConfigsPanel(RandomizerApp app) {
         this.app = app;
         this.appRoot = app.getAppInstallDirectory();
-        presetsModel = new PresetsTableModel();
-        configsModel = new PresetsTableModel();
+        presetsModel = new ConfigsTableModel();
+        configsModel = new ConfigsTableModel();
         presetsModel.setLoadedIndicatorLookup(entry -> app.loadedIndicatorFor(entry.getFile()));
         configsModel.setLoadedIndicatorLookup(entry -> app.loadedIndicatorFor(entry.getFile()));
         createUi();
@@ -47,8 +49,8 @@ public class PresetsPanel extends JPanel {
     }
 
     public void refreshFromDisk() {
-        presetsModel.setRows(PresetsDirectory.scanPresets(appRoot));
-        configsModel.setRows(PresetsDirectory.scanConfigs(appRoot));
+        presetsModel.setRows(ConfigsSearcher.scanPresets(appRoot));
+        configsModel.setRows(ConfigsSearcher.scanConfigs(appRoot));
         refreshLoadIndicators();
     }
 
@@ -61,9 +63,9 @@ public class PresetsPanel extends JPanel {
         setLayout(new BorderLayout(0, 8));
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        presetsTable = new PresetsTable(presetsModel);
-        configsTable = new PresetsTable(configsModel);
-        configureExclusiveSelection(presetsTable, configsTable);
+        ConfigsTable = new ConfigsTable(presetsModel);
+        configsTable = new ConfigsTable(configsModel);
+        configureExclusiveSelection(ConfigsTable, configsTable);
 
         JPanel center = new JPanel(new GridBagLayout());
         GridBagConstraints section = new GridBagConstraints();
@@ -74,7 +76,7 @@ public class PresetsPanel extends JPanel {
 
         section.gridy = 0;
         section.weighty = 1;
-        center.add(createSection("Presets", presetsTable), section);
+        center.add(createSection("Presets", ConfigsTable), section);
 
         section.gridy = 1;
         center.add(createSection("Configs", configsTable), section);
@@ -91,14 +93,14 @@ public class PresetsPanel extends JPanel {
         add(buttonRow, BorderLayout.SOUTH);
     }
 
-    private static void configureExclusiveSelection(PresetsTable presetsTable, PresetsTable configsTable) {
-        presetsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    private static void configureExclusiveSelection(ConfigsTable ConfigsTable, ConfigsTable configsTable) {
+        ConfigsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         configsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         ListSelectionListener clearConfigs = e -> {
             if (e.getValueIsAdjusting()) {
                 return;
             }
-            if (presetsTable.getSelectedRow() >= 0) {
+            if (ConfigsTable.getSelectedRow() >= 0) {
                 configsTable.clearSelection();
             }
         };
@@ -107,25 +109,25 @@ public class PresetsPanel extends JPanel {
                 return;
             }
             if (configsTable.getSelectedRow() >= 0) {
-                presetsTable.clearSelection();
+                ConfigsTable.clearSelection();
             }
         };
-        presetsTable.getSelectionModel().addListSelectionListener(clearConfigs);
+        ConfigsTable.getSelectionModel().addListSelectionListener(clearConfigs);
         configsTable.getSelectionModel().addListSelectionListener(clearPresets);
     }
 
     private void loadSelected(boolean partial) {
-        int presetRow = presetsTable.getSelectedRow();
+        int presetRow = ConfigsTable.getSelectedRow();
         int configRow = configsTable.getSelectedRow();
         if (presetRow >= 0) {
-            int modelRow = presetsTable.convertRowIndexToModel(presetRow);
-            PresetEntry entry = presetsModel.getEntryAt(modelRow);
+            int modelRow = ConfigsTable.convertRowIndexToModel(presetRow);
+            ConfigEntry entry = presetsModel.getEntryAt(modelRow);
             app.loadPreset(entry, partial);
             return;
         }
         if (configRow >= 0) {
             int modelRow = configsTable.convertRowIndexToModel(configRow);
-            PresetEntry entry = configsModel.getEntryAt(modelRow);
+            ConfigEntry entry = configsModel.getEntryAt(modelRow);
             app.loadUserConfig(entry, partial);
             return;
         }

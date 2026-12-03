@@ -1,4 +1,4 @@
-package redactedrice.ptcgr.randomizer.gui.presets;
+package redactedrice.ptcgr.randomizer.gui.configs;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,10 +14,11 @@ import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.configs.Config;
 import redactedrice.ptcgr.configs.ConfigFileKind;
 import redactedrice.ptcgr.configs.YamlIO;
+import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
 import redactedrice.ptcgr.resources.PtcgBundledResources;
 
 /** Lists preset and config YAML files under the app install root. */
-public final class PresetsDirectory {
+public final class ConfigsSearcher {
     private static final List<String> ALWAYS_EXCLUDED_DIRECTORY_ROOTS = List.of(
             PtcgBundledResources.MODULES_DIR_NAME,
             PtcgBundledResources.BACKUPS_DIR_NAME,
@@ -30,18 +31,18 @@ public final class PresetsDirectory {
     private static final List<String> DEV_EXCLUDED_DIRECTORY_ROOTS = List.of(
             "build", "bin", "app", "src", "gradle", ".gradle", ".git");
 
-    private PresetsDirectory() {
+    private ConfigsSearcher() {
     }
 
-    public static List<PresetEntry> scanPresets(File appRoot) {
+    public static List<ConfigEntry> scanPresets(File appRoot) {
         return scan(appRoot, ConfigFileKind.PRESET);
     }
 
-    public static List<PresetEntry> scanConfigs(File appRoot) {
+    public static List<ConfigEntry> scanConfigs(File appRoot) {
         return scan(appRoot, ConfigFileKind.CONFIG);
     }
 
-    private static List<PresetEntry> scan(File rootDir, ConfigFileKind expectedKind) {
+    private static List<ConfigEntry> scan(File rootDir, ConfigFileKind expectedKind) {
         if (rootDir == null || !rootDir.isDirectory()) {
             return List.of();
         }
@@ -50,16 +51,16 @@ public final class PresetsDirectory {
         Set<String> excludedRoots = excludedDirectoryRoots();
         collectYamlFiles(rootDir, rootDir, yamlFiles, excludedRoots);
 
-        List<PresetEntry> entries = new ArrayList<>();
+        List<ConfigEntry> entries = new ArrayList<>();
         for (File yamlFile : yamlFiles) {
-            PresetEntry entry = readEntry(rootDir, yamlFile, expectedKind);
+            ConfigEntry entry = readEntry(rootDir, yamlFile, expectedKind);
             if (entry != null) {
                 entries.add(entry);
             }
         }
 
-        entries.sort(Comparator.comparing(PresetEntry::getDisplayName, String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(PresetEntry::getRelativePath, String.CASE_INSENSITIVE_ORDER)
+        entries.sort(Comparator.comparing(ConfigEntry::getDisplayName, String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(ConfigEntry::getRelativePath, String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(entry -> entry.getFile().getName(), String.CASE_INSENSITIVE_ORDER));
         return List.copyOf(entries);
     }
@@ -129,7 +130,7 @@ public final class PresetsDirectory {
         }
     }
 
-    private static PresetEntry readEntry(File rootDir, File presetFile, ConfigFileKind expectedKind) {
+    private static ConfigEntry readEntry(File rootDir, File presetFile, ConfigFileKind expectedKind) {
         String displayName = stripYamlExtension(presetFile.getName());
         String description = "";
         String sectionSummary = "";
@@ -151,7 +152,7 @@ public final class PresetsDirectory {
             return null;
         }
         String relativePath = formatRelativePath(rootDir, presetFile);
-        return new PresetEntry(displayName, relativePath, description, sectionSummary, presetFile);
+        return new ConfigEntry(displayName, relativePath, description, sectionSummary, presetFile);
     }
 
     private static String formatRelativePath(File rootDir, File file) {
@@ -175,7 +176,7 @@ public final class PresetsDirectory {
         }
     }
 
-    public static List<PresetEntry> scan(File appRoot) {
+    public static List<ConfigEntry> scan(File appRoot) {
         return scanPresets(appRoot);
     }
 
