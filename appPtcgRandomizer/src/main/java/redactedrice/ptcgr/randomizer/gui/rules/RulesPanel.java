@@ -26,8 +26,8 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.AbstractTableModel;
 
 import redactedrice.ptcgr.configs.AppPreferences;
-import redactedrice.ptcgr.configs.Config;
 import redactedrice.ptcgr.configs.YamlIO;
+import redactedrice.ptcgr.randomizer.gui.RandomizerAppConfigHelper;
 import redactedrice.ptcgr.configs.rules.MoveAssignmentConfig;
 import redactedrice.ptcgr.configs.rules.MoveExclusionConfig;
 import redactedrice.ptcgr.configs.rules.RulesConfig;
@@ -251,7 +251,7 @@ public class RulesPanel extends JPanel {
         File exportPath = FileExtensionUtils.ensureExtension(
                 exportAllRulesChooser.getSelectedFile(), YamlIO.FILE_EXTENSION);
         try {
-            YamlIO.save(exportPath, Config.convertRulesOnlyToYamlMap(exportConfig));
+            RandomizerAppConfigHelper.writeRulesExport(exportPath, exportConfig);
             appPreferences.setExportUserRulesDirectory(
                     exportAllRulesChooser.getCurrentDirectory().getAbsolutePath());
             app.saveAppPreferencesQuietly();
@@ -279,7 +279,7 @@ public class RulesPanel extends JPanel {
         File exportPath = FileExtensionUtils.ensureExtension(
                 exportUserRulesChooser.getSelectedFile(), YamlIO.FILE_EXTENSION);
         try {
-            YamlIO.save(exportPath, Config.convertRulesOnlyToYamlMap(exportConfig));
+            RandomizerAppConfigHelper.writeRulesExport(exportPath, exportConfig);
             appPreferences.setExportUserRulesDirectory(
                     exportUserRulesChooser.getCurrentDirectory().getAbsolutePath());
             appPreferences.setExportUserRulesFileName(exportPath.getName());
