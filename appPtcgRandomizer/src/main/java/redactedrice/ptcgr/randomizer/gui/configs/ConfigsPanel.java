@@ -85,6 +85,11 @@ public class ConfigsPanel extends JPanel {
 
         add(center, BorderLayout.CENTER);
 
+        JButton manuallyChooseFileButton = new JButton("Manually Choose File");
+        manuallyChooseFileButton.setToolTipText(
+                "Open a preset or config YAML from anywhere on disk and choose which sections to load.");
+        manuallyChooseFileButton.addActionListener(e -> configHelper.choosePresetFileAndLoad(true));
+
         JButton saveAsPresetButton = new JButton("Save as Preset");
         saveAsPresetButton.setToolTipText(
                 "Save a named preset file with optional title, description, and seed settings.");
@@ -93,11 +98,15 @@ public class ConfigsPanel extends JPanel {
         loadPartialButton.addActionListener(e -> loadSelected(true));
         JButton loadButton = new JButton("Load");
         loadButton.addActionListener(e -> loadSelected(false));
-        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        buttonRow.add(saveAsPresetButton);
-        buttonRow.add(loadPartialButton);
-        buttonRow.add(loadButton);
-        add(buttonRow, BorderLayout.SOUTH);
+        JPanel loadActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        loadActions.add(saveAsPresetButton);
+        loadActions.add(loadPartialButton);
+        loadActions.add(loadButton);
+
+        JPanel footer = new JPanel(new BorderLayout());
+        footer.add(manuallyChooseFileButton, BorderLayout.WEST);
+        footer.add(loadActions, BorderLayout.EAST);
+        add(footer, BorderLayout.SOUTH);
     }
 
     private static void configureExclusiveSelection(ConfigsTable ConfigsTable, ConfigsTable configsTable) {

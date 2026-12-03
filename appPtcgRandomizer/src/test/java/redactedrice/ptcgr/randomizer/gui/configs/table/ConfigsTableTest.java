@@ -96,7 +96,7 @@ class ConfigsTableTest {
             ConfigsTable table = new ConfigsTable(model);
             table.layoutColumnsForAvailableWidth(800);
 
-            String expected = ToolTips.wrapping("Line one.\nLine two.");
+            String expected = ToolTips.wrapping("Demo - Line one. Line two.");
             for (int column : new int[] {ConfigsTableModel.COLUMN_NAME,
                     ConfigsTableModel.COLUMN_PATH, ConfigsTableModel.COLUMN_SECTIONS,
                     ConfigsTableModel.COLUMN_DESCRIPTION}) {
