@@ -56,8 +56,7 @@ class ConfigTest {
         assertFalse(document.containsKey("postscripts"));
         assertEquals(RulesConfig.empty().convertToYamlMap(), document.get("rules"));
         assertFalse(document.containsKey("randomizationSettings"));
-        assertFalse(document.containsKey("name"));
-        assertFalse(document.containsKey("description"));
+        assertFalse(document.containsKey(ConfigMetadata.SECTION_KEY));
     }
 
     @Test
@@ -65,19 +64,25 @@ class ConfigTest {
         Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "1",
                 List.of(), List.of(), List.of(), RulesConfig.empty(), "  ", "\n");
         Map<String, Object> document = config.convertToYamlMap();
-        assertFalse(document.containsKey("name"));
-        assertFalse(document.containsKey("description"));
+        assertFalse(document.containsKey(ConfigMetadata.SECTION_KEY));
     }
 
     @Test
-    void convertToYamlMapWritesFileKind() {
+    void convertToYamlMapWritesMetadataFileType() {
         Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "42",
                 List.of(), List.of(), List.of(), RulesConfig.empty());
-        Map<String, Object> presetDoc = config.convertToYamlMap(false, ConfigFileKind.PRESET);
-        Map<String, Object> configDoc = config.convertToYamlMap(true, ConfigFileKind.CONFIG);
-        assertEquals("preset", presetDoc.get(ConfigFileKind.YAML_KEY));
-        assertEquals("config", configDoc.get(ConfigFileKind.YAML_KEY));
+        Map<String, Object> presetDoc = config.convertToYamlMap(false, ConfigMetadataFileType.PRESET);
+        Map<String, Object> configDoc = config.convertToYamlMap(true, ConfigMetadataFileType.CONFIG);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> presetMetadata =
+                (Map<String, Object>) presetDoc.get(ConfigMetadata.SECTION_KEY);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> configMetadata =
+                (Map<String, Object>) configDoc.get(ConfigMetadata.SECTION_KEY);
+        assertEquals("preset", presetMetadata.get(ConfigMetadata.FILE_TYPE_KEY));
+        assertEquals("config", configMetadata.get(ConfigMetadata.FILE_TYPE_KEY));
     }
+
 
     @Test
     void convertToYamlMapCanOmitSeed() {
@@ -99,8 +104,8 @@ class ConfigTest {
         Config loaded = Config.readFromLoadedYamlMap(YamlIO.load(output.toFile()),
                 output.getFileName().toString());
         assertTrue(loaded.isValid());
-        assertEquals("Full randomizer", loaded.getName());
-        assertEquals("Rules and actions for a complete run.", loaded.getDescription());
+        assertEquals("Full randomizer", loaded.getMetadata().name);
+        assertEquals("Rules and actions for a complete run.", loaded.getMetadata().description);
     }
 
     @Test

@@ -25,8 +25,9 @@ class ConfigsSearcherTest {
         Files.writeString(presetsDir.resolve("alpha.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                fileKind: preset
-                name: Full randomizer
+                metadata:
+                  fileType: preset
+                  name: Full randomizer
                 """);
 
         ConfigEntry entry = ConfigsSearcher.scanPresets(presetsDir.toFile()).get(0);
@@ -41,11 +42,12 @@ class ConfigsSearcherTest {
         Files.writeString(presetsDir.resolve("annotated.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                fileKind: preset
-                name: With notes
-                description: |
-                  First line.
-                  Second line.
+                metadata:
+                  fileType: preset
+                  name: With notes
+                  description: |
+                    First line.
+                    Second line.
                 """);
 
         ConfigEntry entry = ConfigsSearcher.scanPresets(presetsDir.toFile()).get(0);
@@ -53,8 +55,9 @@ class ConfigsSearcherTest {
         assertEquals("First line.\nSecond line.", entry.getDescription());
     }
 
+
     @Test
-    void missingFileKindIsTreatedAsConfigNotPreset() throws Exception {
+    void missingFileTypeIsTreatedAsConfigNotPreset() throws Exception {
         Path appRoot = tempDir.resolve("app");
         Files.createDirectories(appRoot);
         Files.writeString(appRoot.resolve("session_snapshot.yaml"), """
@@ -77,8 +80,9 @@ class ConfigsSearcherTest {
         Files.writeString(nested.resolve("nested.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                fileKind: preset
-                name: Nested preset
+                metadata:
+                  fileType: preset
+                  name: Nested preset
                 """);
 
         ConfigEntry entry = ConfigsSearcher.scanPresets(appRoot.toFile()).get(0);
@@ -93,7 +97,8 @@ class ConfigsSearcherTest {
         Files.writeString(appRoot.resolve("rules/shipped.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                name: User rules export
+                metadata:
+                  name: User rules export
                 rules:
                   moveExclusions: []
                 """);
@@ -112,8 +117,9 @@ class ConfigsSearcherTest {
         Files.writeString(appRoot.resolve("root_preset.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                fileKind: preset
-                name: Root preset
+                metadata:
+                  fileType: preset
+                  name: Root preset
                 actions:
                 - module: num_moves_set
                   version: '0.9'
@@ -126,14 +132,15 @@ class ConfigsSearcherTest {
     }
 
     @Test
-    void scanFiltersByFileKind() throws Exception {
+    void scanFiltersByFileType() throws Exception {
         Path presetsDir = tempDir.resolve("presets");
         Files.createDirectories(presetsDir);
         Files.writeString(presetsDir.resolve("only_config.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                fileKind: config
-                name: Should hide
+                metadata:
+                  fileType: config
+                  name: Should hide
                 """);
 
         assertTrue(ConfigsSearcher.scanPresets(presetsDir.toFile()).isEmpty());
@@ -155,13 +162,14 @@ class ConfigsSearcherTest {
     }
 
     @Test
-    void invalidFileKindExcludedFromBothTables() throws Exception {
+    void invalidFileTypeExcludedFromBothTables() throws Exception {
         Path appRoot = tempDir.resolve("app");
         Files.createDirectories(appRoot);
         Files.writeString(appRoot.resolve("bogus.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                fileKind: not_a_kind
+                metadata:
+                  fileType: not_a_kind
                 """);
 
         assertTrue(ConfigsSearcher.scanPresets(appRoot.toFile()).isEmpty());
@@ -175,7 +183,8 @@ class ConfigsSearcherTest {
         Files.writeString(appRoot.resolve("wrong_kind.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                fileKind: preset
+                metadata:
+                  fileType: preset
                 """);
 
         assertTrue(ConfigsSearcher.scanConfigs(appRoot.toFile()).isEmpty());
@@ -189,8 +198,9 @@ class ConfigsSearcherTest {
         Files.writeString(nestedModules.resolve("still_visible.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                fileKind: preset
-                name: Not install modules
+                metadata:
+                  fileType: preset
+                  name: Not install modules
                 """);
 
         Path installModules = appRoot.resolve("modules");
@@ -198,8 +208,9 @@ class ConfigsSearcherTest {
         Files.writeString(installModules.resolve("hidden.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                fileKind: preset
-                name: Install modules tree
+                metadata:
+                  fileType: preset
+                  name: Install modules tree
                 """);
 
         assertEquals(1, ConfigsSearcher.scanPresets(appRoot.toFile()).size());
@@ -218,8 +229,9 @@ class ConfigsSearcherTest {
         Files.writeString(appRoot.resolve("src/main/resources/presets/hidden.yaml"), """
                 version: 1
                 appVersion: 0.9.0
-                fileKind: preset
-                name: Classpath copy
+                metadata:
+                  fileType: preset
+                  name: Classpath copy
                 """);
 
         var excluded = ConfigsSearcher.excludedDirectoryRoots();

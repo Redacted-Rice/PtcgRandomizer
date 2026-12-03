@@ -8,7 +8,7 @@ import java.util.Map;
 
 import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.configs.Config;
-import redactedrice.ptcgr.configs.ConfigFileKind;
+import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.configs.YamlIO;
 import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.ptcgr.randomizer.Settings;
@@ -110,7 +110,7 @@ public final class HeadlessRunner {
                         randomizer.getActionBank(), randomizer.getRules(),
                         randomizer.getReferenceMonsterCards());
                 YamlIO.save(savedConfig,
-                        configSnapshot.convertToYamlMap(true, ConfigFileKind.CONFIG));
+                        configSnapshot.convertToYamlMap(true, ConfigMetadataFileType.CONFIG));
             }
             IssuePresenter.finishPhase(null, "randomize");
             System.out.println(WROTE_PATCH_LOG_PREFIX + " " + patchFile.getAbsolutePath());

@@ -1,6 +1,8 @@
 # Headless smoke: every bundled action module (default args) in dependency-safe order.
 version: 1
 appVersion: 0.9.0
+metadata:
+  fileType: config
 seed: '42'
 actions:
   - module: evo_line_metadata_set

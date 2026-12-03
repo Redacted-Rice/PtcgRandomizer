@@ -5,8 +5,9 @@
 
 version: 1
 appVersion: 0.9.0
-name: Unsupported moves
-description: Rules excluding moves that currently are not supported by randomization.
+metadata:
+  name: Unsupported moves
+  description: Rules excluding moves that currently are not supported by randomization.
 rules:
   moveExclusions:
     - remove_from_pool: true

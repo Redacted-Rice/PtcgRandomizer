@@ -42,7 +42,7 @@ import redactedrice.ptcgr.configs.YamlIO;
 
 import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.ptcgr.configs.Config;
-import redactedrice.ptcgr.configs.ConfigFileKind;
+import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.randomizer.gui.configs.model.LoadedIndicatorState;
 import redactedrice.randomizer.utils.LogLevel;
 import redactedrice.randomizer.utils.Logger;
@@ -451,9 +451,9 @@ public class RandomizerApp {
         Config config = Config.fromAppState(settings.getSeedString(), dualPanel.getSelectedActions(),
                 randomizer.getActionBank(), randomizer.getRules(),
                 randomizer.getReferenceMonsterCards(), name, description);
-        ConfigFileKind fileKind =
-                preset != null ? ConfigFileKind.PRESET : ConfigFileKind.CONFIG;
-        YamlIO.save(configFile, config.convertToYamlMap(includeSeed, fileKind));
+        ConfigMetadataFileType fileType =
+                preset != null ? ConfigMetadataFileType.PRESET : ConfigMetadataFileType.CONFIG;
+        YamlIO.save(configFile, config.convertToYamlMap(includeSeed, fileType));
     }
 
     private void applyDebugOptionsFromPreferences() {
