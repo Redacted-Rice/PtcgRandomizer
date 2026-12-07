@@ -14,26 +14,21 @@ public final class ConfigMetadata {
 
     public String name;
     public String description;
-    public ConfigMetadataFileType fileType;
-    public boolean fileTypeSpecifiedButInvalid;
+    public ConfigMetadataFileType fileType = ConfigMetadataFileType.CONFIG;
 
     public ConfigMetadata() {
     }
 
     public ConfigMetadata(String name, String description, ConfigMetadataFileType fileType) {
-        this(name, description, fileType, false);
-    }
-
-    public ConfigMetadata(String name, String description, ConfigMetadataFileType fileType,
-            boolean fileTypeSpecifiedButInvalid) {
         this.name = normalizeOptionalText(name);
         this.description = normalizeOptionalText(description);
-        this.fileType = fileType;
-        this.fileTypeSpecifiedButInvalid = fileTypeSpecifiedButInvalid;
+        if (fileType != null) {
+            this.fileType = fileType;
+        }
     }
 
     public static ConfigMetadata empty() {
-        return new ConfigMetadata(null, null, null);
+        return new ConfigMetadata();
     }
 
     public static ConfigMetadata readFromYamlRoot(Map<String, Object> root, String sourceLabel) {
@@ -47,25 +42,9 @@ public final class ConfigMetadata {
         String name = parseOptionalText(section.get(NAME_KEY), sourceLabel, SECTION_KEY + "." + NAME_KEY);
         String description = parseOptionalText(section.get(DESCRIPTION_KEY), sourceLabel,
                 SECTION_KEY + "." + DESCRIPTION_KEY);
-        Object rawFileType = section.get(FILE_TYPE_KEY);
-        ConfigMetadataFileType fileType = ConfigMetadataFileType.fromYamlValue(rawFileType);
-        boolean fileTypeSpecifiedButInvalid = rawFileType != null && fileType == null;
-        return new ConfigMetadata(name, description, fileType, fileTypeSpecifiedButInvalid);
-    }
-
-    // Presets tab vs configs tab. Missing fileType counts as config
-    public boolean matchesTableFilter(ConfigMetadataFileType expected) {
-        if (fileTypeSpecifiedButInvalid) {
-            return false;
-        }
-        if (fileType != null) {
-            return fileType == expected;
-        }
-        return expected == ConfigMetadataFileType.CONFIG;
-    }
-
-    public boolean hasYamlSection() {
-        return name != null || description != null || fileType != null;
+        ConfigMetadataFileType fileType = ConfigMetadataFileType.fromYamlValue(section.get(FILE_TYPE_KEY),
+                sourceLabel);
+        return new ConfigMetadata(name, description, fileType);
     }
 
     public Map<String, Object> toYamlSection() {
@@ -76,17 +55,8 @@ public final class ConfigMetadata {
         if (description != null) {
             section.put(DESCRIPTION_KEY, description);
         }
-        if (fileType != null) {
-            section.put(FILE_TYPE_KEY, fileType.toYamlValue());
-        }
+        section.put(FILE_TYPE_KEY, fileType.toYamlValue());
         return section;
-    }
-
-    public ConfigMetadata withFileType(ConfigMetadataFileType overlayFileType) {
-        if (overlayFileType == fileType && !fileTypeSpecifiedButInvalid) {
-            return this;
-        }
-        return new ConfigMetadata(name, description, overlayFileType, false);
     }
 
     private static String parseOptionalText(Object value, String sourceLabel, String fieldKey) {

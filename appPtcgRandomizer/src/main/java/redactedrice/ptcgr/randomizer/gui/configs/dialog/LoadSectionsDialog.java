@@ -35,12 +35,11 @@ public final class LoadSectionsDialog extends OutlinedFormDialog {
     private final JCheckBox actionsBox;
     private ConfigSections result;
 
-    private LoadSectionsDialog(Window owner, Config loaded, boolean offerSeed, String dialogTitle,
-            String sectionPrompt) {
+    private LoadSectionsDialog(Window owner, Config loaded, String dialogTitle, String sectionPrompt) {
         super(owner, dialogTitle);
-        showSeed = offerSeed && loaded.hasSeed();
-        showRules = loaded.hasRules();
-        showActions = loaded.hasActionsSection();
+        showSeed = loaded.appliesSeedOnLoad() && loaded.hasSeed();
+        showRules = loaded.hasLoadableRules();
+        showActions = loaded.hasAddableActions();
 
         seedBox = showSeed ? new JCheckBox("Seed", true) : null;
         rulesBox = showRules ? new JCheckBox("Rules", true) : null;
@@ -61,17 +60,16 @@ public final class LoadSectionsDialog extends OutlinedFormDialog {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     }
 
-    public static ConfigSections show(Component parent, Config loaded, boolean offerSeed,
-            String dialogTitle, String sectionPrompt) {
+    public static ConfigSections show(Component parent, Config loaded, String dialogTitle,
+            String sectionPrompt) {
         if (parent == null || loaded == null) {
             return null;
         }
-        if (!loaded.hasLoadableSections(offerSeed)) {
+        if (!loaded.hasLoadableSections()) {
             return null;
         }
         Window owner = parent instanceof Window window ? window : SwingUtilities.getWindowAncestor(parent);
-        LoadSectionsDialog dialog = new LoadSectionsDialog(owner, loaded, offerSeed, dialogTitle,
-                sectionPrompt);
+        LoadSectionsDialog dialog = new LoadSectionsDialog(owner, loaded, dialogTitle, sectionPrompt);
         dialog.setLocationRelativeTo(parent);
         dialog.setVisible(true);
         return dialog.result;

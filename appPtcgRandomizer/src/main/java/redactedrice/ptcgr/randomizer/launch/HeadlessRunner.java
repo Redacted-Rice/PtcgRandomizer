@@ -81,8 +81,8 @@ public final class HeadlessRunner {
                 return FAILURE;
             }
 
-            if (loaded.hasRules()) {
-                randomizer.mergeRulesFromConfig(loaded.getRulesConfig());
+            if (loaded.hasLoadableRules()) {
+                randomizer.replaceRulesFromConfig(loaded.getRulesConfig());
             }
 
             Settings settings = makeRandomizeSettings(launch, loaded.getSeed());
@@ -108,9 +108,8 @@ public final class HeadlessRunner {
                         resolveSaveConfigOutputFile(launch), YamlIO.FILE_EXTENSION);
                 Config configSnapshot = Config.fromAppState(settings.getSeedString(), actions,
                         randomizer.getActionBank(), randomizer.getRules(),
-                        randomizer.getReferenceMonsterCards());
-                YamlIO.save(savedConfig,
-                        configSnapshot.convertToYamlMap(true, ConfigMetadataFileType.CONFIG));
+                        randomizer.getReferenceMonsterCards(), null);
+                YamlIO.save(savedConfig, configSnapshot.convertToYamlMap());
             }
             IssuePresenter.finishPhase(null, "randomize");
             System.out.println(WROTE_PATCH_LOG_PREFIX + " " + patchFile.getAbsolutePath());

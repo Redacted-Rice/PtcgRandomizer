@@ -13,6 +13,8 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
+import redactedrice.ptcgr.configs.ConfigMetadata;
+import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.randomizer.gui.common.FormDialogAction;
 import redactedrice.ptcgr.randomizer.gui.common.FormDialogLayoutSpec;
 import redactedrice.ptcgr.randomizer.gui.common.OutlinedFormDialog;
@@ -59,7 +61,7 @@ public final class SavePresetDialog extends OutlinedFormDialog {
             return null;
         }
         return new ConfigMetadata(trimToNull(dialog.titleField.getText()),
-                trimToNull(dialog.descriptionArea.getText()));
+                trimToNull(dialog.descriptionArea.getText()), ConfigMetadataFileType.PRESET);
     }
 
     private void confirmOk() {

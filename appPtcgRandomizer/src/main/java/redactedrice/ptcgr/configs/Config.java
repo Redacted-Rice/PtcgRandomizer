@@ -17,7 +17,10 @@ import redactedrice.ptcgr.randomizer.actions.ActionBank;
 import redactedrice.randomizer.utils.IssueTracker;
 import redactedrice.randomizer.lua.Module;
 
-/** App config for save and load. Load only applies sections that were in the file. */
+/**
+ * App config for save and load. Load only applies sections that were in the
+ * file.
+ */
 public final class Config {
     public static final int CURRENT_FORMAT_VERSION = 1;
 
@@ -54,30 +57,16 @@ public final class Config {
     public Config(String seed, List<ActionConfig> actionConfigs,
             List<ScriptConfig> preScriptConfigs, List<ScriptConfig> postScriptConfigs,
             RulesConfig rulesConfig) {
+        this(seed, actionConfigs, preScriptConfigs, postScriptConfigs, rulesConfig,
+                ConfigMetadata.empty());
+    }
+
+    public Config(String seed, List<ActionConfig> actionConfigs,
+            List<ScriptConfig> preScriptConfigs, List<ScriptConfig> postScriptConfigs,
+            RulesConfig rulesConfig, ConfigMetadata metadata) {
         this(CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, seed, actionConfigs,
-                preScriptConfigs, postScriptConfigs, rulesConfig);
-    }
-
-    public Config(int formatVersion, String appVersion, String seed,
-            List<ActionConfig> actionConfigs, List<ScriptConfig> preScriptConfigs,
-            List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig) {
-        this(formatVersion, appVersion, seed, actionConfigs, preScriptConfigs, postScriptConfigs,
-                rulesConfig, ConfigMetadata.empty());
-    }
-
-    public Config(int formatVersion, String appVersion, String seed,
-            List<ActionConfig> actionConfigs, List<ScriptConfig> preScriptConfigs,
-            List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig, String name,
-            String description) {
-        this(formatVersion, appVersion, seed, actionConfigs, preScriptConfigs, postScriptConfigs,
-                rulesConfig, new ConfigMetadata(name, description, null));
-    }
-
-    public Config(int formatVersion, String appVersion, String seed,
-            List<ActionConfig> actionConfigs, List<ScriptConfig> preScriptConfigs,
-            List<ScriptConfig> postScriptConfigs, RulesConfig rulesConfig, ConfigMetadata metadata) {
-        this(formatVersion, appVersion, seed, actionConfigs, preScriptConfigs, postScriptConfigs,
-                rulesConfig, metadata, true, true, true, true, true, true);
+                preScriptConfigs, postScriptConfigs, rulesConfig, metadata, true, true, true, true,
+                true, true);
     }
 
     private Config(int formatVersion, String appVersion, String seed,
@@ -185,26 +174,16 @@ public final class Config {
         return configs;
     }
 
-    public static Config empty() {
-        return new Config("Random", List.of(), List.of(), List.of(), RulesConfig.empty());
-    }
-
     public static Config fromAppState(String seed, List<Action> actions, ActionBank actionBank,
-            Rules rules, CardGroup<MonsterCard> cards) {
-        return fromAppState(seed, actions, actionBank, rules, cards, null, null);
-    }
-
-    public static Config fromAppState(String seed, List<Action> actions, ActionBank actionBank,
-            Rules rules, CardGroup<MonsterCard> cards, String name, String description) {
+            Rules rules, CardGroup<MonsterCard> cards, ConfigMetadata metadata) {
+        ConfigMetadata yamlMetadata = metadata != null ? metadata : ConfigMetadata.empty();
         RulesConfig rulesConfig = RulesConfig.fromRules(rules, cards);
         List<ActionConfig> actionConfigs = convertActions(actions);
         List<ScriptConfig> preScripts = actionConfigs.isEmpty() ? List.of()
                 : convertScripts(actionBank.getPreScripts());
         List<ScriptConfig> postScripts = actionConfigs.isEmpty() ? List.of()
                 : convertScripts(actionBank.getPostScripts());
-        return new Config(CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, seed,
-                actionConfigs, preScripts, postScripts, rulesConfig,
-                new ConfigMetadata(name, description, null));
+        return new Config(seed, actionConfigs, preScripts, postScripts, rulesConfig, yamlMetadata);
     }
 
     private static List<Map<String, Object>> convertToYamlMapActions(
@@ -226,24 +205,11 @@ public final class Config {
     }
 
     public Map<String, Object> convertToYamlMap() {
-        return convertToYamlMap(true);
-    }
-
-    public Map<String, Object> convertToYamlMap(boolean includeSeed) {
-        return convertToYamlMap(includeSeed, null);
-    }
-
-    public Map<String, Object> convertToYamlMap(boolean includeSeed, ConfigMetadataFileType fileType) {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put(FORMAT_VERSION_KEY, formatVersion);
-        if (appVersion != null) {
-            root.put(APP_VERSION_KEY, appVersion);
-        }
-        ConfigMetadata yamlMetadata = metadata.withFileType(fileType);
-        if (yamlMetadata.hasYamlSection()) {
-            root.put(ConfigMetadata.SECTION_KEY, yamlMetadata.toYamlSection());
-        }
-        if (includeSeed) {
+        root.put(APP_VERSION_KEY, appVersion);
+        root.put(ConfigMetadata.SECTION_KEY, metadata.toYamlSection());
+        if (appliesSeedOnLoad()) {
             root.put(SEED_KEY, seed);
         }
         root.put(ACTIONS_KEY, convertToYamlMapActions(actionConfigs));
@@ -263,8 +229,7 @@ public final class Config {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put(FORMAT_VERSION_KEY, CURRENT_FORMAT_VERSION);
         root.put(APP_VERSION_KEY, PtcgRandomizerVersion.VERSION);
-        root.put(ConfigMetadata.SECTION_KEY,
-                new ConfigMetadata(null, null, ConfigMetadataFileType.CONFIG).toYamlSection());
+        root.put(ConfigMetadata.SECTION_KEY, new ConfigMetadata().toYamlSection());
         root.put(RULES_KEY, rulesConfig.convertToYamlMap());
         return root;
     }
@@ -274,8 +239,7 @@ public final class Config {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put(FORMAT_VERSION_KEY, CURRENT_FORMAT_VERSION);
         root.put(APP_VERSION_KEY, PtcgRandomizerVersion.VERSION);
-        root.put(ConfigMetadata.SECTION_KEY,
-                new ConfigMetadata(null, null, ConfigMetadataFileType.CONFIG).toYamlSection());
+        root.put(ConfigMetadata.SECTION_KEY, new ConfigMetadata().toYamlSection());
         root.put(ACTIONS_KEY, convertToYamlMapActions(convertActions(actions)));
         if (!actions.isEmpty()) {
             List<ScriptConfig> preScripts = convertScripts(actionBank.getPreScripts());
@@ -369,8 +333,20 @@ public final class Config {
         return rulesLoaded;
     }
 
-    public boolean hasLoadableSections(boolean includeSeed) {
-        return (includeSeed && hasSeed()) || hasRules() || hasActionsSection();
+    public boolean hasLoadableRules() {
+        return rulesLoaded && rulesConfig.hasAnySection();
+    }
+
+    public boolean hasLoadableSections() {
+        return (appliesSeedOnLoad() && hasSeed()) || hasLoadableRules() || hasAddableActions();
+    }
+
+    public boolean isPreset() {
+        return metadata.fileType == ConfigMetadataFileType.PRESET;
+    }
+
+    public boolean appliesSeedOnLoad() {
+        return !isPreset();
     }
 
     public int getFormatVersion() {
@@ -492,28 +468,6 @@ public final class Config {
             IssueTracker.addWarning(sourceLabel + ": saved with PtcgRandomizer " + savedAppVersion
                     + "; current version is " + PtcgRandomizerVersion.VERSION + ".");
         }
-    }
-
-    private static String normalizeOptionalText(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return value.trim();
-    }
-
-    private static String parseOptionalText(Object value, String sourceLabel, String fieldKey) {
-        if (value == null) {
-            return null;
-        }
-        if (value instanceof String text) {
-            return normalizeOptionalText(text);
-        }
-        if (value instanceof Number number) {
-            return String.valueOf(number);
-        }
-        IssueTracker.addWarning(
-                sourceLabel + ": \"" + fieldKey + "\" must be a string; value was ignored.");
-        return null;
     }
 
     private static String parseSeedValue(Object value, String sourceLabel) {
