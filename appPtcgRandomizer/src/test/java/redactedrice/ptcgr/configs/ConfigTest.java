@@ -56,47 +56,56 @@ class ConfigTest {
         assertFalse(document.containsKey("postscripts"));
         assertEquals(RulesConfig.empty().convertToYamlMap(), document.get("rules"));
         assertFalse(document.containsKey("randomizationSettings"));
-        assertFalse(document.containsKey(ConfigMetadata.SECTION_KEY));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> metadata = (Map<String, Object>) document.get(ConfigMetadata.SECTION_KEY);
+        assertEquals("config", metadata.get(ConfigMetadata.FILE_TYPE_KEY));
     }
 
     @Test
-    void convertToYamlMapOmitsBlankPresetMetadata() {
-        Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "1",
-                List.of(), List.of(), List.of(), RulesConfig.empty(), "  ", "\n");
+    void convertToYamlMapOmitsBlankPresetNameAndDescription() {
+        Config config = new Config("1", List.of(), List.of(), List.of(), RulesConfig.empty(),
+                new ConfigMetadata("  ", "\n", null));
         Map<String, Object> document = config.convertToYamlMap();
-        assertFalse(document.containsKey(ConfigMetadata.SECTION_KEY));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> metadata = (Map<String, Object>) document.get(ConfigMetadata.SECTION_KEY);
+        assertEquals("config", metadata.get(ConfigMetadata.FILE_TYPE_KEY));
+        assertFalse(metadata.containsKey(ConfigMetadata.NAME_KEY));
+        assertFalse(metadata.containsKey(ConfigMetadata.DESCRIPTION_KEY));
     }
 
     @Test
     void convertToYamlMapWritesMetadataFileType() {
-        Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "42",
-                List.of(), List.of(), List.of(), RulesConfig.empty());
-        Map<String, Object> presetDoc = config.convertToYamlMap(false, ConfigMetadataFileType.PRESET);
-        Map<String, Object> configDoc = config.convertToYamlMap(true, ConfigMetadataFileType.CONFIG);
+        Config preset = new Config("42", List.of(), List.of(), List.of(), RulesConfig.empty(),
+                new ConfigMetadata(null, null, ConfigMetadataFileType.PRESET));
+        Config configKind = new Config("42", List.of(), List.of(), List.of(), RulesConfig.empty(),
+                new ConfigMetadata("Saved config", null, null));
         @SuppressWarnings("unchecked")
-        Map<String, Object> presetMetadata =
-                (Map<String, Object>) presetDoc.get(ConfigMetadata.SECTION_KEY);
+        Map<String, Object> presetMetadata = (Map<String, Object>) preset.convertToYamlMap()
+                .get(ConfigMetadata.SECTION_KEY);
         @SuppressWarnings("unchecked")
-        Map<String, Object> configMetadata =
-                (Map<String, Object>) configDoc.get(ConfigMetadata.SECTION_KEY);
+        Map<String, Object> configMetadata = (Map<String, Object>) configKind.convertToYamlMap()
+                .get(ConfigMetadata.SECTION_KEY);
         assertEquals("preset", presetMetadata.get(ConfigMetadata.FILE_TYPE_KEY));
         assertEquals("config", configMetadata.get(ConfigMetadata.FILE_TYPE_KEY));
+        assertFalse(preset.convertToYamlMap().containsKey("seed"));
+        assertTrue(configKind.convertToYamlMap().containsKey("seed"));
     }
 
-
     @Test
-    void convertToYamlMapCanOmitSeed() {
-        Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "42",
-                List.of(), List.of(), List.of(), RulesConfig.empty());
-        assertFalse(config.convertToYamlMap(false).containsKey("seed"));
-        assertTrue(config.convertToYamlMap(true).containsKey("seed"));
+    void hasLoadableSectionsIgnoresEmptyActionAndRulesBlocks() {
+        Map<String, Object> root = Map.of(Config.FORMAT_VERSION_KEY, Config.CURRENT_FORMAT_VERSION,
+                Config.APP_VERSION_KEY, PtcgRandomizerVersion.VERSION, "actions", List.of(), "rules",
+                Map.of());
+        Config config = Config.readFromLoadedYamlMap(root, "empty.yaml");
+        assertTrue(config.isValid());
+        assertFalse(config.hasLoadableSections());
     }
 
     @Test
     void saveAndLoadPresetNameAndDescription() throws Exception {
-        Config config = new Config(Config.CURRENT_FORMAT_VERSION, PtcgRandomizerVersion.VERSION, "42",
-                List.of(), List.of(), List.of(), RulesConfig.empty(), "Full randomizer",
-                "Rules and actions for a complete run.");
+        Config config = new Config("42", List.of(), List.of(), List.of(), RulesConfig.empty(),
+                new ConfigMetadata("Full randomizer", "Rules and actions for a complete run.",
+                null));
         Path output = tempDir.resolve("preset.yaml");
         YamlIO.save(output.toFile(), config.convertToYamlMap());
 
@@ -115,14 +124,15 @@ class ConfigTest {
 
         var setupScript = scriptWithVersion("changedetector_setup", "0.1", "randomize");
         var detectScript = scriptWithVersion("changedetector_detect", "0.1", "module");
-        ActionBank actionBank =
-                testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(setupScript), List.of(detectScript));
+        ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(),
+                List.of(setupScript), List.of(detectScript));
         Action action = actionBank.getModule("hp_cards_together_and_stage") != null
-                ? new Action(actionBank.getModule("hp_cards_together_and_stage"), actionBank.getEnumRegistry())
+                ? new Action(actionBank.getModule("hp_cards_together_and_stage"),
+                actionBank.getEnumRegistry())
                 : null;
         assertTrue(action != null);
         Config config = Config.fromAppState(settings.getSeedString(), List.of(action), actionBank,
-                new Rules(), null);
+                new Rules(), null, null);
         Path output = tempDir.resolve("config.yaml");
         YamlIO.save(output.toFile(), config.convertToYamlMap());
 
@@ -138,8 +148,7 @@ class ConfigTest {
         assertEquals("0.1", preScripts.get(0).get("version"));
 
         @SuppressWarnings("unchecked")
-        List<Map<String, Object>> postScripts =
-                (List<Map<String, Object>>) loaded.get("postscripts");
+        List<Map<String, Object>> postScripts = (List<Map<String, Object>>) loaded.get("postscripts");
         assertEquals(1, postScripts.size());
         assertEquals("changedetector_detect", postScripts.get(0).get("module"));
     }
@@ -220,7 +229,7 @@ class ConfigTest {
         Config loaded = readYaml(configFile.toFile());
         ActionBank actionBank = testActionBank("num_moves_set", "0.9",
                 List.of(new ArgumentDefinition("numMoves",
-                        TypeDefinition.integer(ArgumentConstraint.range(0, 2)), 2)),
+                TypeDefinition.integer(ArgumentConstraint.range(0, 2)), 2)),
                 List.of(), List.of());
         var actions = loaded.getActions(actionBank);
 
@@ -248,7 +257,7 @@ class ConfigTest {
         Config loaded = readYaml(configFile.toFile());
         ActionBank actionBank = testActionBank("num_moves_set", "0.9",
                 List.of(new ArgumentDefinition("numMoves",
-                        TypeDefinition.integer(ArgumentConstraint.range(0, 2)), 2)),
+                TypeDefinition.integer(ArgumentConstraint.range(0, 2)), 2)),
                 List.of(), List.of());
         var actions = loaded.getActions(actionBank);
 
@@ -256,7 +265,7 @@ class ConfigTest {
         assertEquals(2, actions.get(0).getArgument("numMoves"));
         assertTrue(IssueTracker.getWarnings().stream()
                 .anyMatch(w -> w.contains("numMoves") && w.contains("invalid value")
-                        && w.contains("using default value (2)")));
+                && w.contains("using default value (2)")));
     }
 
     @Test
@@ -279,7 +288,7 @@ class ConfigTest {
         Config loaded = readYaml(configFile.toFile());
         ActionBank actionBank = testActionBank("tag_module", "0.9",
                 List.of(new ArgumentDefinition("tags",
-                        TypeDefinition.listOf(TypeDefinition.string()), null)),
+                TypeDefinition.listOf(TypeDefinition.string()), null)),
                 List.of(), List.of());
         var actions = loaded.getActions(actionBank);
 
@@ -287,7 +296,7 @@ class ConfigTest {
         assertTrue(((List<?>) actions.get(0).getArgument("tags")).isEmpty());
         assertTrue(IssueTracker.getWarnings().stream()
                 .anyMatch(w -> w.contains("tags") && w.contains("invalid value")
-                        && w.contains("using default value ([])")));
+                && w.contains("using default value ([])")));
     }
 
     @Test
@@ -309,7 +318,7 @@ class ConfigTest {
         Config loaded = readYaml(configFile.toFile());
         ActionBank actionBank = testActionBank("tag_module", "0.9",
                 List.of(new ArgumentDefinition("tags",
-                        TypeDefinition.listOf(TypeDefinition.string()), null)),
+                TypeDefinition.listOf(TypeDefinition.string()), null)),
                 List.of(), List.of());
         var actions = loaded.getActions(actionBank);
 
@@ -317,7 +326,7 @@ class ConfigTest {
         assertTrue(((List<?>) actions.get(0).getArgument("tags")).isEmpty());
         assertTrue(IssueTracker.getWarnings().stream()
                 .anyMatch(w -> w.contains("tags") && w.contains("not specified")
-                        && w.contains("using default value ([])")));
+                && w.contains("using default value ([])")));
     }
 
     @Test
@@ -376,7 +385,7 @@ class ConfigTest {
         assertEquals(2, actions.get(0).getArgument("numMoves"));
         assertTrue(IssueTracker.getWarnings().stream()
                 .anyMatch(w -> w.contains("numMoves") && w.contains("not specified")
-                        && w.contains("using default value (2)")));
+                && w.contains("using default value (2)")));
     }
 
     @Test
@@ -434,10 +443,9 @@ class ConfigTest {
     @Test
     void fromAppStateOmitsScriptSectionsWhenNoActions() {
         var setupScript = scriptWithVersion("changedetector_setup", "0.1", "randomize");
-        ActionBank actionBank =
-                testActionBank(null, null, List.of(), List.of(setupScript), List.of());
+        ActionBank actionBank = testActionBank(null, null, List.of(), List.of(setupScript), List.of());
 
-        Config config = Config.fromAppState("42", List.of(), actionBank, new Rules(), null);
+        Config config = Config.fromAppState("42", List.of(), actionBank, new Rules(), null, null);
         Map<String, Object> document = config.convertToYamlMap();
 
         assertTrue(config.getPreScriptConfigs().isEmpty());
@@ -469,10 +477,11 @@ class ConfigTest {
     void scriptFingerprintsPassWhenPreAndPostScriptsMatch() {
         var setupScript = scriptWithVersion("changedetector_setup", "0.1", "randomize");
         var detectScript = scriptWithVersion("changedetector_detect", "0.2", "module");
-        ActionBank actionBank =
-                testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(setupScript), List.of(detectScript));
+        ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(),
+                List.of(setupScript), List.of(detectScript));
         Config config = new Config("1",
-                List.of(new ActionConfig("hp_cards_together_and_stage", "0.9", ActionArgumentsConfig.empty())),
+                List.of(new ActionConfig("hp_cards_together_and_stage", "0.9",
+                ActionArgumentsConfig.empty())),
                 List.of(new ScriptConfig("changedetector_setup", "0.1")),
                 List.of(new ScriptConfig("changedetector_detect", "0.2")), RulesConfig.empty());
 
@@ -485,7 +494,8 @@ class ConfigTest {
     @Test
     void scriptFingerprintsWarnWhenRequiredScriptMissingFromApp() {
         Config config = new Config("1",
-                List.of(new ActionConfig("hp_cards_together_and_stage", "0.9", ActionArgumentsConfig.empty())),
+                List.of(new ActionConfig("hp_cards_together_and_stage", "0.9",
+                ActionArgumentsConfig.empty())),
                 List.of(new ScriptConfig("changedetector_setup", "0.1")),
                 List.of(new ScriptConfig("missing_postscript", "0.1")), RulesConfig.empty());
         ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(),
@@ -501,7 +511,8 @@ class ConfigTest {
     @Test
     void scriptFingerprintsWarnOnVersionMismatch() {
         Config config = new Config("1",
-                List.of(new ActionConfig("hp_cards_together_and_stage", "0.9", ActionArgumentsConfig.empty())),
+                List.of(new ActionConfig("hp_cards_together_and_stage", "0.9",
+                ActionArgumentsConfig.empty())),
                 List.of(new ScriptConfig("changedetector_setup", "0.0")),
                 List.of(new ScriptConfig("changedetector_detect", "0.0")), RulesConfig.empty());
         ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(),
@@ -520,10 +531,12 @@ class ConfigTest {
     @Test
     void versionMismatchWarnsButStillLoadsAction() {
         Config config = new Config("1",
-                List.of(new ActionConfig("hp_cards_together_and_stage", "0.1", ActionArgumentsConfig.empty())),
+                List.of(new ActionConfig("hp_cards_together_and_stage", "0.1",
+                ActionArgumentsConfig.empty())),
                 List.of(), List.of(), RulesConfig.empty());
 
-        ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(), List.of());
+        ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(),
+                List.of());
 
         IssueTracker.clear();
         var actions = config.getActions(actionBank);
@@ -689,7 +702,7 @@ class ConfigTest {
     void convertRulesOnlyToYamlMapUsesConfigStructure() {
         RulesConfig rules = new RulesConfig("user added",
                 List.of(new MoveExclusionConfig("user added", true, true, "Sharp Sickle",
-                        "Kabutops lvl30")),
+                "Kabutops lvl30")),
                 List.of());
 
         Map<String, Object> document = Config.convertRulesOnlyToYamlMap(rules);
@@ -706,9 +719,11 @@ class ConfigTest {
 
     @Test
     void convertActionsOnlyToYamlMapUsesConfigStructure() {
-        ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(), List.of());
+        ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(),
+                List.of());
         Action action = actionBank.getModule("hp_cards_together_and_stage") != null
-                ? new Action(actionBank.getModule("hp_cards_together_and_stage"), actionBank.getEnumRegistry())
+                ? new Action(actionBank.getModule("hp_cards_together_and_stage"),
+                actionBank.getEnumRegistry())
                 : null;
         assertTrue(action != null);
 
@@ -730,9 +745,10 @@ class ConfigTest {
     void actionsOnlyExportRoundTripsWithScriptFingerprints() throws Exception {
         var setupScript = scriptWithVersion("changedetector_setup", "0.1", "randomize");
         var detectScript = scriptWithVersion("changedetector_detect", "0.1", "module");
-        ActionBank actionBank =
-                testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(setupScript), List.of(detectScript));
-        Action action = new Action(actionBank.getModule("hp_cards_together_and_stage"), actionBank.getEnumRegistry());
+        ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(),
+                List.of(setupScript), List.of(detectScript));
+        Action action = new Action(actionBank.getModule("hp_cards_together_and_stage"),
+                actionBank.getEnumRegistry());
 
         Path actionsFile = tempDir.resolve("user_actions.yaml");
         YamlIO.save(actionsFile.toFile(), Config.convertActionsOnlyToYamlMap(List.of(action), actionBank));
@@ -751,7 +767,7 @@ class ConfigTest {
     void rulesOnlyExportRoundTripsThroughPartialImport() throws Exception {
         RulesConfig rules = new RulesConfig("user added",
                 List.of(new MoveExclusionConfig("user added", true, true, "TestMove",
-                        "SomeMonster lvl35")),
+                "SomeMonster lvl35")),
                 List.of());
         Path rulesFile = tempDir.resolve("user_config.yaml");
         YamlIO.save(rulesFile.toFile(), Config.convertRulesOnlyToYamlMap(rules));
@@ -764,9 +780,8 @@ class ConfigTest {
         assertTrue(loaded.hasRules());
         assertEquals("TestMove",
                 loaded.getRulesConfig().getMoveExclusionConfigs().get(0)
-                        .convertToYamlMap().get("move"));
+                .convertToYamlMap().get("move"));
     }
-
 
     @Test
     void loadAcceptsNumericSeed() throws Exception {
@@ -790,10 +805,12 @@ class ConfigTest {
     @Test
     void missingModuleVersionWarnsButStillLoadsAction() {
         Config config = new Config("1",
-                List.of(new ActionConfig("hp_cards_together_and_stage", null, ActionArgumentsConfig.empty())),
+                List.of(new ActionConfig("hp_cards_together_and_stage", null,
+                ActionArgumentsConfig.empty())),
                 List.of(), List.of(), RulesConfig.empty());
 
-        ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(), List.of());
+        ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(),
+                List.of());
 
         IssueTracker.clear();
         var actions = config.getActions(actionBank);
@@ -839,12 +856,11 @@ class ConfigTest {
         CardGroup<MonsterCard> cards = new CardGroup<>();
         cards.add(testMonster(35, CardId.MONSTER_146_1, "TestMove"));
 
-        RulesConfig rulesPreset = RulesConfig.readFromLoadedYamlMap(
-                Map.of("moveExclusions",
-                        List.of(Map.of("remove_from_pool", true, "exclude_from_randomization", false,
-                                "card", "SomeMonster lvl35", "move", "TestMove")),
-                        "moveAssignments", List.of(Map.of("to_card", "SomeMonster lvl35",
-                                "to_move_slot", 1, "move", "TestMove"))),
+        RulesConfig rulesPreset = RulesConfig.readFromLoadedYamlMap(Map.of("moveExclusions",
+                List.of(Map.of("remove_from_pool", true, "exclude_from_randomization", false, "card",
+                        "SomeMonster lvl35", "move", "TestMove")),
+                "moveAssignments", List.of(Map.of("to_card", "SomeMonster lvl35", "to_move_slot", 1,
+                        "move", "TestMove"))),
                 "config.yaml");
 
         Config config = new Config("1", List.of(), List.of(), List.of(), rulesPreset);
@@ -856,7 +872,7 @@ class ConfigTest {
         assertTrue(!IssueTracker.hasWarnings());
         assertEquals("TestMove",
                 loaded.getRulesConfig().getMoveExclusionConfigs().get(0).convertToYamlMap()
-                        .get("move"));
+                .get("move"));
 
         Rules rules = new Rules();
         rules.clear();
@@ -872,42 +888,39 @@ class ConfigTest {
         CardGroup<MonsterCard> cards = new CardGroup<>();
         cards.add(testMonster(35, CardId.MONSTER_146_1, "TestMove"));
 
-        RulesConfig rulesPreset =
-                RulesConfig.readFromLoadedYamlMap(
-                        Map.of("moveExclusions",
-                                List.of(Map.of("remove_from_pool", true,
-                                        "exclude_from_randomization", false, "move", "TestMove")),
-                                "moveAssignments",
-                                List.of(Map.of("to_card", "SomeMonster lvl35", "to_move_slot", 1,
-                                        "move", "TestMove"))),
-                        "config.yaml");
+        RulesConfig rulesPreset = RulesConfig.readFromLoadedYamlMap(Map.of("moveExclusions",
+                List.of(Map.of("remove_from_pool", true, "exclude_from_randomization", false,
+                        "move", "TestMove")),
+                "moveAssignments", List.of(Map.of("to_card", "SomeMonster lvl35", "to_move_slot", 1,
+                        "move", "TestMove"))),
+                "config.yaml");
         Rules rules = new Rules();
         rulesPreset.applyTo(rules, cards);
 
         Config config = Config.fromAppState("42", List.of(),
-                testActionBank(null, null, List.of(), List.of(), List.of()), rules, cards);
+                testActionBank(null, null, List.of(), List.of(), List.of()), rules, cards,
+                null);
 
         assertEquals("TestMove",
                 config.getRulesConfig().getMoveExclusionConfigs().get(0).convertToYamlMap()
-                        .get("move"));
+                .get("move"));
         assertEquals(1, config.getRulesConfig().getMoveExclusionConfigs().size());
         assertEquals(1, config.getRulesConfig().getMoveAssignmentConfigs().size());
     }
 
     @Test
     void fromAppStateIncludesEmptyAssignmentsNode() {
-        RulesConfig rulesPreset = RulesConfig.readFromLoadedYamlMap(
-                Map.of("moveExclusions",
-                        List.of(Map.of("remove_from_pool", true, "exclude_from_randomization", true,
-                                "move", "UserMove")),
-                        "moveAssignments", List.of()),
+        RulesConfig rulesPreset = RulesConfig.readFromLoadedYamlMap(Map.of("moveExclusions",
+                List.of(Map.of("remove_from_pool", true, "exclude_from_randomization", true,
+                        "move", "UserMove")),
+                "moveAssignments", List.of()),
                 "config.yaml");
         Rules rules = new Rules();
         rulesPreset.applyTo(rules, new CardGroup<>());
 
         Config config = Config.fromAppState("42", List.of(),
                 testActionBank(null, null, List.of(), List.of(), List.of()), rules,
-                new CardGroup<>());
+                new CardGroup<>(), null);
 
         assertTrue(config.getRulesConfig().getMoveAssignmentConfigs().isEmpty());
     }
@@ -919,7 +932,7 @@ class ConfigTest {
 
         RulesConfig rulesPreset = RulesConfig.readFromLoadedYamlMap(Map.of("moveExclusions",
                 List.of(Map.of("remove_from_pool", true, "exclude_from_randomization", true, "card",
-                        "SomeMonster lvl35", "move", "TestMove")),
+                "SomeMonster lvl35", "move", "TestMove")),
                 "moveAssignments", List.of()), "config.yaml");
         Config config = new Config("1", List.of(), List.of(), List.of(), rulesPreset);
 
@@ -976,12 +989,13 @@ class ConfigTest {
         rulesPreset.applyTo(rules, cards);
 
         Config config = Config.fromAppState("42", List.of(),
-                testActionBank(null, null, List.of(), List.of(), List.of()), rules, cards);
+                testActionBank(null, null, List.of(), List.of(), List.of()), rules, cards,
+                null);
 
         assertEquals(1, config.getRulesConfig().getMoveExclusionConfigs().size());
         assertEquals("TestMove",
                 config.getRulesConfig().getMoveExclusionConfigs().get(0).convertToYamlMap()
-                        .get("move"));
+                .get("move"));
         assertTrue(config.getRulesConfig().getMoveAssignmentConfigs().isEmpty());
     }
 
@@ -1050,14 +1064,13 @@ class ConfigTest {
 
     private static Module moduleWithVersion(String id, String version,
             List<ArgumentDefinition> arguments) {
-        return new Module(id, id, "", Set.of("pokemon cards"), arguments,
-                new ZeroArgFunction() {
-                    @Override
-                    public LuaValue call() {
-                        return LuaValue.NIL;
-                    }
-                }, null, "test.lua", 0, true, true, null, "author", version, Map.of(), null,
-                null, null, null, null);
+        return new Module(id, id, "", Set.of("pokemon cards"), arguments, new ZeroArgFunction() {
+            @Override
+            public LuaValue call() {
+                return LuaValue.NIL;
+            }
+        }, null, "test.lua", 0, true, true, null, "author", version, Map.of(), null, null, null,
+                null, null);
     }
 
     private static Module scriptWithVersion(String id, String version, String when) {
@@ -1066,6 +1079,7 @@ class ConfigTest {
             public LuaValue call() {
                 return LuaValue.NIL;
             }
-        }, null, "test.lua", 0, false, false, when, "author", version, Map.of(), null, null, null, null, null);
+        }, null, "test.lua", 0, false, false, when, "author", version, Map.of(), null, null, null,
+                null, null);
     }
 }

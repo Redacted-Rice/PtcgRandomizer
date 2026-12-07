@@ -34,7 +34,7 @@ public class ConfigsPanel extends JPanel {
     private final File appRoot;
     private final ConfigsTableModel presetsModel;
     private final ConfigsTableModel configsModel;
-    private ConfigsTable ConfigsTable;
+    private ConfigsTable presetsTable;
     private ConfigsTable configsTable;
 
     public ConfigsPanel(RandomizerAppConfigHelper configHelper, File appRoot) {
@@ -65,9 +65,9 @@ public class ConfigsPanel extends JPanel {
         setLayout(new BorderLayout(0, 8));
         setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        ConfigsTable = new ConfigsTable(presetsModel);
+        presetsTable = new ConfigsTable(presetsModel);
         configsTable = new ConfigsTable(configsModel);
-        configureExclusiveSelection(ConfigsTable, configsTable);
+        configureExclusiveSelection(presetsTable, configsTable);
 
         JPanel center = new JPanel(new GridBagLayout());
         GridBagConstraints section = new GridBagConstraints();
@@ -78,7 +78,7 @@ public class ConfigsPanel extends JPanel {
 
         section.gridy = 0;
         section.weighty = 1;
-        center.add(createSection("Presets", ConfigsTable), section);
+        center.add(createSection("Presets", presetsTable), section);
 
         section.gridy = 1;
         center.add(createSection("Configs", configsTable), section);
@@ -109,14 +109,14 @@ public class ConfigsPanel extends JPanel {
         add(footer, BorderLayout.SOUTH);
     }
 
-    private static void configureExclusiveSelection(ConfigsTable ConfigsTable, ConfigsTable configsTable) {
-        ConfigsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    private static void configureExclusiveSelection(ConfigsTable presetsTable, ConfigsTable configsTable) {
+        presetsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         configsTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         ListSelectionListener clearConfigs = e -> {
             if (e.getValueIsAdjusting()) {
                 return;
             }
-            if (ConfigsTable.getSelectedRow() >= 0) {
+            if (presetsTable.getSelectedRow() >= 0) {
                 configsTable.clearSelection();
             }
         };
@@ -125,18 +125,18 @@ public class ConfigsPanel extends JPanel {
                 return;
             }
             if (configsTable.getSelectedRow() >= 0) {
-                ConfigsTable.clearSelection();
+                presetsTable.clearSelection();
             }
         };
-        ConfigsTable.getSelectionModel().addListSelectionListener(clearConfigs);
+        presetsTable.getSelectionModel().addListSelectionListener(clearConfigs);
         configsTable.getSelectionModel().addListSelectionListener(clearPresets);
     }
 
     private void loadSelected(boolean partial) {
-        int presetRow = ConfigsTable.getSelectedRow();
+        int presetRow = presetsTable.getSelectedRow();
         int configRow = configsTable.getSelectedRow();
         if (presetRow >= 0) {
-            int modelRow = ConfigsTable.convertRowIndexToModel(presetRow);
+            int modelRow = presetsTable.convertRowIndexToModel(presetRow);
             ConfigEntry entry = presetsModel.getEntryAt(modelRow);
             configHelper.loadPreset(entry, partial);
             return;

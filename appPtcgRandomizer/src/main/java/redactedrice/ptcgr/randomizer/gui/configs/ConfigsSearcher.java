@@ -142,7 +142,7 @@ public final class ConfigsSearcher {
                 return null;
             }
             ConfigMetadata fileMetadata = ConfigMetadata.readFromYamlRoot(root, presetFile.getName());
-            if (!fileMetadata.matchesTableFilter(expectedFileType)) {
+            if (!fileMetadata.fileType.equals(expectedFileType)) {
                 return null;
             }
             if (fileMetadata.name != null) {

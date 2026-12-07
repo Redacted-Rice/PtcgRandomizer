@@ -162,7 +162,7 @@ class ConfigsSearcherTest {
     }
 
     @Test
-    void invalidFileTypeExcludedFromBothTables() throws Exception {
+    void invalidFileTypeDefaultsToConfigListing() throws Exception {
         Path appRoot = tempDir.resolve("app");
         Files.createDirectories(appRoot);
         Files.writeString(appRoot.resolve("bogus.yaml"), """
@@ -173,7 +173,7 @@ class ConfigsSearcherTest {
                 """);
 
         assertTrue(ConfigsSearcher.scanPresets(appRoot.toFile()).isEmpty());
-        assertTrue(ConfigsSearcher.scanConfigs(appRoot.toFile()).isEmpty());
+        assertEquals(1, ConfigsSearcher.scanConfigs(appRoot.toFile()).size());
     }
 
     @Test

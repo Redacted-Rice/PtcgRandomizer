@@ -13,6 +13,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.ptcgr.configs.Config;
 import redactedrice.ptcgr.configs.ConfigConflictApproach;
+import redactedrice.ptcgr.configs.ConfigMetadata;
 import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.configs.ConfigSections;
 import redactedrice.ptcgr.configs.YamlIO;
@@ -24,7 +25,6 @@ import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
 import redactedrice.ptcgr.randomizer.gui.configs.ConfigsPanel;
 import redactedrice.ptcgr.randomizer.gui.configs.dialog.ConfigConflictDialog;
-import redactedrice.ptcgr.randomizer.gui.configs.dialog.ConfigMetadata;
 import redactedrice.ptcgr.randomizer.gui.configs.dialog.LoadSectionsDialog;
 import redactedrice.ptcgr.randomizer.gui.configs.dialog.SavePresetDialog;
 import redactedrice.ptcgr.randomizer.Settings;
@@ -47,7 +47,6 @@ public final class RandomizerAppConfigHelper {
     private File loadedConfigFile;
     private Config loadedSessionBaseline;
     private ConfigSections loadedAppliedSections;
-    private boolean loadedConfigIncludeSeed;
     private boolean loadedAfterMergeAppend;
 
     public RandomizerAppConfigHelper(RandomizerApp app) {
@@ -102,16 +101,11 @@ public final class RandomizerAppConfigHelper {
     }
 
     private static void writeSessionConfig(File configFile, Settings settings, List<Action> selectedActions,
-            ActionBank actionBank, Rules rules, CardGroup<MonsterCard> monsterCards,
-            ConfigMetadata presetDialog) throws IOException {
-        String name = presetDialog != null ? presetDialog.name : null;
-        String description = presetDialog != null ? presetDialog.description : null;
-        boolean includeSeed = presetDialog == null;
-        ConfigMetadataFileType fileType =
-                presetDialog != null ? ConfigMetadataFileType.PRESET : ConfigMetadataFileType.CONFIG;
+            ActionBank actionBank, Rules rules, CardGroup<MonsterCard> monsterCards, ConfigMetadata metadata)
+            throws IOException {
         Config config = Config.fromAppState(settings.getSeedString(), selectedActions, actionBank, rules,
-                monsterCards, name, description);
-        YamlIO.save(configFile, config.convertToYamlMap(includeSeed, fileType));
+                monsterCards, metadata);
+        YamlIO.save(configFile, config.convertToYamlMap());
     }
 
     public static void writeRulesExport(File file, RulesConfig rulesConfig) throws IOException {
@@ -163,7 +157,7 @@ public final class RandomizerAppConfigHelper {
         boolean modified = detectSessionChanges(loadedSessionBaseline, loadedAppliedSections,
                 app.getSeedField().getText(), app.getDualPanel().getSelectedActions(),
                 app.getRandomizer().getRules(), app.getRandomizer().getReferenceMonsterCards(),
-                app.getRandomizer().getActionBank(), loadedConfigIncludeSeed).hasAny();
+                app.getRandomizer().getActionBank()).hasAny();
         return modified ? LoadedIndicatorState.LOADED_MODIFIED
                 : LoadedIndicatorState.LOADED_UNCHANGED;
     }
@@ -179,24 +173,25 @@ public final class RandomizerAppConfigHelper {
                     JOptionPane.ERROR_MESSAGE);
             return;
         }
-        Config loaded = readConfigFromFile(configFile, true);
+        Config loaded = readConfigFromFile(configFile);
         if (loaded == null) {
             return;
         }
         ConfigSections sections = ConfigSections.FOR_FULL_LOAD;
-        applyLoadedConfig(loaded, sections, ConfigConflictApproach.OVERWRITE, true);
+        applyLoadedConfig(loaded, sections, ConfigConflictApproach.OVERWRITE);
         verifyLoadedConfigActions(loaded);
-        IssuePresenter.finishPhase(app.getMainFrame(), "config load");
-        markConfigLoaded(configFile, true, sections, ConfigConflictApproach.OVERWRITE,
+        IssuePresenter.finishPhase(app.getMainFrame(),
+                loaded.isPreset() ? "preset load" : "config load");
+        markConfigLoaded(configFile, loaded, sections, ConfigConflictApproach.OVERWRITE,
                 new ConfigSections(false, false, false));
     }
 
     public void loadPreset(ConfigEntry entry, boolean partial) {
-        loadConfigFromSource(entry.getFile(), entry.getDisplayName(), false, partial);
+        loadConfigFromSource(entry.getFile(), entry.getDisplayName(), partial);
     }
 
     public void loadUserConfig(ConfigEntry entry, boolean partial) {
-        loadConfigFromSource(entry.getFile(), entry.getDisplayName(), true, partial);
+        loadConfigFromSource(entry.getFile(), entry.getDisplayName(), partial);
     }
 
     public void choosePresetFileAndLoad(boolean partial) {
@@ -212,9 +207,8 @@ public final class RandomizerAppConfigHelper {
         }
         saveConfigChooser.setCurrentDirectory(openPresetChooser.getCurrentDirectory());
         saveConfigChooser.setSelectedFile(openPresetChooser.getSelectedFile());
-        boolean includeSeed = includeSeedForYamlFile(selected);
         String label = displayNameForYamlFile(selected);
-        loadConfigFromSource(selected, label, includeSeed, partial);
+        loadConfigFromSource(selected, label, partial);
         app.saveAppPreferencesQuietly();
     }
 
@@ -244,8 +238,7 @@ public final class RandomizerAppConfigHelper {
         try {
             writeSessionConfig(configFile, createSettingsFromState(),
                     app.getDualPanel().getSelectedActions(), app.getRandomizer().getActionBank(),
-                    app.getRandomizer().getRules(), app.getRandomizer().getReferenceMonsterCards(),
-                    preset);
+                    app.getRandomizer().getRules(), app.getRandomizer().getReferenceMonsterCards(), preset);
         } catch (IOException configError) {
             configError.printStackTrace();
             JOptionPane.showMessageDialog(app.getMainFrame(), configError.getMessage(),
@@ -273,47 +266,44 @@ public final class RandomizerAppConfigHelper {
         clearLoadedConfigTracking();
     }
 
-    void loadConfigFromSource(File configFile, String displayName, boolean includeSeed,
-            boolean partial) {
+    void loadConfigFromSource(File configFile, String displayName, boolean partial) {
         if (!ensureRomLoadedForConfig()) {
             return;
         }
-
-        Config loaded = readConfigFromFile(configFile, includeSeed);
-        if (loaded == null) {
+        LoadedConfigInfo info = readLoadedConfigInfo(configFile, displayName);
+        if (info == null) {
             return;
         }
-
-        ConfigSections sections = chooseLoadSections(loaded, includeSeed, partial);
+        ConfigSections sections = chooseLoadSections(info.config, partial);
         if (sections == null) {
             return;
         }
-        if (!loaded.hasLoadableSections(includeSeed)) {
+        if (!info.config.hasLoadableSections()) {
             JOptionPane.showMessageDialog(app.getMainFrame(),
                     "This file does not contain any loadable sections.", "Nothing to Load",
                     JOptionPane.INFORMATION_MESSAGE);
             return;
         }
 
-        ConfigSections conflicts = detectSessionChanges(loaded, sections,
+        ConfigSections conflicts = detectSessionChanges(info.config, sections,
                 app.getSeedField().getText(), app.getDualPanel().getSelectedActions(),
                 app.getRandomizer().getRules(), app.getRandomizer().getReferenceMonsterCards(),
-                app.getRandomizer().getActionBank(), includeSeed);
+                app.getRandomizer().getActionBank());
         ConfigConflictApproach approach = ConfigConflictDialog.confirm(app.getMainFrame(),
-                displayName, conflicts, partial);
+                info.displayName, conflicts, partial);
         if (approach == null) {
             return;
         }
-        applyLoadedConfig(loaded, sections, approach, includeSeed);
+        applyLoadedConfig(info.config, sections, approach);
         app.getRulesPanel().refresh();
-        finishConfigLoad(loaded, includeSeed);
-        showConfigLoadedSuccess(displayName, includeSeed);
-        markConfigLoaded(configFile, includeSeed, sections, approach, conflicts);
+        finishConfigLoad(info.config);
+        markConfigLoaded(info.file, info.config, sections, approach, conflicts);
+        showConfigLoadedSuccess(info.displayName, info.config);
     }
 
-    private void markConfigLoaded(File configFile, boolean includeSeed, ConfigSections appliedSections,
+    private void markConfigLoaded(File configFile, Config loaded, ConfigSections appliedSections,
             ConfigConflictApproach approach, ConfigSections conflictsBeforeApply) {
-        if (configFile == null || appliedSections == null || approach == null) {
+        if (configFile == null || loaded == null || appliedSections == null || approach == null) {
             return;
         }
         try {
@@ -321,7 +311,6 @@ public final class RandomizerAppConfigHelper {
         } catch (IOException ignored) {
             loadedConfigFile = configFile.getAbsoluteFile();
         }
-        loadedConfigIncludeSeed = includeSeed;
         loadedAppliedSections = appliedSections;
         loadedAfterMergeAppend = approach == ConfigConflictApproach.APPEND
                 && conflictsBeforeApply != null && conflictsBeforeApply.hasAny();
@@ -340,17 +329,18 @@ public final class RandomizerAppConfigHelper {
     private Config snapshotCurrentConfig() {
         return Config.fromAppState(app.getSeedField().getText(), app.getDualPanel().getSelectedActions(),
                 app.getRandomizer().getActionBank(), app.getRandomizer().getRules(),
-                app.getRandomizer().getReferenceMonsterCards());
+                app.getRandomizer().getReferenceMonsterCards(), null);
     }
 
     static ConfigSections detectSessionChanges(Config loaded, ConfigSections selection,
             String currentSeed, List<Action> selectedActions, Rules rules,
-            CardGroup<MonsterCard> cards, ActionBank actionBank, boolean includeSeed) {
+            CardGroup<MonsterCard> cards, ActionBank actionBank) {
         Objects.requireNonNull(loaded, "loaded");
         Objects.requireNonNull(selection, "selection");
-        boolean seed = includeSeed && selection.seed && loaded.hasSeed()
+        boolean offerSeed = loaded.appliesSeedOnLoad();
+        boolean seed = offerSeed && selection.seed && loaded.hasSeed()
                 && wouldChangeSeed(loaded, currentSeed);
-        boolean rulesConflict = selection.rules && loaded.hasRules()
+        boolean rulesConflict = selection.rules && loaded.hasLoadableRules()
                 && wouldChangeRules(loaded, rules, cards);
         boolean actions = selection.actions && loaded.hasAddableActions()
                 && wouldChangeActions(loaded, selectedActions, actionBank);
@@ -367,12 +357,13 @@ public final class RandomizerAppConfigHelper {
     }
 
     private void applyLoadedConfig(Config loaded, ConfigSections sections,
-            ConfigConflictApproach approach, boolean includeSeed) {
+            ConfigConflictApproach approach) {
         boolean overwrite = approach == ConfigConflictApproach.OVERWRITE;
-        if (includeSeed && sections.seed && loaded.hasSeed()) {
+        boolean offerSeed = loaded.appliesSeedOnLoad();
+        if (offerSeed && sections.seed && loaded.hasSeed()) {
             app.getSeedField().setText(loaded.getSeed());
         }
-        if (sections.rules && loaded.hasRules()) {
+        if (sections.rules && loaded.hasLoadableRules()) {
             if (overwrite) {
                 app.getRandomizer().replaceRulesFromConfig(loaded.getRulesConfig());
             } else {
@@ -400,11 +391,12 @@ public final class RandomizerAppConfigHelper {
         loaded.checkScripts(actionBank);
     }
 
-    private ConfigSections chooseLoadSections(Config loaded, boolean includeSeed, boolean partial) {
+    private ConfigSections chooseLoadSections(Config loaded, boolean partial) {
         if (!partial) {
-            return includeSeed ? ConfigSections.FOR_FULL_LOAD : ConfigSections.FOR_FULL_LOAD_NO_SEED;
+            return loaded.appliesSeedOnLoad() ? ConfigSections.FOR_FULL_LOAD
+                    : ConfigSections.FOR_FULL_LOAD_NO_SEED;
         }
-        return LoadSectionsDialog.show(app.getMainFrame(), loaded, includeSeed, "Load Partial",
+        return LoadSectionsDialog.show(app.getMainFrame(), loaded, "Load Partial",
                 "Choose which sections to load from the file:");
     }
 
@@ -418,21 +410,33 @@ public final class RandomizerAppConfigHelper {
         return false;
     }
 
-    private Config readConfigFromFile(File configFile, boolean includeSeed) {
-        String failedTitle = includeSeed ? "Config Load Failed" : "Preset Load Failed";
-        String issuePhase = includeSeed ? "config load" : "preset load";
+    private LoadedConfigInfo readLoadedConfigInfo(File configFile, String listLabel) {
+        Config config = readConfigFromFile(configFile);
+        if (config == null) {
+            return null;
+        }
+        return LoadedConfigInfo.forLoad(configFile, config, listLabel);
+    }
+
+    private Config readConfigFromFile(File configFile) {
+        String failedTitle = "Config Load Failed";
+        String issuePhase = "config load";
         try {
             IssueTracker.clear();
             Map<String, Object> yaml = YamlIO.load(configFile);
-            Config loaded = Config.readFromLoadedYamlMap(yaml, configFile.getName());
-            if (!loaded.isValid()) {
+            Config config = Config.readFromLoadedYamlMap(yaml, configFile.getName());
+            if (config.isPreset()) {
+                failedTitle = "Preset Load Failed";
+                issuePhase = "preset load";
+            }
+            if (!config.isValid()) {
                 IssuePresenter.finishPhase(app.getMainFrame(), issuePhase);
                 JOptionPane.showMessageDialog(app.getMainFrame(),
                         "The file could not be loaded.\nSee warnings for details.", failedTitle,
                         JOptionPane.ERROR_MESSAGE);
                 return null;
             }
-            return loaded;
+            return config;
         } catch (IOException ioError) {
             ioError.printStackTrace();
             JOptionPane.showMessageDialog(app.getMainFrame(), ioError.getMessage(), failedTitle,
@@ -441,15 +445,16 @@ public final class RandomizerAppConfigHelper {
         }
     }
 
-    private void finishConfigLoad(Config loaded, boolean includeSeed) {
+    private void finishConfigLoad(Config loaded) {
         verifyLoadedConfigActions(loaded);
-        IssuePresenter.finishPhase(app.getMainFrame(), includeSeed ? "config load" : "preset load");
+        IssuePresenter.finishPhase(app.getMainFrame(),
+                loaded.isPreset() ? "preset load" : "config load");
         app.getRulesPanel().refresh();
         app.getSupportPanel().refresh();
     }
 
-    private void showConfigLoadedSuccess(String configLabel, boolean includeSeed) {
-        String title = includeSeed ? "Config Loaded" : "Preset Loaded";
+    private void showConfigLoadedSuccess(String configLabel, Config loaded) {
+        String title = loaded.isPreset() ? "Preset Loaded" : "Config Loaded";
         JOptionPane.showMessageDialog(app.getMainFrame(), "Loaded successfully:\n" + configLabel, title,
                 JOptionPane.INFORMATION_MESSAGE);
     }
@@ -481,19 +486,8 @@ public final class RandomizerAppConfigHelper {
 
     private static boolean wouldChangeRules(Config loaded, Rules rules, CardGroup<MonsterCard> cards) {
         RulesConfig current = RulesConfig.fromRules(rules, cards);
-        RulesConfig target = loaded.hasRules() ? loaded.getRulesConfig() : RulesConfig.empty();
+        RulesConfig target = loaded.hasLoadableRules() ? loaded.getRulesConfig() : RulesConfig.empty();
         return !Objects.equals(current.convertToYamlMap(), target.convertToYamlMap());
-    }
-
-    private static boolean includeSeedForYamlFile(File file) {
-        try {
-            Map<String, Object> root = YamlIO.load(file);
-            redactedrice.ptcgr.configs.ConfigMetadata metadata =
-                    redactedrice.ptcgr.configs.ConfigMetadata.readFromYamlRoot(root, file.getName());
-            return metadata.fileType != ConfigMetadataFileType.PRESET;
-        } catch (IOException ignored) {
-            return true;
-        }
     }
 
     private static String displayNameForYamlFile(File file) {
@@ -504,8 +498,7 @@ public final class RandomizerAppConfigHelper {
         }
         try {
             Map<String, Object> root = YamlIO.load(file);
-            redactedrice.ptcgr.configs.ConfigMetadata metadata =
-                    redactedrice.ptcgr.configs.ConfigMetadata.readFromYamlRoot(root, file.getName());
+            ConfigMetadata metadata = ConfigMetadata.readFromYamlRoot(root, file.getName());
             if (metadata.name != null && !metadata.name.isBlank()) {
                 displayName = metadata.name.trim();
             }
