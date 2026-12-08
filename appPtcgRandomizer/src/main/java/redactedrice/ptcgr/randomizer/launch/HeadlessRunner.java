@@ -8,7 +8,6 @@ import java.util.Map;
 
 import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.configs.Config;
-import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.configs.YamlIO;
 import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.ptcgr.randomizer.Settings;
@@ -85,7 +84,7 @@ public final class HeadlessRunner {
                 randomizer.replaceRulesFromConfig(loaded.getRulesConfig());
             }
 
-            Settings settings = makeRandomizeSettings(launch, loaded.getSeed());
+            Settings settings = makeRandomizeSettings(launch, resolveRandomizeSeed(loaded));
             if (!loaded.hasAddableActions()) {
                 System.err.println("Config has no runnable actions.");
                 return FAILURE;
@@ -119,6 +118,14 @@ public final class HeadlessRunner {
             IssuePresenter.finishPhase(null, "randomize");
             return FAILURE;
         }
+    }
+
+    /** Presets keep Random like the GUI. Configs use seed when the file has one. */
+    static String resolveRandomizeSeed(Config loaded) {
+        if (loaded.appliesSeedOnLoad() && loaded.hasSeed()) {
+            return loaded.getSeed();
+        }
+        return "Random";
     }
 
     static Settings makeRandomizeSettings(CommandLineArgs launch, String seed) {

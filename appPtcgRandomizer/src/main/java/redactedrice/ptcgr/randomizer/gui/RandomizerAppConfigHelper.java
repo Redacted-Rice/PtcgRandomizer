@@ -186,11 +186,7 @@ public final class RandomizerAppConfigHelper {
                 new ConfigSections(false, false, false));
     }
 
-    public void loadPreset(ConfigEntry entry, boolean partial) {
-        loadConfigFromSource(entry.getFile(), entry.getDisplayName(), partial);
-    }
-
-    public void loadUserConfig(ConfigEntry entry, boolean partial) {
+    public void loadListedConfig(ConfigEntry entry, boolean partial) {
         loadConfigFromSource(entry.getFile(), entry.getDisplayName(), partial);
     }
 
