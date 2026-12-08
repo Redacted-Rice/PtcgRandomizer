@@ -9,8 +9,14 @@ import java.io.File;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import redactedrice.ptcgr.configs.AppDirectory;
+import redactedrice.ptcgr.configs.Config;
+import redactedrice.ptcgr.configs.ConfigMetadata;
+import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.configs.YamlIO;
+import redactedrice.ptcgr.configs.rules.RulesConfig;
 import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.ptcgr.randomizer.Settings;
 import redactedrice.randomizer.utils.LogLevel;
@@ -30,6 +36,21 @@ class HeadlessRunnerTest {
                 CommandLineArgs.CONFIG_FLAG});
         assertEquals(HeadlessRunner.USAGE_ERROR, HeadlessRunner.run(launch));
         assertFalse(launch.getUnknownArgs().isEmpty());
+    }
+
+    @Test
+    void resolveRandomizeSeedIgnoresSeedOnPresets() {
+        Config preset = new Config("99", List.of(), List.of(), List.of(), RulesConfig.empty(),
+                new ConfigMetadata(null, null, ConfigMetadataFileType.PRESET));
+
+        assertEquals("Random", HeadlessRunner.resolveRandomizeSeed(preset));
+    }
+
+    @Test
+    void resolveRandomizeSeedUsesSeedOnConfigs() {
+        Config config = new Config("99", List.of(), List.of(), List.of(), RulesConfig.empty());
+
+        assertEquals("99", HeadlessRunner.resolveRandomizeSeed(config));
     }
 
     @Test

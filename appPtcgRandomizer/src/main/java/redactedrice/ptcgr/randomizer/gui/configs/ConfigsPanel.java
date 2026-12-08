@@ -1,7 +1,6 @@
 package redactedrice.ptcgr.randomizer.gui.configs;
 
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -12,6 +11,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JSplitPane;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
@@ -26,9 +26,6 @@ import redactedrice.ptcgr.randomizer.gui.configs.table.ConfigsTable;
 /** Preset and config files to load into the session. */
 public class ConfigsPanel extends JPanel {
     private static final long serialVersionUID = 1L;
-
-    private static final int SECTION_SCROLL_WIDTH = 1000;
-    private static final int SECTION_SCROLL_HEIGHT = 280;
 
     private final RandomizerAppConfigHelper configHelper;
     private final File appRoot;
@@ -69,21 +66,11 @@ public class ConfigsPanel extends JPanel {
         configsTable = new ConfigsTable(configsModel);
         configureExclusiveSelection(presetsTable, configsTable);
 
-        JPanel center = new JPanel(new GridBagLayout());
-        GridBagConstraints section = new GridBagConstraints();
-        section.gridx = 0;
-        section.weightx = 1;
-        section.fill = GridBagConstraints.BOTH;
-        section.insets = new Insets(0, 0, 4, 0);
-
-        section.gridy = 0;
-        section.weighty = 1;
-        center.add(createSection("Presets", presetsTable), section);
-
-        section.gridy = 1;
-        center.add(createSection("Configs", configsTable), section);
-
-        add(center, BorderLayout.CENTER);
+        JSplitPane lists = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
+                createSection("Presets", presetsTable), createSection("Configs", configsTable));
+        lists.setResizeWeight(0.5);
+        lists.setContinuousLayout(true);
+        add(lists, BorderLayout.CENTER);
 
         JButton manuallyChooseFileButton = new JButton("Manually Choose File");
         manuallyChooseFileButton.setToolTipText(
@@ -92,7 +79,7 @@ public class ConfigsPanel extends JPanel {
 
         JButton saveAsPresetButton = new JButton("Save as Preset");
         saveAsPresetButton.setToolTipText(
-                "Save a named preset file with optional title, description, and seed settings.");
+                "Save a named preset file with optional title and description. Seed is not stored in presets.");
         saveAsPresetButton.addActionListener(e -> configHelper.saveAsPreset());
         JButton loadPartialButton = new JButton("Load Partial");
         loadPartialButton.addActionListener(e -> loadSelected(true));
@@ -138,13 +125,13 @@ public class ConfigsPanel extends JPanel {
         if (presetRow >= 0) {
             int modelRow = presetsTable.convertRowIndexToModel(presetRow);
             ConfigEntry entry = presetsModel.getEntryAt(modelRow);
-            configHelper.loadPreset(entry, partial);
+            configHelper.loadListedConfig(entry, partial);
             return;
         }
         if (configRow >= 0) {
             int modelRow = configsTable.convertRowIndexToModel(configRow);
             ConfigEntry entry = configsModel.getEntryAt(modelRow);
-            configHelper.loadUserConfig(entry, partial);
+            configHelper.loadListedConfig(entry, partial);
             return;
         }
         JOptionPane.showMessageDialog(SwingUtilities.getWindowAncestor(this),
@@ -165,7 +152,6 @@ public class ConfigsPanel extends JPanel {
         tableConstraints.insets = new Insets(0, 4, 4, 4);
 
         JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(SECTION_SCROLL_WIDTH, SECTION_SCROLL_HEIGHT));
         section.add(scrollPane, tableConstraints);
         return section;
     }
