@@ -4,6 +4,7 @@
 # Spotless uses LF so set it to use LF for Java to reduce
 # frequency of line ending warnings
 *.java          text eol=lf
+*.lua           text eol=lf
 
 # Linux start script should use lf
 /gradlew        text eol=lf

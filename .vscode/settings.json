@@ -1,6 +1,7 @@
 {
     "editor.formatOnSave": true,
     "editor.formatOnSaveMode": "file",
+    "files.eol": "\n",
     "editor.rulers": [120],
     "editor.tabSize": 4,
     "java.format.enabled": true,
@@ -9,5 +10,13 @@
     "[java]": {
         "editor.defaultFormatter": "redhat.java",
         "editor.tabSize": 4
-    }
+    },
+    "[lua]": {
+        "editor.defaultFormatter": "JohnnyMorganz.stylua",
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4,
+        "editor.detectIndentation": false
+    },
+    "stylua.configPath": ".stylua.toml",
+    "Lua.format.enable": false
 }
