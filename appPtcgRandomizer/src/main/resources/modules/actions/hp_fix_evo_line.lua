@@ -7,27 +7,27 @@ local fixUtils = fix_evo_line_utils.create("hp")
 
 local module
 module = {
-	id = "hp_fix_evo_line",
-	name = "Make HP Consistent for Evo Lines",
-	description = "For each evolution line, ensures HP is non-decreasing by stage by either making"
-			.. " higher stages match lower stages or swapping values between stages",
-	groups = { "Monsters", "HP", "Evolutions", "Support", "Consistency" },
-	author = "Redacted Rice",
-	version = "0.9",
-	requires = {
-		PtcgRandomizer = "0.9.0",
-	},
-	needs = {
-		{ name = "evoLineId", type = "integer" },
-		{ name = "evoBranchIds", type = "List<integer>" },
-	},
-	arguments = {
-		common_field_defs.TYPE_FIX_EVO_LINE_MODE_HP,
-		common_field_defs.TYPE_FIX_EVO_LINE_BRANCH_HANDLING_NO_SEPARATE,
-	},
-	execute = function(args)
-		return fixUtils.fixEvoLines(args)
-	end,
+    id = "hp_fix_evo_line",
+    name = "Make HP Consistent for Evo Lines",
+    description = "For each evolution line, ensures HP is non-decreasing by stage by either making"
+        .. " higher stages match lower stages or swapping values between stages",
+    groups = { "Monsters", "HP", "Evolutions", "Support", "Consistency" },
+    author = "Redacted Rice",
+    version = "0.9",
+    requires = {
+        PtcgRandomizer = "0.9.0",
+    },
+    needs = {
+        { name = "evoLineId", type = "integer" },
+        { name = "evoBranchIds", type = "List<integer>" },
+    },
+    arguments = {
+        common_field_defs.TYPE_FIX_EVO_LINE_MODE_HP,
+        common_field_defs.TYPE_FIX_EVO_LINE_BRANCH_HANDLING_NO_SEPARATE,
+    },
+    execute = function(args)
+        return fixUtils.fixEvoLines(args)
+    end,
 }
 
 return module
