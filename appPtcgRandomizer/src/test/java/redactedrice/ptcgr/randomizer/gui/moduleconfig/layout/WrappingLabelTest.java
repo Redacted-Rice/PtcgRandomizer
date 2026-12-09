@@ -1,8 +1,8 @@
 package redactedrice.ptcgr.randomizer.gui.moduleconfig.layout;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class WrappingLabelTest {
     @Test
@@ -15,8 +15,7 @@ public class WrappingLabelTest {
         assertTrue(longLabel.getPreferredSize().height > unwrappedHeight);
         assertTrue(longLabel.getUnwrappedWidth() > 80);
 
-        WrappingLabel constraintLabel =
-                WrappingLabel.constraints("0 - 2147483647 (step 5)");
+        WrappingLabel constraintLabel = WrappingLabel.constraints("0 - 2147483647 (step 5)");
         int lineHeight = constraintLabel.getFontMetrics(constraintLabel.getFont()).getHeight();
 
         constraintLabel.setWrapWidth(200);

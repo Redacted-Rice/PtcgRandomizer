@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.data.customcardeffects;
 
-
 import redactedrice.gbcframework.addressing.BankAddress;
 import redactedrice.rompacker.MovableBlock;
 

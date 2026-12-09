@@ -1,12 +1,11 @@
 package redactedrice.ptcgr.compiler;
 
-
 import java.io.IOException;
 import java.util.Arrays;
 
 import redactedrice.compiler.CompilerUtils;
-import redactedrice.compiler.instructions.Instruction;
 import redactedrice.compiler.instructions.AddressRefInstruction;
+import redactedrice.compiler.instructions.Instruction;
 import redactedrice.gbcframework.QueuedWriter;
 import redactedrice.gbcframework.addressing.AssignedAddresses;
 import redactedrice.gbcframework.addressing.BankAddress;

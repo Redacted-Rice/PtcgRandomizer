@@ -5,6 +5,7 @@ import java.util.EnumMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+
 import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
@@ -105,15 +106,14 @@ public class MoveAssignments {
 
     private boolean add(MoveAssignment assignment, String cardLabel,
             boolean warnOnEquivalentDuplicate) {
-        List<MoveAssignment> cardAssignments = assignmentsByCardId
-                .computeIfAbsent(assignment.getCardId(), ll -> new LinkedList<>());
+        List<MoveAssignment> cardAssignments = assignmentsByCardId.computeIfAbsent(assignment.getCardId(),
+                ll -> new LinkedList<>());
         for (MoveAssignment existing : cardAssignments) {
             if (!existing.hasSameTarget(assignment)) {
                 continue;
             }
             if (existing.hasSameSettings(assignment)) {
-                if (warnOnEquivalentDuplicate && existing.getSourceFileName()
-                        .equals(assignment.getSourceFileName())) {
+                if (warnOnEquivalentDuplicate && existing.getSourceFileName().equals(assignment.getSourceFileName())) {
                     warnDuplicateAssignment(assignment, cardLabel);
                 }
                 return false;
@@ -127,8 +127,7 @@ public class MoveAssignments {
 
     public void addMoveAssignment(MonsterCard targetCard, int moveSlot0Based, Move move,
             String sourceFileName) {
-        MoveAssignment assign =
-                new MoveAssignment(targetCard.id, moveSlot0Based, move, sourceFileName);
+        MoveAssignment assign = new MoveAssignment(targetCard.id, moveSlot0Based, move, sourceFileName);
         add(assign, targetCard.toNameWithLevelSpecifier());
     }
 
@@ -155,8 +154,8 @@ public class MoveAssignments {
         if (cardAssignments == null) {
             return false;
         }
-        boolean removed = cardAssignments
-                .removeIf(existing -> existing.hasSameTarget(target) && existing.hasSameSettings(target));
+        boolean removed = cardAssignments.removeIf(
+                existing -> existing.hasSameTarget(target) && existing.hasSameSettings(target));
         if (cardAssignments.isEmpty()) {
             assignmentsByCardId.remove(target.getCardId());
         }
@@ -172,11 +171,9 @@ public class MoveAssignments {
     }
 
     public void removeDerivedFromExclusion(MoveExclusion exclusion) {
-        String assignmentSource =
-                exclusionSourceForAssignment(exclusion.getSourceFileName());
+        String assignmentSource = exclusionSourceForAssignment(exclusion.getSourceFileName());
         assignmentsByCardId.entrySet().removeIf(entry -> {
-            entry.getValue().removeIf(assignment -> assignmentSource
-                    .equals(assignment.getSourceFileName())
+            entry.getValue().removeIf(assignment -> assignmentSource.equals(assignment.getSourceFileName())
                     && exclusion.matchesMove(assignment.getCardId(), assignment.getMove()));
             return entry.getValue().isEmpty();
         });

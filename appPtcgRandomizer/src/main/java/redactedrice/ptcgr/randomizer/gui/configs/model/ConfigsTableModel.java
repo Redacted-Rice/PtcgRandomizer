@@ -2,11 +2,9 @@ package redactedrice.ptcgr.randomizer.gui.configs.model;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.swing.table.AbstractTableModel;
-
 import java.util.function.Function;
 
+import javax.swing.table.AbstractTableModel;
 
 public class ConfigsTableModel extends AbstractTableModel {
 
@@ -17,11 +15,10 @@ public class ConfigsTableModel extends AbstractTableModel {
     public static final int COLUMN_SECTIONS = 3;
     public static final int COLUMN_DESCRIPTION = 4;
 
-    private static final String[] COLUMN_HEADERS = { "", "Name", "Path", "Sections", "Description" };
+    private static final String[] COLUMN_HEADERS = {"", "Name", "Path", "Sections", "Description"};
 
     private List<ConfigEntry> rows = List.of();
-    private Function<ConfigEntry, LoadedIndicatorState> loadedIndicatorLookup =
-            entry -> LoadedIndicatorState.NOT_LOADED;
+    private Function<ConfigEntry, LoadedIndicatorState> loadedIndicatorLookup = entry -> LoadedIndicatorState.NOT_LOADED;
 
     @Override
     public int getRowCount() {
@@ -87,8 +84,7 @@ public class ConfigsTableModel extends AbstractTableModel {
     }
 
     public void setLoadedIndicatorLookup(Function<ConfigEntry, LoadedIndicatorState> lookup) {
-        this.loadedIndicatorLookup =
-                lookup != null ? lookup : entry -> LoadedIndicatorState.NOT_LOADED;
+        this.loadedIndicatorLookup = lookup != null ? lookup : entry -> LoadedIndicatorState.NOT_LOADED;
         fireTableDataChanged();
     }
 

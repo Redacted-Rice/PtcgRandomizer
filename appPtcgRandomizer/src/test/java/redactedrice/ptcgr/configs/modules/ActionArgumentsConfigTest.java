@@ -1,18 +1,17 @@
 package redactedrice.ptcgr.configs.modules;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
-
+import org.luaj.vm2.LuaValue;
+import org.luaj.vm2.lib.ZeroArgFunction;
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.randomizer.lua.Module;
 import redactedrice.randomizer.lua.arguments.ArgumentDefinition;
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
-import org.luaj.vm2.LuaValue;
-import org.luaj.vm2.lib.ZeroArgFunction;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ActionArgumentsConfigTest {
     @Test

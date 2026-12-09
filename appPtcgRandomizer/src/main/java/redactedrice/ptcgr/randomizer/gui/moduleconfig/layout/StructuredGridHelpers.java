@@ -4,15 +4,12 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Insets;
 
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.StructuredText;
-
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.ColumnSizing;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.MinWidthPanel;
+import redactedrice.ptcgr.randomizer.gui.moduleconfig.StructuredText;
 
 // Shared helpers for StructuredGridPanel cells
 public final class StructuredGridHelpers {
@@ -20,7 +17,8 @@ public final class StructuredGridHelpers {
     public static final int ROW_HGAP = 6;
     public static final int ROW_VGAP = 2;
 
-    private StructuredGridHelpers() {}
+    private StructuredGridHelpers() {
+    }
 
     public static JComponent wrapExpandableField(JComponent editorComponent) {
         return new MinWidthPanel(editorComponent, FIELD_MIN_WIDTH, true);

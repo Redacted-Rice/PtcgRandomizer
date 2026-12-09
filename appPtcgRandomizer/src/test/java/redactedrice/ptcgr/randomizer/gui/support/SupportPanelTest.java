@@ -1,9 +1,5 @@
 package redactedrice.ptcgr.randomizer.gui.support;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
@@ -19,9 +15,12 @@ import javax.swing.table.TableModel;
 import org.junit.jupiter.api.Test;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.ZeroArgFunction;
-
 import redactedrice.ptcgr.randomizer.gui.common.ToolTips;
 import redactedrice.randomizer.lua.Module;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class SupportPanelTest {
     @Test
@@ -29,10 +28,8 @@ class SupportPanelTest {
         StubSession session = new StubSession();
         session.preScripts.add(
                 script("setup", "Setup Script", "1.0", "randomize", "Runs before randomization"));
-        session.preScripts
-                .add(script("snapshot", "Snapshot Script", "1.1", "module", "Per module snapshot"));
-        session.postScripts
-                .add(script("detect", "Detect Script", "2.1", "module", "Runs after modules"));
+        session.preScripts.add(script("snapshot", "Snapshot Script", "1.1", "module", "Per module snapshot"));
+        session.postScripts.add(script("detect", "Detect Script", "2.1", "module", "Runs after modules"));
 
         SupportPanel panel = newPanel(session);
         panel.refresh();

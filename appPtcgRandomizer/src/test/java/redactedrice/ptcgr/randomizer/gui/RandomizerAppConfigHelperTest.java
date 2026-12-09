@@ -1,12 +1,8 @@
 package redactedrice.ptcgr.randomizer.gui;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
-
 import redactedrice.ptcgr.configs.Config;
 import redactedrice.ptcgr.configs.ConfigMetadata;
 import redactedrice.ptcgr.configs.ConfigMetadataFileType;
@@ -14,6 +10,9 @@ import redactedrice.ptcgr.configs.ConfigSections;
 import redactedrice.ptcgr.configs.rules.RulesConfig;
 import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.rules.Rules;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RandomizerAppConfigHelperTest {
     @Test

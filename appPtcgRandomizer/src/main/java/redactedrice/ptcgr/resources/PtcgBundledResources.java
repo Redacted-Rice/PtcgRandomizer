@@ -12,24 +12,14 @@ import redactedrice.randomizer.utils.ResourceInstallMode;
 import redactedrice.randomizer.utils.VersionedResourceInstaller;
 
 /**
- * Installs PTCG specific bundled resources and the URJ randomizer Lua library
- * into the app working
- * directory.
+ * Installs PTCG specific bundled resources and the URJ randomizer Lua library into the app working directory.
  *
- * modules/rules/presets/run-scripts/script_tests are meant to be user editable
- * (custom modules, tweaked
- * rules, hand edited wrapper scripts, extra test cases) but should still pick
- * up new bundled
- * content on upgrade (see VersionedResourceInstaller).
- * modules/rules/run-scripts always move
- * together so they share one marker at the working dir root. script_tests is
- * only installed on
- * demand, so it gets its own marker instead. When the running app version
- * doesn't match whats
- * recorded, whatever is currently installed gets moved into backups/ before the
- * new copy is
- * installed. Nothing is modified until the next version change. Pass
- * --reinstall-resources or
+ * modules/rules/presets/run-scripts/script_tests are meant to be user editable (custom modules, tweaked rules, hand
+ * edited wrapper scripts, extra test cases) but should still pick up new bundled content on upgrade (see
+ * VersionedResourceInstaller). modules/rules/run-scripts always move together so they share one marker at the working
+ * dir root. script_tests is only installed on demand, so it gets its own marker instead. When the running app version
+ * doesn't match whats recorded, whatever is currently installed gets moved into backups/ before the new copy is
+ * installed. Nothing is modified until the next version change. Pass --reinstall-resources or
  * --clean-reinstall-resources to force this.
  */
 public final class PtcgBundledResources {
@@ -124,13 +114,9 @@ public final class PtcgBundledResources {
     }
 
     /**
-     * Installs the dev only test modules into the same modules directory as the
-     * regular ones (so
-     * they show up alongside them in the UI). Only called when dev modules are
-     * enabled. These are
-     * never present in a packaged release jar. Must run after installAppResources
-     * so the regular
-     * modules are already in place.
+     * Installs the dev only test modules into the same modules directory as the regular ones (so they show up alongside
+     * them in the UI). Only called when dev modules are enabled. These are never present in a packaged release jar.
+     * Must run after installAppResources so the regular modules are already in place.
      */
     public void installDevAppResources() {
         try {
@@ -204,9 +190,8 @@ public final class PtcgBundledResources {
     }
 
     /**
-     * Install only entry point used by build verification and manual smoke tests.
-     * Optional first
-     * argument is the working directory to extract into.
+     * Install only entry point used by build verification and manual smoke tests. Optional first argument is the
+     * working directory to extract into.
      */
     public static void main(String[] args) {
         File dir = args.length > 0 ? new File(args[0]) : AppDirectory.resolve();
@@ -216,8 +201,7 @@ public final class PtcgBundledResources {
     }
 
     static void verifyInstalled(File dir) {
-        requireFile(RandomizerBundledResources.getInstalledDir(dir).toPath().resolve("init.lua")
-                .toFile());
+        requireFile(RandomizerBundledResources.getInstalledDir(dir).toPath().resolve("init.lua").toFile());
         requireFile(new File(dir, "modules/actions/hp_cards_together_and_stage.lua"));
         requireFile(new File(dir, "rules/unsupported_moves.yaml"));
         requireFile(new File(dir, "presets/preset_moves_free_for_all.yaml"));
@@ -230,7 +214,8 @@ public final class PtcgBundledResources {
     }
 
     private static ResourceInstallMode resolveInstallMode() {
-        return isCleanReinstallResourcesEnabled() ? ResourceInstallMode.CLEAN_SLATE
+        return isCleanReinstallResourcesEnabled()
+                ? ResourceInstallMode.CLEAN_SLATE
                 : ResourceInstallMode.UPGRADE;
     }
 }

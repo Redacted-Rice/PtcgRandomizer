@@ -154,7 +154,7 @@ public class SupportPanel extends JPanel {
 
     private static final class ScriptsTableModel extends AbstractTableModel {
         private static final long serialVersionUID = 1L;
-        private static final String[] COLUMN_HEADERS = { "Name", "Id", "Version", "Type", "When" };
+        private static final String[] COLUMN_HEADERS = {"Name", "Id", "Version", "Type", "When"};
 
         private List<ScriptRow> rows = List.of();
 
@@ -189,12 +189,12 @@ public class SupportPanel extends JPanel {
         public Object getValueAt(int rowIndex, int columnIndex) {
             ScriptRow row = rows.get(rowIndex);
             return switch (columnIndex) {
-            case 0 -> row.name();
-            case 1 -> row.id();
-            case 2 -> row.version();
-            case 3 -> row.type();
-            case 4 -> row.when();
-            default -> "";
+                case 0 -> row.name();
+                case 1 -> row.id();
+                case 2 -> row.version();
+                case 3 -> row.type();
+                case 4 -> row.when();
+                default -> "";
             };
         }
 

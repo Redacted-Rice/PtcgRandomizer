@@ -10,7 +10,8 @@ import java.util.List;
 import javax.swing.JButton;
 
 public final class StructuredGridTestSupport {
-    private StructuredGridTestSupport() {}
+    private StructuredGridTestSupport() {
+    }
 
     public static JButton findAddButton(Component root) {
         List<JButton> addButtons = findAddButtons(root);

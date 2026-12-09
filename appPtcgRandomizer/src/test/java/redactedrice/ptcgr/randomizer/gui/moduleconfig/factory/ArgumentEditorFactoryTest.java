@@ -1,9 +1,5 @@
 package redactedrice.ptcgr.randomizer.gui.moduleconfig.factory;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.util.ArrayList;
@@ -18,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.ZeroArgFunction;
-
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.ArgumentConstraintDescription;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.ArgumentValueEditor;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.EnumValuesProvider;
@@ -29,14 +24,17 @@ import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.NumberFieldEditor;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.NumericEditing;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.StringFieldEditor;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.UnsupportedValueEditor;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.StructuredText;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.StructuredGridPanel;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.support.ModuleConfigGuiTestSupport;
-import redactedrice.randomizer.utils.IssueTracker;
 import redactedrice.randomizer.lua.Module;
 import redactedrice.randomizer.lua.arguments.ArgumentConstraint;
 import redactedrice.randomizer.lua.arguments.ArgumentDefinition;
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
+import redactedrice.randomizer.utils.IssueTracker;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ArgumentEditorFactoryTest extends ModuleConfigGuiTestSupport {
     private static final List<String> ADJUSTMENT_WARNINGS = new ArrayList<>();
@@ -198,11 +196,10 @@ public class ArgumentEditorFactoryTest extends ModuleConfigGuiTestSupport {
 
     @Test
     void enumStringConstraintUsesAllowedValuesAndRetainsLoadedValue() {
-        ArgumentDefinition argDef =
-                new ArgumentDefinition("color",
-                        TypeDefinition.string(
-                                ArgumentConstraint.enumValues(List.of("red", "green", "blue"))),
-                        "red");
+        ArgumentDefinition argDef = new ArgumentDefinition("color",
+                TypeDefinition.string(
+                        ArgumentConstraint.enumValues(List.of("red", "green", "blue"))),
+                "red");
         ArgumentValueEditor editor = ArgumentEditorFactory.create(argDef);
 
         assertTrue(editor instanceof EnumEditor);
@@ -281,14 +278,12 @@ public class ArgumentEditorFactoryTest extends ModuleConfigGuiTestSupport {
 
         ArgumentDefinition unregisteredEnumArg = new ArgumentDefinition("entityType",
                 TypeDefinition.enumType("EntityType"), "WARRIOR");
-        assertTrue(ArgumentEditorFactory
-                .create(unregisteredEnumArg) instanceof UnsupportedValueEditor);
+        assertTrue(ArgumentEditorFactory.create(unregisteredEnumArg) instanceof UnsupportedValueEditor);
     }
 
     @Test
     void anyStringConstraintUsesFreeEntryTextField() {
-        ArgumentDefinition argDef =
-                new ArgumentDefinition("label", TypeDefinition.string(), "default");
+        ArgumentDefinition argDef = new ArgumentDefinition("label", TypeDefinition.string(), "default");
         ArgumentValueEditor editor = ArgumentEditorFactory.create(argDef);
 
         assertTrue(editor instanceof StringFieldEditor);
@@ -320,8 +315,7 @@ public class ArgumentEditorFactoryTest extends ModuleConfigGuiTestSupport {
                 ArgumentConstraintDescription.describe(restrictedBool.getTypeDefinition()));
 
         @SuppressWarnings("unchecked")
-        JComboBox<Object> restrictedBoolCombo =
-                (JComboBox<Object>) restrictedBoolEditor.getComponent();
+        JComboBox<Object> restrictedBoolCombo = (JComboBox<Object>) restrictedBoolEditor.getComponent();
         assertEquals(2, restrictedBoolCombo.getItemCount());
         restrictedBoolEditor.setValue(true);
         assertEquals(true, restrictedBoolEditor.getValue());
@@ -357,18 +351,16 @@ public class ArgumentEditorFactoryTest extends ModuleConfigGuiTestSupport {
         assertEquals("Enum \u2192 0 - 10",
                 ArgumentConstraintDescription.describe(typeWeights.getTypeDefinition()));
 
-        ArgumentDefinition caps =
-                new ArgumentDefinition("caps",
-                        TypeDefinition.tableOf(TypeDefinition.string(),
-                                TypeDefinition.integer(ArgumentConstraint.range(1, 999))),
-                        Map.of());
+        ArgumentDefinition caps = new ArgumentDefinition("caps",
+                TypeDefinition.tableOf(TypeDefinition.string(),
+                        TypeDefinition.integer(ArgumentConstraint.range(1, 999))),
+                Map.of());
         assertEquals("none \u2192 1 - 999",
                 ArgumentConstraintDescription.describe(caps.getTypeDefinition()));
 
         ArgumentDefinition poolsByType = new ArgumentDefinition("poolsByType",
                 TypeDefinition.tableOf(TypeDefinition.string(),
-                        TypeDefinition
-                                .listOf(TypeDefinition.integer(ArgumentConstraint.range(1, 100)))),
+                        TypeDefinition.listOf(TypeDefinition.integer(ArgumentConstraint.range(1, 100)))),
                 Map.of());
         assertEquals("none \u2192 1 - 100",
                 ArgumentConstraintDescription.describe(poolsByType.getTypeDefinition()));
@@ -396,13 +388,12 @@ public class ArgumentEditorFactoryTest extends ModuleConfigGuiTestSupport {
 
     @Test
     void doesNotWarnForSupportedConstraints() {
-        Module module =
-                testModule(List.of(new ArgumentDefinition("flag", TypeDefinition.bool(), true),
-                        new ArgumentDefinition("label", TypeDefinition.string(), "a"),
-                        new ArgumentDefinition("color",
-                                TypeDefinition.string(
-                                        ArgumentConstraint.enumValues(List.of("red", "blue"))),
-                                "red")));
+        Module module = testModule(List.of(new ArgumentDefinition("flag", TypeDefinition.bool(), true),
+                new ArgumentDefinition("label", TypeDefinition.string(), "a"),
+                new ArgumentDefinition("color",
+                        TypeDefinition.string(
+                                ArgumentConstraint.enumValues(List.of("red", "blue"))),
+                        "red")));
 
         IssueTracker.clear();
         ArgumentConstraintDescription.checkModuleConstraints(module);

@@ -23,8 +23,7 @@ public class RomData {
     public final Blocks baselineRomBlanks;
     public final Rules baselineRules;
     /**
-     * Data exposed to lua for randomization. Created only during a randomization
-     * pass.
+     * Data exposed to lua for randomization. Created only during a randomization pass.
      */
     public RandomizationData original;
     public RandomizationData modified;
@@ -47,8 +46,7 @@ public class RomData {
     }
 
     /**
-     * Builds ruled original and modified from fromRom
-     * for one randomization pass.
+     * Builds ruled original and modified from fromRom for one randomization pass.
      */
     public void prepareForModification() {
         Cards cards = baselineCards.copy();

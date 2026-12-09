@@ -1,8 +1,5 @@
 package redactedrice.ptcgr.randomizer;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,10 +12,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.luaj.vm2.LuaBoolean;
 import org.luaj.vm2.LuaValue;
-
 import redactedrice.ptcgr.resources.PtcgBundledResources;
 import redactedrice.randomizer.lua.sandbox.LuaSandbox;
 import redactedrice.randomizer.utils.RandomizerBundledResources;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChangeDetectorSetupTest {
     private File workDir;
@@ -31,7 +30,7 @@ class ChangeDetectorSetupTest {
 
     @Test
     void moveSummaryLayoutTestsPassInLua() throws IOException {
-        PtcgBundledResources.main(new String[] { workDir.getAbsolutePath() });
+        PtcgBundledResources.main(new String[]{workDir.getAbsolutePath()});
 
         File randomizerDir = RandomizerBundledResources.getInstalledDir(workDir);
         File modulesDir = new File(workDir, PtcgBundledResources.MODULES_DIR_NAME);
@@ -39,8 +38,7 @@ class ChangeDetectorSetupTest {
         luaTestDir.mkdirs();
 
         File testScript = new File(luaTestDir, "changedetector_setup_test.lua");
-        try (InputStream input =
-                getClass().getResourceAsStream("/lua/changedetector_setup_test.lua")) {
+        try (InputStream input = getClass().getResourceAsStream("/lua/changedetector_setup_test.lua")) {
             if (input == null) {
                 throw new IOException("Missing classpath resource lua/changedetector_setup_test.lua");
             }

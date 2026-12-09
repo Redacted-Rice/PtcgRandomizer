@@ -2,7 +2,6 @@ package redactedrice.ptcgr.constants.romenums;
 
 import redactedrice.gbcframework.utils.ByteUtils;
 
-
 public enum CardRarity {
     // @formatter:off
     CIRCLE    (0x0,  "C"),

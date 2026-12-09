@@ -51,8 +51,7 @@ public final class RomReader {
             CharSetPrefix charSet = CharSetPrefix.readFromByte(rawBytes[textIndex]);
             if (charSet != CharSetPrefix.EMPTY) {
                 // Loop until we find the ending character if its not an empty text
-                while (rawBytes[++textIndex] != CharMapConstants.TEXT_END_CHAR)
-                    ;
+                while (rawBytes[++textIndex] != CharMapConstants.TEXT_END_CHAR);
             }
 
             // Read the string to the null char (but not including it) and store where

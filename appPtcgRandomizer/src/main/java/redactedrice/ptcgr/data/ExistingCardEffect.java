@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.data;
 
-
 import redactedrice.compiler.CodeBlock;
 import redactedrice.compiler.instructions.basic.RawBytes;
 import redactedrice.gbcframework.utils.ByteUtils;

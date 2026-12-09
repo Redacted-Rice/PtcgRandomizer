@@ -3,7 +3,6 @@ package redactedrice.ptcgr.data;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -261,7 +260,7 @@ public class Move {
 
         index = name.readDataAndConvertIds(moveBytes, index, idToText);
 
-        int[] descIndexes = { index, index + PtcgRomConstants.TEXT_ID_SIZE_IN_BYTES };
+        int[] descIndexes = {index, index + PtcgRomConstants.TEXT_ID_SIZE_IN_BYTES};
         description.readDataAndConvertIds(moveBytes, descIndexes, cardName, idToText);
         index += PtcgRomConstants.TEXT_ID_SIZE_IN_BYTES * descIndexes.length;
 

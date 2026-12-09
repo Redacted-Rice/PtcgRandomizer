@@ -1,39 +1,35 @@
 package redactedrice.ptcgr.randomizer.gui.moduleconfig.dialog;
 
-import java.awt.Component;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.Insets;
-import java.awt.Rectangle;
 import java.awt.Window;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import javax.swing.JComponent;
 import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
 
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.gui.common.FormDialogAction;
 import redactedrice.ptcgr.randomizer.gui.common.FormDialogButtonBar;
 import redactedrice.ptcgr.randomizer.gui.common.FormDialogLayoutSpec;
-import redactedrice.ptcgr.randomizer.gui.common.OutlinedFormDialog;
 import redactedrice.ptcgr.randomizer.gui.common.InvalidInputDialogs;
+import redactedrice.ptcgr.randomizer.gui.common.OutlinedFormDialog;
 import redactedrice.ptcgr.randomizer.gui.common.ToolTips;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.ArgumentConstraintDescription;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.ArgumentValueEditor;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.EnumValuesProvider;
+import redactedrice.ptcgr.randomizer.gui.moduleconfig.StructuredText;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.factory.ArgumentEditorFactory;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.ColumnSizing;
+import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.ColumnSpec;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.ColumnWidthPanel;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.GridSeparators;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.ModuleConfigColumnWidths;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.ColumnSpec;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.ModuleConfigGridPanel;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.WrappingLabel;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.StructuredText;
 import redactedrice.randomizer.lua.Module;
 import redactedrice.randomizer.lua.arguments.ArgumentDefinition;
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
@@ -66,8 +62,7 @@ public class ModuleConfigDialog extends OutlinedFormDialog {
     private static final int VALUE_COLUMN_MIN_WIDTH = ColumnSizing.ENTRY_BOX_WIDTH;
     private static final double COLUMN_GROW_WEIGHT = 1;
 
-    private static final FormDialogLayoutSpec LAYOUT =
-            new FormDialogLayoutSpec(MAX_WIDTH, MAX_HEIGHT, true);
+    private static final FormDialogLayoutSpec LAYOUT = new FormDialogLayoutSpec(MAX_WIDTH, MAX_HEIGHT, true);
 
     private static final int CELL_PADDING_H = 8;
     private static final int CELL_PADDING_V = 4;
@@ -79,7 +74,7 @@ public class ModuleConfigDialog extends OutlinedFormDialog {
             ColumnSpec.bounded(TYPE_COLUMN_MIN_WIDTH, TYPE_COLUMN_MAX_WIDTH, COLUMN_GROW_WEIGHT),
             ColumnSpec.bounded(CONSTRAINTS_COLUMN_MIN_WIDTH, CONSTRAINTS_COLUMN_MAX_WIDTH,
                     COLUMN_GROW_WEIGHT),
-            ColumnSpec.minOnly(VALUE_COLUMN_MIN_WIDTH, COLUMN_GROW_WEIGHT), };
+            ColumnSpec.minOnly(VALUE_COLUMN_MIN_WIDTH, COLUMN_GROW_WEIGHT),};
     private static final int COLUMN_HORIZONTAL_CHROME = ModuleConfigColumnWidths.horizontalChrome(4, 3, CELL_PADDING_H,
             LINE_WIDTH);
 

@@ -1,8 +1,6 @@
 package redactedrice.ptcgr.constants.romenums;
 
-import java.util.Set;
 import redactedrice.gbcframework.utils.ByteUtils;
-
 
 public enum CardSet {
     // @formatter:off

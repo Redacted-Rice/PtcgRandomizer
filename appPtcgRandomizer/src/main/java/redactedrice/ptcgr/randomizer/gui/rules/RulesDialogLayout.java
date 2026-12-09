@@ -3,8 +3,8 @@ package redactedrice.ptcgr.randomizer.gui.rules;
 import java.awt.Dimension;
 
 import javax.swing.JComboBox;
-import javax.swing.JDialog;
 import javax.swing.JComponent;
+import javax.swing.JDialog;
 
 /** Shared sizing for rules tab dialogs. */
 final class RulesDialogLayout {

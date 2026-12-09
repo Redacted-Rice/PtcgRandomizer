@@ -14,7 +14,8 @@ import redactedrice.ptcgr.data.CardGroup;
 // TODO: Handle multiple cards/name (e.g. nidoran male or female)
 // TODO: Remove once supported in other ways
 public final class CallForFamily {
-    private CallForFamily() {}
+    private CallForFamily() {
+    }
 
     static final String EFFECT_NAME = "CallForFamily";
 
@@ -28,8 +29,8 @@ public final class CallForFamily {
             InstructionParser parser) {
         Card toFindBasicOf = basics.listOrderedByCardId().get(0);
 
-        CustomCardEffect effect = HardcodedEffects.getInstance()
-                .tryGetCardNameUniqueEffect(EFFECT_NAME, toFindBasicOf.name.toString());
+        CustomCardEffect effect = HardcodedEffects.getInstance().tryGetCardNameUniqueEffect(EFFECT_NAME,
+                toFindBasicOf.name.toString());
         if (effect != null) {
             return effect;
         }

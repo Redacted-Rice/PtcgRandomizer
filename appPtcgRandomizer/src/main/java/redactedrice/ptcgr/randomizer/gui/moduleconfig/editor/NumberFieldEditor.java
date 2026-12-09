@@ -6,7 +6,6 @@ import java.awt.event.FocusEvent;
 import javax.swing.JComponent;
 import javax.swing.JTextField;
 import javax.swing.text.AbstractDocument;
-import javax.swing.text.BadLocationException;
 
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.ArgumentValueEditor;
 
@@ -33,8 +32,7 @@ public class NumberFieldEditor implements ArgumentValueEditor {
         this.max = max;
         this.step = step;
         this.field = new JTextField();
-        ((AbstractDocument) field.getDocument())
-                .setDocumentFilter(new NumericDocumentFilter(integer));
+        ((AbstractDocument) field.getDocument()).setDocumentFilter(new NumericDocumentFilter(integer));
         field.addFocusListener(new FocusAdapter() {
             @Override
             public void focusLost(FocusEvent e) {

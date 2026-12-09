@@ -4,9 +4,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
-import redactedrice.randomizer.utils.IssueTracker;
 import redactedrice.randomizer.lua.Module;
+import redactedrice.randomizer.utils.IssueTracker;
 
 public final class ScriptConfig extends ModuleConfig {
     public ScriptConfig(String module, String version) {

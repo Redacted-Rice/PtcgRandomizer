@@ -1,10 +1,9 @@
 package redactedrice.ptcgr.randomizer.gui.dualselector.cell;
 
+import java.awt.*;
 
 import javax.swing.*;
 import javax.swing.table.TableCellRenderer;
-
-import java.awt.*;
 
 public class ButtonCellRenderer implements TableCellRenderer {
     private final String text;

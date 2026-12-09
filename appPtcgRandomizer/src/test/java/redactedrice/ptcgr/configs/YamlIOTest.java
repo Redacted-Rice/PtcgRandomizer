@@ -1,9 +1,5 @@
 package redactedrice.ptcgr.configs;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,11 +11,14 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.yaml.snakeyaml.Yaml;
-
 import redactedrice.ptcgr.configs.rules.RulesConfig;
 import redactedrice.ptcgr.constants.PtcgRandomizerVersion;
 import redactedrice.ptcgr.utils.FileExtensionUtils;
 import redactedrice.randomizer.utils.IssueTracker;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class YamlIOTest {
     @TempDir
@@ -72,8 +71,7 @@ class YamlIOTest {
         assertTrue(yamlText.startsWith("# PTCGR Randomization config\n"));
 
         @SuppressWarnings("unchecked")
-        Map<String, Object> loaded =
-                new Yaml().load(yamlText.substring(yamlText.indexOf('\n') + 1));
+        Map<String, Object> loaded = new Yaml().load(yamlText.substring(yamlText.indexOf('\n') + 1));
         assertEquals("42", loaded.get("seed"));
         assertEquals(Collections.emptyList(), loaded.get("actions"));
         assertFalse(loaded.containsKey("prescripts"));

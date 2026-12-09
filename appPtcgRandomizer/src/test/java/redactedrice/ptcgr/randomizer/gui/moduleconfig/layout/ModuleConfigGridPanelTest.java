@@ -1,14 +1,12 @@
 package redactedrice.ptcgr.randomizer.gui.moduleconfig.layout;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import javax.swing.JLabel;
 
 import org.junit.jupiter.api.Test;
-
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.dialog.ModuleConfigDialog;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.ColumnSpec;
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ModuleConfigGridPanelTest {
     private static final ColumnSpec[] SPECS = {

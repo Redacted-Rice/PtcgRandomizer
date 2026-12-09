@@ -2,7 +2,6 @@ package redactedrice.ptcgr.constants.romenums;
 
 import redactedrice.gbcframework.utils.ByteUtils;
 
-
 public enum MoveCategory {
     // @formatter:off
     DAMAGE_NORMAL (0x00),

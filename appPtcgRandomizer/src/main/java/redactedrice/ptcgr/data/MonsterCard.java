@@ -199,19 +199,16 @@ public class MonsterCard extends Card {
     }
 
     /**
-     * Sets how many move slots are active. Trailing slots beyond the new count are
-     * cleared.
-     * Expanding the count exposes existing (cleared) slots as empty until setMove
-     * fills them.
+     * Sets how many move slots are active. Trailing slots beyond the new count are cleared. Expanding the count exposes
+     * existing (cleared) slots as empty until setMove fills them.
      */
     public boolean setNumMoves(int numMoves) {
         return setNumMoves(numMoves, false);
     }
 
     /**
-     * Sets how many move slots are active. Reducing the count refuses to clear
-     * locked assignment
-     * slots unless forceOverride is true.
+     * Sets how many move slots are active. Reducing the count refuses to clear locked assignment slots unless
+     * forceOverride is true.
      */
     public boolean setNumMoves(int numMoves, boolean forceOverride) {
         if (numMoves < 0 || numMoves > MAX_NUM_MOVES) {
@@ -252,8 +249,7 @@ public class MonsterCard extends Card {
     }
 
     /**
-     * Returns the highest 0-based index of an active move slot locked via
-     * assignment.
+     * Returns the highest 0-based index of an active move slot locked via assignment.
      */
     public int getMaxLockedMoveIndex() {
         int maxLockedIndex = -1;
@@ -285,11 +281,8 @@ public class MonsterCard extends Card {
     }
 
     /**
-     * Copies move data into the slot and updates numMoves so it remains the source
-     * of truth for
-     * active slots. Locked assignment slots are left unchanged unless
-     * {@code forceOverride} is
-     * true.
+     * Copies move data into the slot and updates numMoves so it remains the source of truth for active slots. Locked
+     * assignment slots are left unchanged unless {@code forceOverride} is true.
      */
     public boolean setMove(Move move, int moveSlot) {
         return setMove(move, moveSlot, false);
@@ -338,9 +331,8 @@ public class MonsterCard extends Card {
     }
 
     /**
-     * Replaces move slots up to {@link #MAX_NUM_MOVES} and sets numMoves to the
-     * highest non-empty
-     * slot index + 1. Shorter lists clear the remaining slots.
+     * Replaces move slots up to {@link #MAX_NUM_MOVES} and sets numMoves to the highest non-empty slot index + 1.
+     * Shorter lists clear the remaining slots.
      *
      * @return 0-based indexes of slots that were successfully updated
      */

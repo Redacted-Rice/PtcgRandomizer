@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.data;
 
-
 import redactedrice.compiler.CodeBlock;
 
 public abstract class CardEffect {

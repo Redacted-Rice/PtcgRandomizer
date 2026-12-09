@@ -18,12 +18,11 @@ import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 import javax.swing.JScrollBar;
-import javax.swing.SwingUtilities;
 import javax.swing.JViewport;
+import javax.swing.SwingUtilities;
 
 /**
- * Dialog shell with outlined scroll body, capped size, and ok & cancel button
- * row.
+ * Dialog shell with outlined scroll body, capped size, and ok & cancel button row.
  */
 public class OutlinedFormDialog extends JDialog {
     private static final long serialVersionUID = 1L;

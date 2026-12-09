@@ -23,7 +23,8 @@ public final class YamlIO {
     public static final String PRESET_DEFAULT_BASE_NAME = "my_ptcgr_preset";
     public static final String PRESET_DEFAULT_FILE_NAME = PRESET_DEFAULT_BASE_NAME + FILE_EXTENSION;
 
-    private YamlIO() {}
+    private YamlIO() {
+    }
 
     public static void save(File file, Map<String, Object> contents) throws IOException {
         save(file, contents, "# PTCGR Randomization config\n");
@@ -45,14 +46,12 @@ public final class YamlIO {
 
     public static Map<String, Object> load(File file) throws IOException {
         File yamlFile = FileExtensionUtils.ensureExtension(file, FILE_EXTENSION);
-        try (Reader reader =
-                Files.newBufferedReader(yamlFile.toPath(), StandardCharsets.UTF_8)) {
+        try (Reader reader = Files.newBufferedReader(yamlFile.toPath(), StandardCharsets.UTF_8)) {
 
             Yaml yaml = new Yaml();
             Object loaded = yaml.load(reader);
             if (!(loaded instanceof Map<?, ?> loadedMap)) {
-                IssueTracker
-                        .addWarning(yamlFile.getName() + ": config file root must be a mapping.");
+                IssueTracker.addWarning(yamlFile.getName() + ": config file root must be a mapping.");
                 return null;
             }
 

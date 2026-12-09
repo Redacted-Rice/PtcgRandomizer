@@ -1,12 +1,10 @@
 package redactedrice.ptcgr.data.romtexts;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
 import redactedrice.gbcframework.utils.ByteUtils;
 import redactedrice.gbcframework.utils.StringUtils;
-import redactedrice.ptcgr.constants.CharMapConstants;
 import redactedrice.ptcgr.constants.romenums.CharSetPrefix;
 import redactedrice.ptcgr.constants.romenums.SpecialSymbol;
 import redactedrice.ptcgr.rom.Texts;
@@ -186,8 +184,7 @@ public class RomText {
                     + "split words over lines to get it to fit for \"" + text + "\"");
 
             // If all else fails, just pack as tight as possible
-            formatted =
-                    StringUtils.packFormatText(text, maxCharsPerLine, maxLinesPerBlock, maxBlocks);
+            formatted = StringUtils.packFormatText(text, maxCharsPerLine, maxLinesPerBlock, maxBlocks);
 
             if (formatted.isEmpty()) {
                 System.out.println("Failed to nicely pack rom text \""
@@ -311,8 +308,8 @@ public class RomText {
     }
 
     private static String stripOfFormatting(String toStrip) {
-        return toStrip.replaceAll(" \n", " ").replaceAll("\n", " ")
-                .replaceAll(StringUtils.BLOCK_BREAK, " ").replaceAll("  ", " ");
+        return toStrip.replaceAll(" \n", " ").replaceAll("\n", " ").replaceAll(StringUtils.BLOCK_BREAK, " ").replaceAll(
+                "  ", " ");
     }
 
     private String processForInternalManaging(String text) {

@@ -14,8 +14,7 @@ public final class MoveBasicSorter implements Comparator<Move> {
         }
 
         if (compareVal == 0) {
-            compareVal =
-                    m1.getEnergyCostString(true, "").compareTo(m2.getEnergyCostString(true, ""));
+            compareVal = m1.getEnergyCostString(true, "").compareTo(m2.getEnergyCostString(true, ""));
         }
 
         if (compareVal == 0) {

@@ -7,9 +7,9 @@ import java.util.Map;
 
 import redactedrice.ptcgr.configs.ParserHelpers;
 import redactedrice.ptcgr.randomizer.actions.Action;
-import redactedrice.randomizer.utils.IssueTracker;
 import redactedrice.randomizer.lua.Module;
 import redactedrice.randomizer.lua.arguments.ArgumentDefinition;
+import redactedrice.randomizer.utils.IssueTracker;
 
 public final class ActionArgumentsConfig {
     private static final String SEED_OFFSET_KEY = "seedOffset";
@@ -20,9 +20,9 @@ public final class ActionArgumentsConfig {
 
     public ActionArgumentsConfig(Integer seedOffset, Map<String, Object> arguments) {
         this.seedOffset = seedOffset;
-        this.arguments =
-                arguments != null ? Collections.unmodifiableMap(new LinkedHashMap<>(arguments))
-                        : Map.of();
+        this.arguments = arguments != null
+                ? Collections.unmodifiableMap(new LinkedHashMap<>(arguments))
+                : Map.of();
     }
 
     public static ActionArgumentsConfig empty() {

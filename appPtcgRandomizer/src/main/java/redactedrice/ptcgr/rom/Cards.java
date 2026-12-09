@@ -55,23 +55,22 @@ public class Cards {
     }
 
     /**
-     * Monster cards plus virtual trainer proxies used for evo line metadata and
-     * randomization.
+     * Monster cards plus virtual trainer proxies used for evo line metadata and randomization.
      */
     public List<MonsterCard> getRandomizableMonsterCardsWithProxies() {
         return Stream.concat(
                 getRandomizableMonsterCards().stream(),
-                trainerMonsterProxies.stream()
-                        .sorted(Comparator.comparingInt(card -> card.id.getValue() & 0xFF)))
-                .toList();
+                trainerMonsterProxies.stream().sorted(
+                        Comparator.comparingInt(card -> card.id.getValue() & 0xFF))).toList();
     }
 
     /**
      * Returns move slots for randomization.
      *
-     * @param includeAssigned when true, assigned slots are included (pool mode);
-     *                        when false they are excluded (target mode)
-     * @param includeEmpty    when true, empty move slots are included
+     * @param includeAssigned
+     *            when true, assigned slots are included (pool mode); when false they are excluded (target mode)
+     * @param includeEmpty
+     *            when true, empty move slots are included
      */
     public List<Move> getRandomizableMoves(boolean includeAssigned, boolean includeEmpty) {
         if (rules == null) {

@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.compiler;
 
-
 import java.io.IOException;
 import java.util.Arrays;
 

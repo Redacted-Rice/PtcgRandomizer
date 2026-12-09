@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.data.romtexts;
 
-
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.constants.romenums.CharSetPrefix;
 
@@ -8,7 +7,8 @@ public class CardName extends OneLineText {
     public static final String CARD_NAME_NUMBER_SEPARATOR = "_";
 
     public CardName(boolean isPokeCard) {
-        super(isPokeCard ? PtcgRomConstants.MAX_CHARS_MONSTER_NAME
+        super(isPokeCard
+                ? PtcgRomConstants.MAX_CHARS_MONSTER_NAME
                 : PtcgRomConstants.MAX_CHARS_CARD_NAME);
     }
 

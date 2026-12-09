@@ -2,7 +2,6 @@ package redactedrice.ptcgr.constants.romenums;
 
 import redactedrice.gbcframework.utils.ByteUtils;
 
-
 public enum BoosterPack {
     // @formatter:off
     PACK_C      (0x0, "Colo"),

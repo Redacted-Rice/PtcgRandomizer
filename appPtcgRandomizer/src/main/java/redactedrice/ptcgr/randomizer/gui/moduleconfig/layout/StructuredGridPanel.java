@@ -11,12 +11,11 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 
+import redactedrice.ptcgr.randomizer.gui.common.InvalidInputDialogs;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.ArgumentValueEditor;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.EnumValuesProvider;
-import redactedrice.ptcgr.randomizer.gui.common.InvalidInputDialogs;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.TupleValueEditor;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.factory.ArgumentEditorFactory;
-
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
 
 // Renders one top level LIST/TABLE argument's whole value as a single flattened GridBagLayout
@@ -112,9 +111,9 @@ public final class StructuredGridPanel extends JPanel implements ArgumentValueEd
                 row++;
             }
             Object rawEntry = rawEntries.get(i);
-            Object childValue =
-                    collType.hasPairRows() ? ((RawEntry) rawEntry).value()
-                            : rawEntry;
+            Object childValue = collType.hasPairRows()
+                    ? ((RawEntry) rawEntry).value()
+                    : rawEntry;
             int entryRows = StructuredGridModel.entryRowCount(childType, childValue);
 
             StructuredGridEntry entry = new StructuredGridEntry();
@@ -123,8 +122,8 @@ public final class StructuredGridPanel extends JPanel implements ArgumentValueEd
 
             int valueColOffset = colOffset;
             if (collType.hasPairRows()) {
-                ArgumentValueEditor keyEditor =
-                        ArgumentEditorFactory.createForType(collType.getRowHeadType(), enumValuesProvider);
+                ArgumentValueEditor keyEditor = ArgumentEditorFactory.createForType(collType.getRowHeadType(),
+                        enumValuesProvider);
                 keyEditor.setValue(((RawEntry) rawEntry).key());
                 keyEditor.setEditable(editable && !collType.hasFixedKeys());
                 entry.keyEditor = keyEditor;
@@ -167,8 +166,7 @@ public final class StructuredGridPanel extends JPanel implements ArgumentValueEd
                     addRemoveCell(removeButton, removeCol, row);
                 }
             } else {
-                ArgumentValueEditor leafEditor =
-                        ArgumentEditorFactory.createForType(childType, enumValuesProvider);
+                ArgumentValueEditor leafEditor = ArgumentEditorFactory.createForType(childType, enumValuesProvider);
                 leafEditor.setValue(childValue);
                 boolean valueEditable = editable;
                 if (collType.hasFixedKeys() && collType.hasPairRows()) {
@@ -224,18 +222,16 @@ public final class StructuredGridPanel extends JPanel implements ArgumentValueEd
 
     private void addEntry(StructuredGridCollectionNode node) {
         TypeDefinition childType = node.type.getCollectionValueType();
-        Object defaultChildValue =
-                ArgumentEditorFactory.defaultValueFor(childType, enumValuesProvider);
-        Object defaultChildRaw =
-                childType.isComplex() ? StructuredGridModel.toRaw(childType, defaultChildValue)
-                        : defaultChildValue;
+        Object defaultChildValue = ArgumentEditorFactory.defaultValueFor(childType, enumValuesProvider);
+        Object defaultChildRaw = childType.isComplex()
+                ? StructuredGridModel.toRaw(childType, defaultChildValue)
+                : defaultChildValue;
         Object newRawEntry = defaultChildRaw;
         if (node.type.hasPairRows()) {
             Object defaultKey = ArgumentEditorFactory.defaultValueFor(node.type.getRowHeadType(),
                     enumValuesProvider);
             if (defaultKey instanceof Integer intKey && intKey.intValue() == 0
-                    && node.type.getRowHeadType().getEnforcedConstraint().getType()
-                            != redactedrice.randomizer.lua.arguments.ConstraintType.ANY
+                    && node.type.getRowHeadType().getEnforcedConstraint().getType() != redactedrice.randomizer.lua.arguments.ConstraintType.ANY
                     && node.type.getRowHeadType().getEnforcedConstraint().getMin() != null
                     && node.type.getRowHeadType().getEnforcedConstraint().getMin() >= 1) {
                 defaultKey = node.type.getRowHeadType().getEnforcedConstraint().getMin().intValue();
@@ -367,8 +363,7 @@ public final class StructuredGridPanel extends JPanel implements ArgumentValueEd
         gbc.gridy = gridy;
         gbc.gridwidth = StructuredGridModel.totalColumns(collType);
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets =
-                new Insets(StructuredGridHelpers.ROW_VGAP, 0, StructuredGridHelpers.ROW_VGAP, 0);
+        gbc.insets = new Insets(StructuredGridHelpers.ROW_VGAP, 0, StructuredGridHelpers.ROW_VGAP, 0);
         add(GridSeparators.horizontalLine(), gbc);
     }
 
@@ -378,8 +373,7 @@ public final class StructuredGridPanel extends JPanel implements ArgumentValueEd
         gbc.gridy = gridy;
         gbc.gridheight = gridheight;
         gbc.fill = GridBagConstraints.VERTICAL;
-        gbc.insets =
-                new Insets(0, StructuredGridHelpers.ROW_HGAP, 0, StructuredGridHelpers.ROW_HGAP);
+        gbc.insets = new Insets(0, StructuredGridHelpers.ROW_HGAP, 0, StructuredGridHelpers.ROW_HGAP);
         add(GridSeparators.verticalLine(), gbc);
     }
 }

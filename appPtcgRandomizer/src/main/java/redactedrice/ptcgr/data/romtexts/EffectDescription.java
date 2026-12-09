@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.data.romtexts;
 
-
 import redactedrice.gbcframework.utils.StringUtils;
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.rom.Texts;
@@ -45,8 +44,7 @@ public class EffectDescription extends RomText {
 
             // Now check if we need to change other references to the card's name
             if (!sourceCardName.equals(descriptionCardName)) {
-                deformatted =
-                        StringUtils.replaceAll(deformatted, sourceCardName, descriptionCardName);
+                deformatted = StringUtils.replaceAll(deformatted, sourceCardName, descriptionCardName);
                 changedText = true;
             }
         }

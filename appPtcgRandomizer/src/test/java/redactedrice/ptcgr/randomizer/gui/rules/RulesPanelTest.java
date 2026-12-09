@@ -1,30 +1,29 @@
 package redactedrice.ptcgr.randomizer.gui.rules;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.swing.JLabel;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
 import redactedrice.ptcgr.rules.MoveExclusion;
 import redactedrice.ptcgr.rules.Rules;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RulesPanelTest {
     private StubSession session;
@@ -86,8 +85,8 @@ class RulesPanelTest {
         try {
             RulesPanel[] holder = new RulesPanel[1];
             StubSession panelSession = session;
-            SwingUtilities.invokeAndWait(() -> holder[0] =
-                    new RulesPanel(panelSession, AppPreferences.loadDefaults(), null));
+            SwingUtilities.invokeAndWait(
+                    () -> holder[0] = new RulesPanel(panelSession, AppPreferences.loadDefaults(), null));
             return holder[0];
         } catch (Exception error) {
             throw new AssertionError(error);

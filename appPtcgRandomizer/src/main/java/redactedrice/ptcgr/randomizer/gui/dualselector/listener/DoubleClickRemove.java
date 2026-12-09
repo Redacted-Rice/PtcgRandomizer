@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.randomizer.gui.dualselector.listener;
 
-
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 

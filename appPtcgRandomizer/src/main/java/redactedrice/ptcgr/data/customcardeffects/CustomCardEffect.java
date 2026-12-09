@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.data.customcardeffects;
 
-
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.LinkedList;
@@ -70,12 +69,11 @@ public class CustomCardEffect extends CardEffect {
                 // @formatter:on
     );
 
-    private static final List<PrioritizedBankRange> effectFunctionPrefs =
-            Arrays.asList(new PrioritizedBankRange(1, (byte) 0xb, (byte) 0xc),
-                    new PrioritizedBankRange(2, (byte) 0xa, (byte) 0xb));
+    private static final List<PrioritizedBankRange> effectFunctionPrefs = Arrays.asList(
+            new PrioritizedBankRange(1, (byte) 0xb, (byte) 0xc),
+            new PrioritizedBankRange(2, (byte) 0xa, (byte) 0xb));
 
-    private static final PrioritizedBankRange effectCommandPref =
-            new PrioritizedBankRange(1, (byte) 6, (byte) 7);
+    private static final PrioritizedBankRange effectCommandPref = new PrioritizedBankRange(1, (byte) 6, (byte) 7);
 
     String id;
     private EnumMap<EffectFunctionTypes, EffectFunction> effects;
@@ -99,15 +97,13 @@ public class CustomCardEffect extends CardEffect {
 
     public static void addTweakToAllowEffectsInMoreBanks(Blocks blocks, InstructionParser parser) {
         /*
-         * Skip over ld a, BANK("Effect Functions") (2 bytes) ld [wEffectFunctionsBank], a (3 bytes)
-         * We add an empty block because the replacement block will handle placing in nops for us to
-         * get it to the correct size
+         * Skip over ld a, BANK("Effect Functions") (2 bytes) ld [wEffectFunctionsBank], a (3 bytes) We add an empty
+         * block because the replacement block will handle placing in nops for us to get it to the correct size
          */
         blocks.addBlankedBlock(new AddressRange(0x300d, 0x300d + 5));
 
         /*
-         * replace cp c jr z, .matching_command_found inc hl inc hl with our custom logic that
-         * handles other banks
+         * replace cp c jr z, .matching_command_found inc hl inc hl with our custom logic that handles other banks
          */
         UnconstrainedMoveBlock logicBlock = new UnconstrainedMoveBlock(
                 new ParserCodeBlock(MORE_EFFECT_BANK_TWEAK_LOGIC_SEG_CODE, parser), 0, (byte) 0x0,
@@ -117,9 +113,10 @@ public class CustomCardEffect extends CardEffect {
 
         // Create the block to jump to our new logic and make sure it fits nicely into
         // the existing instructions
-        FixedBlock jumpToLogicBlock =
-                new FixedBlock(new CodeBlock("MoreEffectBanksTweak_jumpToLogicSeg")
-                        .appendInstructionInline(new Jp(logicBlock.getId())), 0x3016);
+        FixedBlock jumpToLogicBlock = new FixedBlock(
+                new CodeBlock("MoreEffectBanksTweak_jumpToLogicSeg").appendInstructionInline(
+                        new Jp(logicBlock.getId())),
+                0x3016);
         blocks.addFixedBlock(jumpToLogicBlock);
         blocks.addBlankedBlock(jumpToLogicBlock.createBlankedRangeForBlock(5));
     }

@@ -2,8 +2,9 @@ package redactedrice.ptcgr.configs.modules;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import redactedrice.randomizer.utils.IssueTracker;
+
 import redactedrice.randomizer.lua.Module;
+import redactedrice.randomizer.utils.IssueTracker;
 
 class ModuleConfig {
     static final String MODULE_KEY = "module";

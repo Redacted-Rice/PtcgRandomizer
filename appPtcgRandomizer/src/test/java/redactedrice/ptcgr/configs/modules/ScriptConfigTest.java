@@ -1,9 +1,5 @@
 package redactedrice.ptcgr.configs.modules;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -11,10 +7,13 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.ZeroArgFunction;
-
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
 import redactedrice.randomizer.lua.Module;
 import redactedrice.randomizer.utils.IssueTracker;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ScriptConfigTest {
     @Test
@@ -48,8 +47,8 @@ class ScriptConfigTest {
         ScriptConfig.checkRequired("prescripts",
                 List.of(new ScriptConfig("missing_prescript", "0.1")), actionBank);
 
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("missing_prescript") && w.contains("not loaded")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(
+                w -> w.contains("missing_prescript") && w.contains("not loaded")));
     }
 
     @Test
@@ -61,8 +60,8 @@ class ScriptConfigTest {
         ScriptConfig.checkRequired("prescripts",
                 List.of(new ScriptConfig("changedetector_setup", "0.0")), actionBank);
 
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("changedetector_setup") && w.contains("0.0")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(
+                w -> w.contains("changedetector_setup") && w.contains("0.0")));
     }
 
     private static ActionBank testActionBank(List<Module> preScripts, List<Module> postScripts) {

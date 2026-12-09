@@ -1,15 +1,14 @@
 package redactedrice.ptcgr.randomizer.gui.moduleconfig;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
-
 import redactedrice.randomizer.lua.arguments.TupleEntry;
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class StructuredTextTest {
 
@@ -23,8 +22,7 @@ public class StructuredTextTest {
         assertEquals("[[1, 2, 3], [4, 5]]",
                 StructuredText.formatValue(nestedList, List.of(List.of(1, 2, 3), List.of(4, 5))));
 
-        TypeDefinition flatTable =
-                TypeDefinition.tableOf(TypeDefinition.string(), TypeDefinition.integer());
+        TypeDefinition flatTable = TypeDefinition.tableOf(TypeDefinition.string(), TypeDefinition.integer());
         LinkedHashMap<String, Integer> tableValue = new LinkedHashMap<>();
         tableValue.put("fire", 10);
         tableValue.put("water", 5);
@@ -56,8 +54,7 @@ public class StructuredTextTest {
         TypeDefinition listType = TypeDefinition.listOf(TypeDefinition.string());
         assertEquals("[]", StructuredText.formatValue(listType, List.of()));
 
-        TypeDefinition tableType =
-                TypeDefinition.tableOf(TypeDefinition.string(), TypeDefinition.integer());
+        TypeDefinition tableType = TypeDefinition.tableOf(TypeDefinition.string(), TypeDefinition.integer());
         assertEquals(StructuredText.EMPTY_VALUE, StructuredText.formatValue(tableType, Map.of()));
     }
 }

@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.rom;
 
-
 import java.util.HashMap;
 import java.util.Map;
 
