@@ -18,6 +18,11 @@ repositories {
 }
 
 val eclipseFormatter = file("gradle/eclipse-formatter.xml")
+val prettierConfig = file("gradle/prettierrc.json")
+val prettierPackages =
+    mapOf(
+        "prettier" to "3.4.2",
+    )
 val styluaConfig = layout.projectDirectory.file(".stylua.toml")
 val styluaRelease = "2.6.0"
 val styluaInstallDir = layout.buildDirectory.dir("stylua/$styluaRelease")
@@ -133,16 +138,30 @@ spotless {
         endWithNewline()
         eclipse("4.35").configFile(eclipseFormatter)
     }
+    yaml {
+        target(
+            "appPtcgRandomizer/src/**/*.yaml",
+            "appPtcgRandomizer/src/**/*.yml",
+            "appPtcgRandomizer/presets/**/*.yaml",
+            "appPtcgRandomizer/presets/**/*.yml",
+            "appPtcgrRegression/src/**/*.yaml",
+            "appPtcgrRegression/src/**/*.yml",
+        )
+        targetExclude("**/build/**", "**/bin/**")
+        trimTrailingWhitespace()
+        endWithNewline()
+        prettier(prettierPackages).configFile(prettierConfig)
+    }
 }
 
 tasks.register("format") {
     group = "formatting"
-    description = "Applies Java (Spotless) and Lua (StyLua) formatting"
+    description = "Applies Java and yaml (Spotless) and Lua (StyLua) formatting"
     dependsOn("spotlessApply", "styluaApply")
 }
 
 tasks.register("formatCheck") {
     group = "verification"
-    description = "Fails if Java or Lua sources are not formatted"
+    description = "Fails if Java, yaml, or Lua sources are not formatted"
     dependsOn("spotlessCheck", "styluaCheck")
 }

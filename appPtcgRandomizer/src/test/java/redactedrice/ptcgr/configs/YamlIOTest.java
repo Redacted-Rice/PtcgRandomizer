@@ -87,6 +87,33 @@ class YamlIOTest {
     }
 
     @Test
+    void saveIndentsListItemsUnderActionsLikePrettier() throws Exception {
+        Map<String, Object> action = Map.of("module", "evo_line_metadata_set", "version", "0.9");
+        Map<String, Object> root = Map.of("actions", List.of(action));
+
+        Path output = tempDir.resolve("list_indent.yaml");
+        YamlIO.save(output.toFile(), root, "");
+
+        String yamlText = Files.readString(output);
+        assertTrue(yamlText.contains("  - module: evo_line_metadata_set"), yamlText);
+        assertTrue(yamlText.contains("version: '0.9'") || yamlText.contains("version: \"0.9\""), yamlText);
+    }
+
+    @Test
+    void saveRoundTripNormalizesLegacyListIndent() throws Exception {
+        Path fixture = Path.of("appPtcgRandomizer/presets/my_ptcgr_preset.yaml.bak");
+        if (!Files.isRegularFile(fixture)) {
+            return;
+        }
+        Map<String, Object> root = YamlIO.load(fixture.toFile());
+        Path output = tempDir.resolve("round_trip.yaml");
+        YamlIO.save(output.toFile(), root);
+
+        String yamlText = Files.readString(output);
+        assertTrue(yamlText.contains("  - module:"), yamlText);
+    }
+
+    @Test
     void saveRoundTripsRulesMapping() throws IOException {
         Map<String, Object> root = RulesConfig.empty().convertToYamlMap();
         Path output = tempDir.resolve("saved_rules.yaml");

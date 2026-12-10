@@ -1,6 +1,7 @@
 {
     "recommendations": [
         "redhat.java",
-        "johnnymorganz.stylua"
+        "johnnymorganz.stylua",
+        "esbenp.prettier-vscode"
     ]
 }

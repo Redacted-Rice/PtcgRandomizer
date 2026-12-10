@@ -32,11 +32,7 @@ public final class YamlIO {
 
     public static void save(File file, Map<String, Object> contents, String header)
             throws IOException {
-        DumperOptions options = new DumperOptions();
-        options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
-        options.setIndent(2);
-        options.setPrettyFlow(true);
-        Yaml yaml = new Yaml(options);
+        Yaml yaml = new Yaml(dumperOptions());
 
         try (Writer writer = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
             writer.write(header);
@@ -60,5 +56,19 @@ public final class YamlIO {
             Map<String, Object> typedLoadedMap = (Map<String, Object>) loadedMap;
             return typedLoadedMap;
         }
+    }
+
+    static DumperOptions dumperOptions() {
+        DumperOptions options = new DumperOptions();
+        options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
+        options.setIndent(2);
+        options.setIndicatorIndent(2);
+        options.setIndentWithIndicator(true);
+        options.setPrettyFlow(false);
+        options.setWidth(120);
+        options.setSplitLines(true);
+        options.setLineBreak(DumperOptions.LineBreak.UNIX);
+        options.setDefaultScalarStyle(DumperOptions.ScalarStyle.PLAIN);
+        return options;
     }
 }
