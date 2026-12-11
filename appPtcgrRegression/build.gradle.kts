@@ -1,21 +1,14 @@
 import org.gradle.api.GradleException
 
-plugins {
-    java
-}
+plugins { java }
 
 group = "redactedrice"
+
 version = "0.9.0"
 
-repositories {
-    mavenCentral()
-}
+repositories { mavenCentral() }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(20)
-    }
-}
+java { toolchain { languageVersion = JavaLanguageVersion.of(20) } }
 
 val randomizerProject = project(":appPtcgRandomizer")
 val regressionMainClass = "redactedrice.ptcgr.regression.RegressionSuiteRunner"
@@ -34,10 +27,7 @@ tasks.register<JavaExec>("runRegressionTests") {
         "Headless ROM regression cases. Optional: -Prom=path, -PregressionCase=name, " +
             "-PregressionCleanReinstall=first|every|never (requires :appPtcgRandomizer:fatJar)"
     dependsOn("classes", randomizerProject.tasks.named("fatJar"))
-    mustRunAfter(
-        randomizerProject.tasks.named("test"),
-        randomizerProject.tasks.named("runScriptTests"),
-    )
+    mustRunAfter(randomizerProject.tasks.named("test"), randomizerProject.tasks.named("runScriptTests"))
 
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set(regressionMainClass)
@@ -66,14 +56,10 @@ tasks.register<JavaExec>("runRegressionTests") {
         val exitValue = executionResult.get().exitValue
         when (exitValue) {
             0 -> Unit
-            2 -> logger.lifecycle(
-                "ROM regression skipped (exit 2, ROM not found). Use -Prom= or PTCGR_ROM",
-            )
+            2 -> logger.lifecycle("ROM regression skipped (exit 2, ROM not found). Use -Prom= or PTCGR_ROM")
             else -> throw GradleException("Regression tests failed (exit $exitValue)")
         }
     }
 }
 
-tasks.named<Test>("test") {
-    useJUnitPlatform()
-}
+tasks.named<Test>("test") { useJUnitPlatform() }

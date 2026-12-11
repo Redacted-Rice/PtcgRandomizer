@@ -1,15 +1,12 @@
-plugins {
-    application
-}
-
 import org.gradle.jvm.tasks.Jar
 
+plugins { application }
+
 group = "redactedrice"
+
 version = "0.9.0"
 
-repositories {
-    mavenCentral()
-}
+repositories { mavenCentral() }
 
 dependencies {
     testImplementation(libs.junit.jupiter)
@@ -26,15 +23,9 @@ dependencies {
     implementation("redactedrice:libUniversalRandomizerJava:0.5.0")
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(20)
-    }
-}
+java { toolchain { languageVersion = JavaLanguageVersion.of(20) } }
 
-application {
-    mainClass = "redactedrice.ptcgr.randomizer.launch.RandomizerLaunch"
-}
+application { mainClass = "redactedrice.ptcgr.randomizer.launch.RandomizerLaunch" }
 
 val runnableJarName = "PtcgRandomizer-${project.version}.jar"
 
@@ -43,41 +34,38 @@ tasks.named<Jar>("jar") {
     // can compileOnly against this project.
 }
 
-val generateAppVersion = tasks.register("generateAppVersion") {
-    group = "build"
-    description = "Generates app-version.properties from the Gradle project version"
+val generateAppVersion =
+    tasks.register("generateAppVersion") {
+        group = "build"
+        description = "Generates app-version.properties from the Gradle project version"
 
-    val appVersion = version.toString()
-    val outputFile = layout.buildDirectory.file(
-        "generated/resources/redactedrice/ptcgr/constants/app-version.properties")
+        val appVersion = version.toString()
+        val outputFile =
+            layout.buildDirectory.file("generated/resources/redactedrice/ptcgr/constants/app-version.properties")
 
-    outputs.file(outputFile)
+        outputs.file(outputFile)
 
-    doLast {
-        val file = outputFile.get().asFile
-        file.parentFile.mkdirs()
-        file.writeText("version=$appVersion\n")
+        doLast {
+            val file = outputFile.get().asFile
+            file.parentFile.mkdirs()
+            file.writeText("version=$appVersion\n")
+        }
     }
-}
 
-sourceSets.main.get().resources.srcDir(
-    layout.buildDirectory.dir("generated/resources"))
+sourceSets.main.get().resources.srcDir(layout.buildDirectory.dir("generated/resources"))
 
 fun registerFlatDirManifestTask(
     taskName: String,
     descriptionText: String,
     resourcesSubdir: String,
-    fileFilter: (java.io.File) -> Boolean = { file ->
-        file.isFile && file.name != ".manifest"
-    },
+    fileFilter: (java.io.File) -> Boolean = { file -> file.isFile && file.name != ".manifest" },
 ) {
     tasks.register(taskName) {
         group = "build"
         description = descriptionText
 
         val resourceDir = layout.projectDirectory.dir("src/main/resources/$resourcesSubdir")
-        val manifestFile =
-            layout.projectDirectory.file("src/main/resources/$resourcesSubdir/.manifest")
+        val manifestFile = layout.projectDirectory.file("src/main/resources/$resourcesSubdir/.manifest")
 
         doLast {
             val dir = resourceDir.asFile
@@ -184,16 +172,14 @@ tasks.register("generateScriptTestsManifest") {
     }
 }
 
-registerFlatDirManifestTask(
-    "generateRulesManifest",
-    "Generates manifest file for rules resource folder",
-    "rules",
-)
+registerFlatDirManifestTask("generateRulesManifest", "Generates manifest file for rules resource folder", "rules")
+
 registerFlatDirManifestTask(
     "generateRunScriptsManifest",
     "Generates manifest file for the run-scripts resource folder",
     "run-scripts",
 )
+
 registerFlatDirManifestTask(
     "generatePresetsManifest",
     "Generates manifest file for the presets resource folder",
@@ -201,9 +187,15 @@ registerFlatDirManifestTask(
 )
 
 tasks.named<ProcessResources>("processResources") {
-    dependsOn("generateAppVersion", "generateModulesManifest", "generateDevModulesManifest",
-        "generateRulesManifest", "generateScriptTestsManifest", "generateRunScriptsManifest",
-        "generatePresetsManifest")
+    dependsOn(
+        "generateAppVersion",
+        "generateModulesManifest",
+        "generateDevModulesManifest",
+        "generateRulesManifest",
+        "generateScriptTestsManifest",
+        "generateRunScriptsManifest",
+        "generatePresetsManifest",
+    )
 }
 
 tasks.register<Jar>("fatJar") {
@@ -215,25 +207,19 @@ tasks.register<Jar>("fatJar") {
     archiveFileName.set(runnableJarName)
     destinationDirectory.set(layout.projectDirectory.dir("app"))
 
-    manifest {
-        attributes["Main-Class"] = application.mainClass.get()
-    }
+    manifest { attributes["Main-Class"] = application.mainClass.get() }
 
     // Dev only test modules are never bundled into release packages. See the run task
     // and PtcgBundledResources.installDevAppResources() for how they're installed
     // for dev builds. script_tests extract when something runs with --script-tests.
     // run-script wrappers extract with modules and rules on first app launch.
-    from(sourceSets.main.map { it.output }) {
-        exclude("devmodules/**")
-    }
-    from(configurations.runtimeClasspath.map { classpath ->
-        classpath.filter { it.name.endsWith(".jar") }.map { zipTree(it) }
-    }) {
-        exclude(
-            "META-INF/*.SF",
-            "META-INF/*.DSA",
-            "META-INF/*.RSA",
-        )
+    from(sourceSets.main.map { it.output }) { exclude("devmodules/**") }
+    from(
+        configurations.runtimeClasspath.map { classpath ->
+            classpath.filter { it.name.endsWith(".jar") }.map { zipTree(it) }
+        }
+    ) {
+        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")
     }
 }
 
@@ -284,6 +270,4 @@ tasks.register<JavaExec>("runScriptTests") {
     )
 }
 
-tasks.named("assemble") {
-    dependsOn("fatJar")
-}
+tasks.named("assemble") { dependsOn("fatJar") }

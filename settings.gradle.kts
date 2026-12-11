@@ -11,10 +11,17 @@ plugins {
 }
 
 rootProject.name = "PtcgRandomizer"
+
 include("appPtcgRandomizer")
+
 include("appPtcgrRegression")
+
 includeBuild("../GbcFramework")
+
 includeBuild("../GbcRomPacker")
+
 includeBuild("../Gbz80Compiler")
+
 includeBuild("../BpsQueuedWriter")
+
 includeBuild("../UniversalRandomizerJava")
