@@ -7,9 +7,9 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import redactedrice.compiler.CodeBlock;
-import redactedrice.compiler.RawBytePacker;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.CodeBlock;
+import redactedrice.gbc.gbz80compiler.RawBytePacker;
 import redactedrice.ptcgr.constants.romenums.CardAiFlags;
 import redactedrice.ptcgr.constants.romenums.CardAiInfo;
 import redactedrice.ptcgr.constants.romenums.EnergyType;

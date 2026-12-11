@@ -3,9 +3,9 @@ package redactedrice.ptcgr.compiler;
 import java.util.LinkedList;
 import java.util.List;
 
-import redactedrice.compiler.CompilerUtils;
-import redactedrice.compiler.InstructionSetParser;
-import redactedrice.compiler.instructions.Instruction;
+import redactedrice.gbc.gbz80compiler.CompilerUtils;
+import redactedrice.gbc.gbz80compiler.InstructionSetParser;
+import redactedrice.gbc.gbz80compiler.instructions.Instruction;
 import redactedrice.ptcgr.rom.Texts;
 
 public class PtcgInstructionSetParser implements InstructionSetParser {

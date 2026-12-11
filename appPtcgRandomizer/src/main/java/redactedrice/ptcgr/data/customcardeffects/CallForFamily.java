@@ -3,8 +3,8 @@ package redactedrice.ptcgr.data.customcardeffects;
 import java.util.Arrays;
 import java.util.List;
 
-import redactedrice.compiler.InstructionParser;
-import redactedrice.gbcframework.utils.RomUtils;
+import redactedrice.gbc.framework.utils.RomUtils;
+import redactedrice.gbc.gbz80compiler.InstructionParser;
 import redactedrice.ptcgr.constants.CharMapConstants;
 import redactedrice.ptcgr.constants.romenums.EffectFunctionTypes;
 import redactedrice.ptcgr.data.Card;

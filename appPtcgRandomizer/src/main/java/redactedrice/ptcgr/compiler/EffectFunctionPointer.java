@@ -3,14 +3,14 @@ package redactedrice.ptcgr.compiler;
 import java.io.IOException;
 import java.util.Arrays;
 
-import redactedrice.compiler.CompilerUtils;
-import redactedrice.compiler.instructions.AddressRefInstruction;
-import redactedrice.compiler.instructions.Instruction;
-import redactedrice.gbcframework.QueuedWriter;
-import redactedrice.gbcframework.addressing.AssignedAddresses;
-import redactedrice.gbcframework.addressing.BankAddress;
-import redactedrice.gbcframework.utils.ByteUtils;
-import redactedrice.gbcframework.utils.RomUtils;
+import redactedrice.gbc.framework.QueuedWriter;
+import redactedrice.gbc.framework.addressing.AssignedAddresses;
+import redactedrice.gbc.framework.addressing.BankAddress;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.RomUtils;
+import redactedrice.gbc.gbz80compiler.CompilerUtils;
+import redactedrice.gbc.gbz80compiler.instructions.AddressRefInstruction;
+import redactedrice.gbc.gbz80compiler.instructions.Instruction;
 import redactedrice.ptcgr.constants.romenums.EffectFunctionTypes;
 import redactedrice.ptcgr.data.customcardeffects.CustomCardEffect;
 

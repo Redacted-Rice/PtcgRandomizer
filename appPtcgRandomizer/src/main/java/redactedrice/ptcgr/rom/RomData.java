@@ -1,10 +1,10 @@
 package redactedrice.ptcgr.rom;
 
+import redactedrice.gbc.rompacker.Blocks;
 import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
 import redactedrice.ptcgr.randomizer.RandomizationData;
 import redactedrice.ptcgr.rules.Rules;
-import redactedrice.rompacker.Blocks;
 
 public class RomData {
     /** ROM file bytes at read time. Not modified by randomization. */

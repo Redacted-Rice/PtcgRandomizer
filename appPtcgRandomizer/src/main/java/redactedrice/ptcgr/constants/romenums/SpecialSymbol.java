@@ -1,6 +1,6 @@
 package redactedrice.ptcgr.constants.romenums;
 
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
 
 import static redactedrice.ptcgr.constants.CharMapConstants.SYMBOL_PREFIX_CHAR;
 

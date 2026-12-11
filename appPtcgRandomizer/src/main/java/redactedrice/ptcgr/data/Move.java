@@ -6,10 +6,10 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
-import redactedrice.compiler.CodeBlock;
-import redactedrice.compiler.RawBytePacker;
-import redactedrice.compiler.instructions.basic.RawBytes;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.CodeBlock;
+import redactedrice.gbc.gbz80compiler.RawBytePacker;
+import redactedrice.gbc.gbz80compiler.instructions.basic.RawBytes;
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.constants.romenums.*;
 import redactedrice.ptcgr.data.romtexts.EffectDescription;

@@ -2,13 +2,17 @@ package redactedrice.ptcgr.rom;
 
 import java.util.List;
 
-import redactedrice.compiler.CodeBlock;
-import redactedrice.compiler.InstructionParser;
-import redactedrice.compiler.instructions.addressref.BlockBankLoadedAddress;
-import redactedrice.compiler.instructions.addressref.BlockGlobalAddress;
-import redactedrice.compiler.instructions.basic.RawBytes;
-import redactedrice.gbcframework.addressing.AddressRange;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.addressing.AddressRange;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.CodeBlock;
+import redactedrice.gbc.gbz80compiler.InstructionParser;
+import redactedrice.gbc.gbz80compiler.instructions.addressref.BlockBankLoadedAddress;
+import redactedrice.gbc.gbz80compiler.instructions.addressref.BlockGlobalAddress;
+import redactedrice.gbc.gbz80compiler.instructions.basic.RawBytes;
+import redactedrice.gbc.rompacker.Blocks;
+import redactedrice.gbc.rompacker.FixedBlock;
+import redactedrice.gbc.rompacker.HybridBlock;
+import redactedrice.gbc.rompacker.MovableBlock;
 import redactedrice.ptcgr.compiler.PtcgInstructionSetParser;
 import redactedrice.ptcgr.constants.CharMapConstants;
 import redactedrice.ptcgr.constants.PtcgRomConstants;
@@ -19,10 +23,6 @@ import redactedrice.ptcgr.data.Deck;
 import redactedrice.ptcgr.data.MonsterCard;
 import redactedrice.ptcgr.data.Move;
 import redactedrice.ptcgr.data.customcardeffects.CustomCardEffect;
-import redactedrice.rompacker.Blocks;
-import redactedrice.rompacker.FixedBlock;
-import redactedrice.rompacker.HybridBlock;
-import redactedrice.rompacker.MovableBlock;
 
 public final class RomBlockAssembler {
     private RomBlockAssembler() {

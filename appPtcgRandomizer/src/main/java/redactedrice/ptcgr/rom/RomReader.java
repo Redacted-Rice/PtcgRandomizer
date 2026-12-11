@@ -1,14 +1,14 @@
 package redactedrice.ptcgr.rom;
 
-import redactedrice.gbcframework.addressing.AddressRange;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.addressing.AddressRange;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.rompacker.Blocks;
 import redactedrice.ptcgr.constants.CharMapConstants;
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.constants.romenums.CharSetPrefix;
 import redactedrice.ptcgr.constants.romenums.DeckId;
 import redactedrice.ptcgr.data.Card;
 import redactedrice.ptcgr.data.Deck;
-import redactedrice.rompacker.Blocks;
 
 public final class RomReader {
     private RomReader() {

@@ -3,9 +3,9 @@ package redactedrice.ptcgr.data;
 import java.security.InvalidParameterException;
 import java.util.Comparator;
 
-import redactedrice.compiler.CodeBlock;
-import redactedrice.compiler.RawBytePacker;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.CodeBlock;
+import redactedrice.gbc.gbz80compiler.RawBytePacker;
 import redactedrice.ptcgr.constants.romenums.BoosterPack;
 import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.constants.romenums.CardRarity;

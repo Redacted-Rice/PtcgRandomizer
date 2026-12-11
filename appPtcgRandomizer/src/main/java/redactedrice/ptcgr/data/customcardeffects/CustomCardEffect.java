@@ -6,22 +6,22 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map.Entry;
 
-import redactedrice.compiler.CodeBlock;
-import redactedrice.compiler.InstructionParser;
-import redactedrice.compiler.ParserCodeBlock;
-import redactedrice.compiler.instructions.addressref.BlockBankLoadedAddress;
-import redactedrice.compiler.instructions.addressref.Jp;
-import redactedrice.compiler.instructions.basic.RawBytes;
-import redactedrice.gbcframework.addressing.AddressRange;
-import redactedrice.gbcframework.addressing.PrioritizedBankRange;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.addressing.AddressRange;
+import redactedrice.gbc.framework.addressing.PrioritizedBankRange;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.CodeBlock;
+import redactedrice.gbc.gbz80compiler.InstructionParser;
+import redactedrice.gbc.gbz80compiler.ParserCodeBlock;
+import redactedrice.gbc.gbz80compiler.instructions.addressref.BlockBankLoadedAddress;
+import redactedrice.gbc.gbz80compiler.instructions.addressref.Jp;
+import redactedrice.gbc.gbz80compiler.instructions.basic.RawBytes;
+import redactedrice.gbc.rompacker.Blocks;
+import redactedrice.gbc.rompacker.FixedBlock;
+import redactedrice.gbc.rompacker.MovableBlock;
+import redactedrice.gbc.rompacker.UnconstrainedMoveBlock;
 import redactedrice.ptcgr.compiler.EffectFunctionPointer;
 import redactedrice.ptcgr.constants.romenums.EffectFunctionTypes;
 import redactedrice.ptcgr.data.CardEffect;
-import redactedrice.rompacker.Blocks;
-import redactedrice.rompacker.FixedBlock;
-import redactedrice.rompacker.MovableBlock;
-import redactedrice.rompacker.UnconstrainedMoveBlock;
 
 public class CustomCardEffect extends CardEffect {
     public static final byte EFFECT_FUNCTION_SHORTCUT_BANK = 0xb;

@@ -1,12 +1,12 @@
 package redactedrice.ptcgr.rom;
 
 import org.junit.jupiter.api.Test;
-import redactedrice.gbcframework.addressing.AddressRange;
+import redactedrice.gbc.framework.addressing.AddressRange;
+import redactedrice.gbc.rompacker.Blocks;
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.constants.romenums.DeckId;
 import redactedrice.ptcgr.data.Deck;
-import redactedrice.rompacker.Blocks;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

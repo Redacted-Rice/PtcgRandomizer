@@ -5,7 +5,7 @@ import java.util.List;
 
 import javax.swing.JOptionPane;
 
-import redactedrice.gbcframework.utils.IOUtils;
+import redactedrice.gbc.framework.utils.IOUtils;
 import redactedrice.randomizer.utils.IssueTracker;
 
 // Swing presentation for errors collected in IssueTracker.

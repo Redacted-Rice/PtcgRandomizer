@@ -3,8 +3,8 @@ package redactedrice.ptcgr.data.romtexts;
 import java.util.ArrayList;
 import java.util.List;
 
-import redactedrice.gbcframework.utils.ByteUtils;
-import redactedrice.gbcframework.utils.StringUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.StringUtils;
 import redactedrice.ptcgr.constants.romenums.CharSetPrefix;
 import redactedrice.ptcgr.constants.romenums.SpecialSymbol;
 import redactedrice.ptcgr.rom.Texts;

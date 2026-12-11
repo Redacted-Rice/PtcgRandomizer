@@ -1,8 +1,8 @@
 package redactedrice.ptcgr.data;
 
-import redactedrice.compiler.CodeBlock;
-import redactedrice.compiler.instructions.basic.RawBytes;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.CodeBlock;
+import redactedrice.gbc.gbz80compiler.instructions.basic.RawBytes;
 
 public class ExistingCardEffect extends CardEffect {
     public static final CardEffect NONE = new ExistingCardEffect((short) 0);

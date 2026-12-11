@@ -1,6 +1,6 @@
 package redactedrice.ptcgr.data.romtexts;
 
-import redactedrice.gbcframework.utils.StringUtils;
+import redactedrice.gbc.framework.utils.StringUtils;
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.rom.Texts;
 

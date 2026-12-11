@@ -1,8 +1,8 @@
 package redactedrice.ptcgr.data;
 
-import redactedrice.compiler.CodeBlock;
-import redactedrice.compiler.instructions.basic.RawBytes;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.CodeBlock;
+import redactedrice.gbc.gbz80compiler.instructions.basic.RawBytes;
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.data.romtexts.CardName;
 import redactedrice.ptcgr.data.romtexts.EffectDescription;
