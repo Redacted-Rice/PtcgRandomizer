@@ -3,148 +3,147 @@ version: 1
 appVersion: 0.9.0
 metadata:
   name: Consistent Mix-Up
-  description: Shuffles around moves, HP, and retreat cost while keeping typing and
-    evo lines consisent for a refresh that will still feel very natural and similar
-    to the base game
+  description:
+    Shuffles around moves, HP, and retreat cost while keeping typing and evo lines consisent for a refresh that will
+    still feel very natural and similar to the base game
   fileType: preset
 actions:
-- module: evo_line_metadata_set
-  version: '0.9'
-- module: hp_cards_stage_max_stage
-  version: '0.9'
-  seedOffset: 3103
-  arguments:
-    source: ROM
-    duplicates: KEEP_DUPLICATES
-    approach: MINIMIZE_REPEATS
-- module: hp_fix_evo_line
-  version: '0.9'
-  seedOffset: 7630
-  arguments:
-    mode: Redistribute
-    branchHandling: All Together
-- module: retreat_cost_cards_stage_max_stage
-  version: '0.9'
-  seedOffset: 9489
-  arguments:
-    source: ROM
-    duplicates: KEEP_DUPLICATES
-    approach: MINIMIZE_REPEATS
-- module: retreat_cost_fix_evo_line
-  version: '0.9'
-  seedOffset: 6517
-  arguments:
-    mode: Redistribute
-    branchHandling: All Together
-- module: num_moves_stage_max_stage
-  version: '0.9'
-  seedOffset: 6331
-  arguments:
-    source: ROM
-    duplicates: KEEP_DUPLICATES
-    approach: MINIMIZE_REPEATS
-- module: moves_stage_max_stage
-  version: '0.9'
-  seedOffset: 1353
-  arguments:
-    source: ROM
-    duplicates: KEEP_DUPLICATES
-    approach: MINIMIZE_REPEATS
-    moveKind: ALL_MOVES
-    withinType: Within Type
-    noDuplicateMoveNames: true
+  - module: evo_line_metadata_set
+    version: '0.9'
+  - module: hp_cards_stage_max_stage
+    version: '0.9'
+    seedOffset: 3103
+    arguments:
+      source: ROM
+      duplicates: KEEP_DUPLICATES
+      approach: MINIMIZE_REPEATS
+  - module: hp_fix_evo_line
+    version: '0.9'
+    seedOffset: 7630
+    arguments:
+      mode: Redistribute
+      branchHandling: All Together
+  - module: retreat_cost_cards_stage_max_stage
+    version: '0.9'
+    seedOffset: 9489
+    arguments:
+      source: ROM
+      duplicates: KEEP_DUPLICATES
+      approach: MINIMIZE_REPEATS
+  - module: retreat_cost_fix_evo_line
+    version: '0.9'
+    seedOffset: 6517
+    arguments:
+      mode: Redistribute
+      branchHandling: All Together
+  - module: num_moves_stage_max_stage
+    version: '0.9'
+    seedOffset: 6331
+    arguments:
+      source: ROM
+      duplicates: KEEP_DUPLICATES
+      approach: MINIMIZE_REPEATS
+  - module: moves_stage_max_stage
+    version: '0.9'
+    seedOffset: 1353
+    arguments:
+      source: ROM
+      duplicates: KEEP_DUPLICATES
+      approach: MINIMIZE_REPEATS
+      moveKind: ALL_MOVES
+      withinType: Within Type
+      noDuplicateMoveNames: true
 prescripts:
-- module: PtcgrChangeDetectorSetup
-  version: '0.9'
-- module: PtcgrChangeDetectorSnapshot
-  version: '0.9'
+  - module: PtcgrChangeDetectorSetup
+    version: '0.9'
+  - module: PtcgrChangeDetectorSnapshot
+    version: '0.9'
 postscripts:
-- module: PtcgrChangeDetectorDetect
-  version: '0.9'
+  - module: PtcgrChangeDetectorDetect
+    version: '0.9'
 rules:
   moveExclusions:
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Destiny Bond
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Flamethrower
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Toxic Gas
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Transparency
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Barrier
-  - remove_from_pool: true
-    move: Swords Dance
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Energy Burn
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Kabuto Armor
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Hydro Pump
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Neutralizing Shield
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Sprout
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Water Gun
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Call for Family
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Rain Dance
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Energy Trans
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Firegiver
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Prehistoric Power
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Clairvoyance
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Boyfriends
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Flames of Rage
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Peal of Thunder
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Retreat Aid
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Strikes Back
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Ember
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Thick Skinned
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Recover
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Call for Friend
-  - remove_from_pool: true
-    exclude_from_randomization: true
-    move: Fire Blast
-  moveAssignments: [
-    ]
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Destiny Bond
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Flamethrower
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Toxic Gas
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Transparency
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Barrier
+    - remove_from_pool: true
+      move: Swords Dance
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Energy Burn
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Kabuto Armor
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Hydro Pump
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Neutralizing Shield
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Sprout
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Water Gun
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Call for Family
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Rain Dance
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Energy Trans
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Firegiver
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Prehistoric Power
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Clairvoyance
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Boyfriends
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Flames of Rage
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Peal of Thunder
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Retreat Aid
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Strikes Back
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Ember
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Thick Skinned
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Recover
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Call for Friend
+    - remove_from_pool: true
+      exclude_from_randomization: true
+      move: Fire Blast
+  moveAssignments: []
