@@ -16,12 +16,9 @@ include("appPtcgRandomizer")
 
 include("appPtcgrRegression")
 
-includeBuild("../GbcFramework")
-
-includeBuild("../GbcRomPacker")
-
-includeBuild("../Gbz80Compiler")
-
-includeBuild("../BpsQueuedWriter")
-
-includeBuild("../UniversalRandomizerJava")
+for (name in listOf("GbcFramework", "GbcRomPacker", "Gbz80Compiler", "BpsQueuedWriter", "UniversalRandomizerJava")) {
+    val dir = settingsDir.parentFile.resolve(name)
+    if (dir.isDirectory) {
+        includeBuild(dir)
+    }
+}

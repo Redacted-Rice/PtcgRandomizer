@@ -16,11 +16,11 @@ dependencies {
 
     implementation(libs.snakeyaml)
 
-    implementation("redactedrice:libGbcFramework:0.8.0")
-    implementation("redactedrice:libGbz80Compiler:0.8.0")
-    implementation("redactedrice:libGbcRomPacker:0.8.0")
-    implementation("redactedrice:libBpsQueuedWriter:0.8.0")
-    implementation("redactedrice:libUniversalRandomizerJava:0.5.0")
+    implementation(libs.gbc.framework)
+    implementation(libs.gbc.gbz80Compiler)
+    implementation(libs.gbc.romPacker)
+    implementation(libs.bpsQueuedWriter)
+    implementation(libs.universalRandomizerJava)
 }
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(20) } }

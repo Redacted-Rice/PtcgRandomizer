@@ -159,3 +159,15 @@ tasks.register("formatCheck") {
     description = "Fails if Java, yaml, Kotlin Gradle scripts, or Lua are not formatted"
     dependsOn("spotlessCheck", "styluaCheck")
 }
+
+tasks.register("test") {
+    group = "verification"
+    description = "Runs the test suite"
+    dependsOn(":appPtcgRandomizer:test", ":appPtcgrRegression:test")
+}
+
+tasks.register("ci") {
+    group = "verification"
+    description = "GitHub Actions entry point: formatCheck then test"
+    dependsOn("formatCheck", "test")
+}

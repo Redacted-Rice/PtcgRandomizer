@@ -4,7 +4,17 @@
 [versions]
 junit-jupiter = "5.12.1"
 snakeyaml = "2.3"
+gbc-framework = "0.8.0"
+gbc-romPacker = "0.8.0"
+gbc-gbz80Compiler = "0.8.0"
+bpsQueuedWriter = "0.8.0"
+universalRandomizerJava = "0.5.0"
 
 [libraries]
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
 snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
+gbc-framework = { module = "redactedrice:libGbcFramework", version.ref = "gbc-framework" }
+gbc-romPacker = { module = "redactedrice:libGbcRomPacker", version.ref = "gbc-romPacker" }
+gbc-gbz80Compiler = { module = "redactedrice:libGbz80Compiler", version.ref = "gbc-gbz80Compiler" }
+bpsQueuedWriter = { module = "redactedrice:libBpsQueuedWriter", version.ref = "bpsQueuedWriter" }
+universalRandomizerJava = { module = "redactedrice:libUniversalRandomizerJava", version.ref = "universalRandomizerJava" }

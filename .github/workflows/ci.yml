@@ -1,0 +1,84 @@
+# Sibling repos: refs in gradle/sibling-repos.properties.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: PtcgRandomizer
+
+    steps:
+      - name: Checkout PtcgRandomizer
+        uses: actions/checkout@v4
+        with:
+          path: PtcgRandomizer
+
+      - name: Load sibling git refs
+        id: sibling_refs
+        working-directory: PtcgRandomizer
+        run: |
+          set -euo pipefail
+          props=gradle/sibling-repos.properties
+          ref() { grep -E "^${1}\\.ref=" "$props" | cut -d= -f2- | tr -d '\r' | head -n1; }
+          org="$(grep -E '^github\\.org=' "$props" | cut -d= -f2- | tr -d '\r' | head -n1)"
+          echo "org=${org:-Redacted-Rice}" >> "$GITHUB_OUTPUT"
+          echo "gbc_framework=$(ref GbcFramework)" >> "$GITHUB_OUTPUT"
+          echo "gbc_rom_packer=$(ref GbcRomPacker)" >> "$GITHUB_OUTPUT"
+          echo "gbz80_compiler=$(ref Gbz80Compiler)" >> "$GITHUB_OUTPUT"
+          echo "bps_queued_writer=$(ref BpsQueuedWriter)" >> "$GITHUB_OUTPUT"
+          echo "universal_randomizer_java=$(ref UniversalRandomizerJava)" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout GbcFramework
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.sibling_refs.outputs.org }}/GbcFramework
+          ref: ${{ steps.sibling_refs.outputs.gbc_framework }}
+          path: GbcFramework
+
+      - name: Checkout GbcRomPacker
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.sibling_refs.outputs.org }}/GbcRomPacker
+          ref: ${{ steps.sibling_refs.outputs.gbc_rom_packer }}
+          path: GbcRomPacker
+
+      - name: Checkout Gbz80Compiler
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.sibling_refs.outputs.org }}/Gbz80Compiler
+          ref: ${{ steps.sibling_refs.outputs.gbz80_compiler }}
+          path: Gbz80Compiler
+
+      - name: Checkout BpsQueuedWriter
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.sibling_refs.outputs.org }}/BpsQueuedWriter
+          ref: ${{ steps.sibling_refs.outputs.bps_queued_writer }}
+          path: BpsQueuedWriter
+
+      - name: Checkout UniversalRandomizerJava
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.sibling_refs.outputs.org }}/UniversalRandomizerJava
+          ref: ${{ steps.sibling_refs.outputs.universal_randomizer_java }}
+          path: UniversalRandomizerJava
+
+      - name: Set up JDK 20
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '20'
+          cache: gradle
+
+      - name: CI (formatCheck + test)
+        run: ./gradlew ci --no-daemon --no-configuration-cache
