@@ -4,8 +4,8 @@ import java.util.Map;
 
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
-import redactedrice.randomizer.utils.IssueTracker;
 import redactedrice.randomizer.lua.Module;
+import redactedrice.randomizer.utils.IssueTracker;
 
 public final class ActionConfig extends ModuleConfig {
     private final ActionArgumentsConfig config;
@@ -58,8 +58,7 @@ public final class ActionConfig extends ModuleConfig {
         }
         String version = parseVersion(node.get(VERSION_KEY), entryLabel);
 
-        ActionArgumentsConfig readConfig =
-                ActionArgumentsConfig.readFromLoadedYamlMap(node, entryLabel);
+        ActionArgumentsConfig readConfig = ActionArgumentsConfig.readFromLoadedYamlMap(node, entryLabel);
         return new ActionConfig(module, version, readConfig);
     }
 

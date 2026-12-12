@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.randomizer.gui.dualselector.model;
 
-
 import java.util.Collection;
 
 import redactedrice.ptcgr.randomizer.actions.Action;

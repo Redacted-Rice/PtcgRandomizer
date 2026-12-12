@@ -2,6 +2,7 @@ package redactedrice.ptcgr.configs.rules;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+
 import redactedrice.ptcgr.configs.ParserHelpers;
 import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.data.CardGroup;
@@ -37,9 +38,8 @@ public final class MoveExclusionConfig {
             String entryLabel, String sourceLabel) {
         boolean removeFromPool = ParserHelpers.parseBoolean(node.get(REMOVE_FROM_POOL_KEY), false,
                 REMOVE_FROM_POOL_KEY, entryLabel);
-        boolean excludeFromRandomization =
-                ParserHelpers.parseBoolean(node.get(EXCLUDE_FROM_RANDOMIZATION_KEY), false,
-                        EXCLUDE_FROM_RANDOMIZATION_KEY, entryLabel);
+        boolean excludeFromRandomization = ParserHelpers.parseBoolean(node.get(EXCLUDE_FROM_RANDOMIZATION_KEY), false,
+                EXCLUDE_FROM_RANDOMIZATION_KEY, entryLabel);
 
         String move = ParserHelpers.parseRequiredString(node.get(MOVE_KEY), MOVE_KEY, entryLabel);
         if (move == null) {

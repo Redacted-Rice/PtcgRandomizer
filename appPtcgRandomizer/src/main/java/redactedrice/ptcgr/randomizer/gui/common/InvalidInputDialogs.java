@@ -15,7 +15,8 @@ public final class InvalidInputDialogs {
 
     private static Notifier notifier = InvalidInputDialogs::showDialog;
 
-    private InvalidInputDialogs() {}
+    private InvalidInputDialogs() {
+    }
 
     public static void show(Component parent, String message) {
         notifier.show(parent, message);

@@ -1,9 +1,5 @@
 package redactedrice.ptcgr.constants;
 
-import redactedrice.gbcframework.utils.ByteUtils;
-import redactedrice.ptcgr.constants.romenums.CharSetPrefix;
-import redactedrice.ptcgr.constants.romenums.SpecialSymbol;
-
 public class CharMapConstants {
 
     // Reserved/Special chars

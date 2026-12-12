@@ -4,9 +4,9 @@ import redactedrice.ptcgr.randomizer.actions.ActionBank;
 import redactedrice.ptcgr.randomizer.gui.dualselector.cell.ButtonCellClickedEditor;
 import redactedrice.ptcgr.randomizer.gui.dualselector.cell.ButtonCellRenderer;
 import redactedrice.ptcgr.randomizer.gui.dualselector.listener.DoubleClickRemove;
-import redactedrice.ptcgr.randomizer.gui.dualselector.transfer.ReorderableTableHandler;
 import redactedrice.ptcgr.randomizer.gui.dualselector.model.ActionsTableColumn;
 import redactedrice.ptcgr.randomizer.gui.dualselector.model.ActionsTableModel;
+import redactedrice.ptcgr.randomizer.gui.dualselector.transfer.ReorderableTableHandler;
 
 public class ActionsSelectedTable extends ActionsHoverToolTipTable {
 
@@ -30,8 +30,8 @@ public class ActionsSelectedTable extends ActionsHoverToolTipTable {
 
         ButtonCellRenderer renderer = new ButtonCellRenderer("Edit", true);
         getColumnModel().getColumn(ActionsTableColumn.CONFIG.getValue()).setCellRenderer(renderer);
-        getColumnModel().getColumn(ActionsTableColumn.CONFIG.getValue())
-                .setCellEditor(new ButtonCellClickedEditor(renderer, actionBank));
+        getColumnModel().getColumn(ActionsTableColumn.CONFIG.getValue()).setCellEditor(
+                new ButtonCellClickedEditor(renderer, actionBank));
     }
 
     public void moveSelectedRow(int direction) {

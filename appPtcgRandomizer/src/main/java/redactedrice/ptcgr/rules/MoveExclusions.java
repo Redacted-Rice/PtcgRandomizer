@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+
 import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
@@ -167,8 +168,8 @@ public class MoveExclusions {
             for (int moveIndex = 0; moveIndex < card.getNumMoves(); moveIndex++) {
                 Move move = card.getMove(moveIndex);
                 if (!move.isEmpty() && exclusion.matchesMove(card.id, move)) {
-                    assignments.addMoveAssignment(card, moveIndex, move, MoveAssignments
-                            .exclusionSourceForAssignment(exclusion.getSourceFileName()));
+                    assignments.addMoveAssignment(card, moveIndex, move,
+                            MoveAssignments.exclusionSourceForAssignment(exclusion.getSourceFileName()));
                 }
             }
         }

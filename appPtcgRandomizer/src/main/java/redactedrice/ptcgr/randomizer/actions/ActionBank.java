@@ -45,8 +45,7 @@ public class ActionBank implements EnumValuesProvider {
 
             for (String group : action.getGroups()) {
                 String key = filterKey(group);
-                actionsByGroup.computeIfAbsent(key, unused -> new HashMap<>())
-                        .put(action.getId(), action);
+                actionsByGroup.computeIfAbsent(key, unused -> new HashMap<>()).put(action.getId(), action);
                 groupDisplayLabels.putIfAbsent(key, group);
             }
         }
@@ -77,7 +76,8 @@ public class ActionBank implements EnumValuesProvider {
             return null;
         }
         EnumDefinition enumDefinition = getEnumDefinition(enumName);
-        return enumDefinition != null ? enumDefinition.getValueDisplayName(canonicalValue)
+        return enumDefinition != null
+                ? enumDefinition.getValueDisplayName(canonicalValue)
                 : canonicalValue;
     }
 
@@ -145,8 +145,7 @@ public class ActionBank implements EnumValuesProvider {
     }
 
     private static List<Action> sortByName(Collection<Action> actions) {
-        return actions.stream()
-                .sorted(Comparator.comparing(Action::getName, String.CASE_INSENSITIVE_ORDER))
-                .collect(Collectors.toList());
+        return actions.stream().sorted(Comparator.comparing(Action::getName, String.CASE_INSENSITIVE_ORDER)).collect(
+                Collectors.toList());
     }
 }

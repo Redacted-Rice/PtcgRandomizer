@@ -3,7 +3,7 @@ package redactedrice.ptcgr.constants.romenums;
 import java.util.EnumSet;
 import java.util.Set;
 
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
 
 public enum WeaknessResistanceFlags {
     // @formatter:off
@@ -33,21 +33,21 @@ public enum WeaknessResistanceFlags {
 
     public EnergyType toEnergyType() {
         switch (this) {
-            case FIRE:
+            case FIRE :
                 return EnergyType.FIRE;
-            case GRASS:
+            case GRASS :
                 return EnergyType.GRASS;
-            case LIGHTNING:
+            case LIGHTNING :
                 return EnergyType.LIGHTNING;
-            case WATER:
+            case WATER :
                 return EnergyType.WATER;
-            case FIGHTING:
+            case FIGHTING :
                 return EnergyType.FIGHTING;
-            case PSYCHIC:
+            case PSYCHIC :
                 return EnergyType.PSYCHIC;
-            case COLORLESS:
+            case COLORLESS :
                 return EnergyType.COLORLESS;
-            default:
+            default :
                 return EnergyType.UNUSED_TYPE;
         }
     }
@@ -73,8 +73,8 @@ public enum WeaknessResistanceFlags {
     }
 
     /**
-     * Energy type abbreviations for each flag in the set in values() order
-     * combined with no separator. Returns "-" when empty
+     * Energy type abbreviations for each flag in the set in values() order combined with no separator. Returns "-" when
+     * empty
      */
     public static String abbreviationKey(Set<WeaknessResistanceFlags> set) {
         if (set == null || set.isEmpty()) {

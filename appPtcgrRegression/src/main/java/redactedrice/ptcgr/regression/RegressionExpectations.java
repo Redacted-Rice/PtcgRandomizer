@@ -16,15 +16,12 @@ public final class RegressionExpectations {
     static final String EXPECTED_FILES_KEY = "expectedFiles";
 
     static final List<String> DEFAULT_LOG_CONTAINS = List.of(HeadlessRunner.WROTE_PATCH_LOG_PREFIX);
-    static final List<String> DEFAULT_LOG_MUST_NOT_CONTAIN =
-            List.of("[ERROR ]", "Exception", " FAIL");
+    static final List<String> DEFAULT_LOG_MUST_NOT_CONTAIN = List.of("[ERROR ]", "Exception", " FAIL");
     static final List<String> DEFAULT_EXPECTED_FILES = List.of(defaultPatchFileName());
 
     private static String defaultPatchFileName() {
-        return FileExtensionUtils
-                .ensureExtension(new File(RandomizerCore.DEFAULT_PATCH_BASE_NAME),
-                        RandomizerCore.PATCH_FILE_EXTENSION)
-                .getName();
+        return FileExtensionUtils.ensureExtension(new File(RandomizerCore.DEFAULT_PATCH_BASE_NAME),
+                RandomizerCore.PATCH_FILE_EXTENSION).getName();
     }
 
     private final List<String> logContains;

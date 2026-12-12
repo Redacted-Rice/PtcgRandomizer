@@ -34,8 +34,7 @@ public class DiscreteChoiceEditor implements ArgumentValueEditor {
         if (choices.isEmpty()) {
             return 0;
         }
-        return choices.stream().max(Comparator.comparing(n -> n.toString().length()))
-                .orElse(choices.get(0));
+        return choices.stream().max(Comparator.comparing(n -> n.toString().length())).orElse(choices.get(0));
     }
 
     public static boolean prefersDropdownForDiscreteRange(double min, double max, double step) {

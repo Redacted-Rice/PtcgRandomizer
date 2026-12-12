@@ -41,11 +41,11 @@ public class ActionsTableModel extends AbstractTableModel {
     public Object getValueAt(int rowIndex, int columnIndex) {
         if (rowIndex < getDataRowCount()) {
             switch (ActionsTableColumn.fromValue(columnIndex)) {
-                case NAME:
+                case NAME :
                     return data.get(rowIndex).getName();
-                case CONFIG:
+                case CONFIG :
                     return data.get(rowIndex).numConfigs();
-                default:
+                default :
                     return "";
             }
         }

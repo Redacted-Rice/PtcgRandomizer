@@ -1,18 +1,17 @@
 package redactedrice.ptcgr.data;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
-
 import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.data.support.NameWithLevel;
 import redactedrice.ptcgr.rules.MoveAssignments;
 import redactedrice.randomizer.utils.IssueTracker;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MonsterCardTest {
     private MonsterCard someMonster(int level, CardId id) {
@@ -109,8 +108,8 @@ class MonsterCardTest {
         assertFalse(card.setMove(namedMove("RandomizedMove"), 0, false));
         assertTrue(card.getMove(0).isLockedViaAssignment());
         assertEquals("AssignedMove", card.getMove(0).name.toString());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("Refusing to overwrite locked assignment")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(
+                w -> w.contains("Refusing to overwrite locked assignment")));
 
         IssueTracker.clear();
         assertTrue(card.setMove(namedMove("RandomizedMove"), 0, true));
@@ -132,8 +131,7 @@ class MonsterCardTest {
         assertEquals(2, card.getNumMoves());
         assertTrue(card.getMove(1).isLockedViaAssignment());
         assertEquals("LockedMove", card.getMove(1).name.toString());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("Refusing to reduce move count")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("Refusing to reduce move count")));
 
         IssueTracker.clear();
         assertTrue(card.setNumMoves(1, true));
@@ -154,8 +152,8 @@ class MonsterCardTest {
         assertEquals(List.of(0), card.setMoves(List.of(card.getMove(0)), false));
         assertEquals(2, card.getNumMoves());
         assertTrue(card.getMove(1).isLockedViaAssignment());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("Refusing to overwrite locked assignment")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(
+                w -> w.contains("Refusing to overwrite locked assignment")));
     }
 
     @Test

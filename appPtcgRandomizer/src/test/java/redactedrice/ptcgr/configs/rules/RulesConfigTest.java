@@ -1,9 +1,5 @@
 package redactedrice.ptcgr.configs.rules;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -22,14 +18,18 @@ import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
 import redactedrice.ptcgr.data.Move;
+import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.ptcgr.resources.PtcgBundledResources;
 import redactedrice.ptcgr.rules.MoveAssignment;
 import redactedrice.ptcgr.rules.MoveAssignments;
 import redactedrice.ptcgr.rules.MoveExclusion;
 import redactedrice.ptcgr.rules.MoveExclusions;
 import redactedrice.ptcgr.rules.Rules;
-import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.randomizer.utils.IssueTracker;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RulesConfigTest {
     @TempDir
@@ -43,8 +43,7 @@ class RulesConfigTest {
     private RulesConfig readYaml(String yaml, String sourceFileName)
             throws IOException {
         writeYaml(yaml, sourceFileName);
-        Map<String, Object> node =
-                YamlIO.load(tempDir.resolve(sourceFileName).toFile());
+        Map<String, Object> node = YamlIO.load(tempDir.resolve(sourceFileName).toFile());
         return RulesConfig.readFromLoadedYamlMap(node, sourceFileName);
     }
 
@@ -83,8 +82,7 @@ class RulesConfigTest {
                 """;
         RulesConfig config = readYaml(yaml, "test.yaml");
 
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("missing required field \"move\"")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("missing required field \"move\"")));
         assertTrue(config.getMoveExclusionConfigs().isEmpty());
     }
 
@@ -102,8 +100,7 @@ class RulesConfigTest {
         Rules rules = new Rules();
         config.applyTo(rules, new CardGroup<>());
 
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("failed to find any card")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("failed to find any card")));
         assertTrue(rules.getMoveExclusions().getAllExclusions().isEmpty());
     }
 
@@ -174,8 +171,7 @@ class RulesConfigTest {
         rules.syncWithCards(cards);
 
         assertTrue(rules.getMoveAssignments().getAllAssignments().isEmpty());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("failed to resolve card")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("failed to resolve card")));
     }
 
     @Test
@@ -220,8 +216,7 @@ class RulesConfigTest {
     @Test
     void loadsUnsupportedMovesResource() throws IOException {
         Path defaultFile = tempDir.resolve(PtcgBundledResources.UNSUPPORTED_MOVES_FILE_NAME);
-        try (InputStream in =
-                getClass().getResourceAsStream(PtcgBundledResources.UNSUPPORTED_MOVES_CLASSPATH)) {
+        try (InputStream in = getClass().getResourceAsStream(PtcgBundledResources.UNSUPPORTED_MOVES_CLASSPATH)) {
             Files.copy(in, defaultFile);
         }
 
@@ -276,10 +271,8 @@ class RulesConfigTest {
         config.applyTo(rules, cards);
         assertEquals(2, rules.getMoveAssignments().getAllAssignments().size());
 
-        MoveExclusion emberExclusion = rules.getMoveExclusions().getAllExclusions().stream()
-                .filter(exclusion -> "Ember".equals(exclusion.getMoveName()))
-                .findFirst()
-                .orElseThrow();
+        MoveExclusion emberExclusion = rules.getMoveExclusions().getAllExclusions().stream().filter(
+                exclusion -> "Ember".equals(exclusion.getMoveName())).findFirst().orElseThrow();
         rules.removeMoveExclusion(emberExclusion);
 
         assertEquals(1, rules.getMoveExclusions().getAllExclusions().size());
@@ -360,10 +353,8 @@ class RulesConfigTest {
         Rules rules = new Rules();
         config.applyTo(rules, cards);
 
-        MoveExclusion emberExclusion = rules.getMoveExclusions().getAllExclusions().stream()
-                .filter(exclusion -> "Ember".equals(exclusion.getMoveName()))
-                .findFirst()
-                .orElseThrow();
+        MoveExclusion emberExclusion = rules.getMoveExclusions().getAllExclusions().stream().filter(
+                exclusion -> "Ember".equals(exclusion.getMoveName())).findFirst().orElseThrow();
         MoveExclusion emberWithoutAssignments = new MoveExclusion(emberExclusion.getCardId(),
                 emberExclusion.getMoveName(), emberExclusion.isRemoveFromPool(), false,
                 emberExclusion.getSourceFileName());
@@ -380,7 +371,7 @@ class RulesConfigTest {
         CardGroup<MonsterCard> cards = new CardGroup<>();
 
         for (String cardSpecifier : List.of("SomeMonster", "SomeMonster_1")) {
-        IssueTracker.clear();
+            IssueTracker.clear();
             RulesConfig config = readYaml("""
                     moveExclusions:
                       - remove_from_pool: true
@@ -391,8 +382,7 @@ class RulesConfigTest {
             Rules rules = new Rules();
             config.applyTo(rules, cards);
 
-            assertTrue(IssueTracker.getWarnings().stream()
-                    .anyMatch(w -> w.contains("must use name and level")));
+            assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("must use name and level")));
             assertTrue(rules.getMoveExclusions().getAllExclusions().isEmpty());
         }
     }
@@ -469,8 +459,7 @@ class RulesConfigTest {
         slotOne.applyTo(rules, cards);
 
         assertEquals(0, rules.getMoveAssignments().getAllAssignments().get(0).getMoveSlot());
-        assertEquals(1, slotOne.getMoveAssignmentConfigs().get(0).convertToYamlMap()
-                .get("to_move_slot"));
+        assertEquals(1, slotOne.getMoveAssignmentConfigs().get(0).convertToYamlMap().get("to_move_slot"));
 
         RulesConfig slotTwo = readYaml("""
                 moveAssignments:
@@ -481,8 +470,7 @@ class RulesConfigTest {
         slotTwo.applyTo(rules, cards);
 
         assertEquals(1, rules.getMoveAssignments().getAllAssignments().get(1).getMoveSlot());
-        assertEquals(2, slotTwo.getMoveAssignmentConfigs().get(0).convertToYamlMap()
-                .get("to_move_slot"));
+        assertEquals(2, slotTwo.getMoveAssignmentConfigs().get(0).convertToYamlMap().get("to_move_slot"));
     }
 
     @Test
@@ -542,8 +530,7 @@ class RulesConfigTest {
         config.applyTo(rules, cards);
 
         assertEquals(1, rules.getMoveAssignments().getAllAssignments().size());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("Conflicting assignment")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("Conflicting assignment")));
     }
 
     @Test
@@ -579,8 +566,7 @@ class RulesConfigTest {
         assignments.add(new MoveAssignment(card.id, 0, otherMove, "user added"), cards);
 
         assertEquals(1, assignments.getAllAssignments().size());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("SomeMonster lvl35")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("SomeMonster lvl35")));
     }
 
     @Test
@@ -621,8 +607,7 @@ class RulesConfigTest {
         config.applyTo(rules, cards);
 
         assertEquals(1, rules.getMoveExclusions().getAllExclusions().size());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .noneMatch(w -> w.contains("Duplicate exclusion")));
+        assertTrue(IssueTracker.getWarnings().stream().noneMatch(w -> w.contains("Duplicate exclusion")));
     }
 
     @Test

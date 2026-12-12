@@ -1,9 +1,5 @@
 package redactedrice.ptcgr.configs;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,11 +11,14 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.yaml.snakeyaml.Yaml;
-
 import redactedrice.ptcgr.configs.rules.RulesConfig;
 import redactedrice.ptcgr.constants.PtcgRandomizerVersion;
 import redactedrice.ptcgr.utils.FileExtensionUtils;
 import redactedrice.randomizer.utils.IssueTracker;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class YamlIOTest {
     @TempDir
@@ -72,8 +71,7 @@ class YamlIOTest {
         assertTrue(yamlText.startsWith("# PTCGR Randomization config\n"));
 
         @SuppressWarnings("unchecked")
-        Map<String, Object> loaded =
-                new Yaml().load(yamlText.substring(yamlText.indexOf('\n') + 1));
+        Map<String, Object> loaded = new Yaml().load(yamlText.substring(yamlText.indexOf('\n') + 1));
         assertEquals("42", loaded.get("seed"));
         assertEquals(Collections.emptyList(), loaded.get("actions"));
         assertFalse(loaded.containsKey("prescripts"));
@@ -86,6 +84,35 @@ class YamlIOTest {
 
         IssueTracker.clear();
         assertEquals(null, YamlIO.load(invalidFile.toFile()));
+    }
+
+    @Test
+    void saveIndentsListItemsUnderActionsLikePrettier() throws Exception {
+        Map<String, Object> action = Map.of("module", "evo_line_metadata_set", "version", "0.9");
+        Map<String, Object> root = Map.of("actions", List.of(action));
+
+        Path output = tempDir.resolve("list_indent.yaml");
+        YamlIO.save(output.toFile(), root, "");
+
+        String yamlText = Files.readString(output);
+        assertTrue(yamlText.contains("actions:\n  - "), yamlText);
+        assertTrue(yamlText.contains("module: evo_line_metadata_set"), yamlText);
+        assertTrue(yamlText.contains("version: '0.9'") || yamlText.contains("version: \"0.9\""), yamlText);
+    }
+
+    @Test
+    void saveRoundTripNormalizesLegacyListIndent() throws Exception {
+        Path fixture = Path.of("appPtcgRandomizer/src/main/resources/presets/preset_moves_free_for_all.yaml");
+        if (!Files.isRegularFile(fixture)) {
+            return;
+        }
+        Map<String, Object> root = YamlIO.load(fixture.toFile());
+        Path output = tempDir.resolve("round_trip.yaml");
+        YamlIO.save(output.toFile(), root);
+
+        String yamlText = Files.readString(output);
+        assertTrue(yamlText.contains("  - "), yamlText);
+        assertTrue(yamlText.contains("module:"), yamlText);
     }
 
     @Test

@@ -3,7 +3,7 @@ package redactedrice.ptcgr.rom;
 import java.util.HashMap;
 import java.util.Map;
 
-import redactedrice.gbcframework.addressing.AddressRange;
+import redactedrice.gbc.framework.addressing.AddressRange;
 import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.constants.romenums.DeckId;
 

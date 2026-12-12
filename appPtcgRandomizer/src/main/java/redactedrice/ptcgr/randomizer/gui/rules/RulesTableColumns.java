@@ -21,7 +21,7 @@ import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.StructuredGridHelpe
 
 /** Standard Swing helpers for editable rules table columns. */
 final class RulesTableColumns {
-    private static final String[] YES_NO_CHOICES = { "No", "Yes" };
+    private static final String[] YES_NO_CHOICES = {"No", "Yes"};
 
     private RulesTableColumns() {
     }
@@ -37,8 +37,7 @@ final class RulesTableColumns {
             public Component getTableCellEditorComponent(JTable table, Object value,
                     boolean isSelected, int row, int column) {
                 String label = Boolean.TRUE.equals(value) ? "Yes" : "No";
-                Component component =
-                        super.getTableCellEditorComponent(table, label, isSelected, row, column);
+                Component component = super.getTableCellEditorComponent(table, label, isSelected, row, column);
                 SwingUtilities.invokeLater(editCombo::showPopup);
                 return component;
             }
@@ -120,7 +119,8 @@ final class RulesTableColumns {
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value,
                 boolean isSelected, boolean hasFocus, int row, int column) {
-            JPanel panel = isRemovable.test(table.convertRowIndexToModel(row)) ? buttonPanel
+            JPanel panel = isRemovable.test(table.convertRowIndexToModel(row))
+                    ? buttonPanel
                     : emptyPanel;
             panel.setBackground(
                     isSelected ? table.getSelectionBackground() : table.getBackground());

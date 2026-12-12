@@ -1,6 +1,6 @@
 package redactedrice.ptcgr.constants.romenums;
 
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
 
 public enum EnergyType {
     // @formatter:off
@@ -55,22 +55,22 @@ public enum EnergyType {
 
     public WeaknessResistanceFlags toWeaknessResistanceFlag() {
         switch (this) {
-            case FIRE:
+            case FIRE :
                 return WeaknessResistanceFlags.FIRE;
-            case GRASS:
+            case GRASS :
                 return WeaknessResistanceFlags.GRASS;
-            case LIGHTNING:
+            case LIGHTNING :
                 return WeaknessResistanceFlags.LIGHTNING;
-            case WATER:
+            case WATER :
                 return WeaknessResistanceFlags.WATER;
-            case FIGHTING:
+            case FIGHTING :
                 return WeaknessResistanceFlags.FIGHTING;
-            case PSYCHIC:
+            case PSYCHIC :
                 return WeaknessResistanceFlags.PSYCHIC;
-            case COLORLESS:
+            case COLORLESS :
                 return WeaknessResistanceFlags.COLORLESS;
-            case UNUSED_TYPE:
-            default:
+            case UNUSED_TYPE :
+            default :
                 return null;
         }
     }

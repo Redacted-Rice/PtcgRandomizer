@@ -3,7 +3,8 @@ package redactedrice.ptcgr.randomizer.gui.moduleconfig.layout;
 // Computes shared widths for the module config ActionsTableColumn. Opening widths use the widest cell
 // in each column (clamped to min/max); extra space grows ActionsTableColumn proportionally by weight.
 public final class ModuleConfigColumnWidths {
-    private ModuleConfigColumnWidths() {}
+    private ModuleConfigColumnWidths() {
+    }
 
     public static int horizontalChrome(int dataColumnCount, int separatorColumnCount,
             int cellPaddingH, int lineWidth) {

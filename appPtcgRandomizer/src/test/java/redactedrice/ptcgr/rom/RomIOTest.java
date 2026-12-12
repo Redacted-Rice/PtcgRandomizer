@@ -1,12 +1,11 @@
 package redactedrice.ptcgr.rom;
 
+import org.junit.jupiter.api.Test;
+import redactedrice.ptcgr.constants.PtcgRomConstants;
+
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import org.junit.jupiter.api.Test;
-
-import redactedrice.ptcgr.constants.PtcgRomConstants;
 
 class RomIOTest {
 
@@ -30,8 +29,7 @@ class RomIOTest {
         byte[] tooSmall = new byte[rom.length - 1];
         System.arraycopy(rom, 0, tooSmall, 0, tooSmall.length);
 
-        IllegalArgumentException ex =
-                assertThrows(IllegalArgumentException.class, () -> RomIO.verifyRom(tooSmall));
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> RomIO.verifyRom(tooSmall));
         assertEquals("Failed to verify the rom: Expected size 1048576 but found 1048575",
                 ex.getMessage());
     }
@@ -41,8 +39,7 @@ class RomIOTest {
         byte[] rom = newMinimalVerifiedRomBytes();
         rom[PtcgRomConstants.HEADER_LOCATION] = (byte) 0x00;
 
-        IllegalArgumentException ex =
-                assertThrows(IllegalArgumentException.class, () -> RomIO.verifyRom(rom));
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> RomIO.verifyRom(rom));
         assertEquals("Failed to verify the rom: Header is incorrect!", ex.getMessage());
     }
 

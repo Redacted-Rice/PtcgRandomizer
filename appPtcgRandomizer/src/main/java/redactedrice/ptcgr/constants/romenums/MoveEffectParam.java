@@ -2,7 +2,7 @@ package redactedrice.ptcgr.constants.romenums;
 
 import java.util.Set;
 
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
 
 public enum MoveEffectParam {
     // CARD_DATA_ATTACK*_EFFECT_PARAM from pret card_data_constants.asm

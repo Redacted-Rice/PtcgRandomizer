@@ -14,24 +14,23 @@ import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.ptcgr.configs.Config;
 import redactedrice.ptcgr.configs.ConfigConflictApproach;
 import redactedrice.ptcgr.configs.ConfigMetadata;
-import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.configs.ConfigSections;
 import redactedrice.ptcgr.configs.YamlIO;
 import redactedrice.ptcgr.configs.modules.ActionConfig;
 import redactedrice.ptcgr.configs.rules.RulesConfig;
 import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
+import redactedrice.ptcgr.randomizer.Settings;
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
 import redactedrice.ptcgr.randomizer.gui.configs.ConfigsPanel;
 import redactedrice.ptcgr.randomizer.gui.configs.dialog.ConfigConflictDialog;
 import redactedrice.ptcgr.randomizer.gui.configs.dialog.LoadSectionsDialog;
 import redactedrice.ptcgr.randomizer.gui.configs.dialog.SavePresetDialog;
-import redactedrice.ptcgr.randomizer.Settings;
-import redactedrice.ptcgr.utils.FileExtensionUtils;
 import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
 import redactedrice.ptcgr.randomizer.gui.configs.model.LoadedIndicatorState;
 import redactedrice.ptcgr.rules.Rules;
+import redactedrice.ptcgr.utils.FileExtensionUtils;
 import redactedrice.ptcgr.utils.IssuePresenter;
 import redactedrice.randomizer.utils.IssueTracker;
 
@@ -158,7 +157,8 @@ public final class RandomizerAppConfigHelper {
                 app.getSeedField().getText(), app.getDualPanel().getSelectedActions(),
                 app.getRandomizer().getRules(), app.getRandomizer().getReferenceMonsterCards(),
                 app.getRandomizer().getActionBank()).hasAny();
-        return modified ? LoadedIndicatorState.LOADED_MODIFIED
+        return modified
+                ? LoadedIndicatorState.LOADED_MODIFIED
                 : LoadedIndicatorState.LOADED_UNCHANGED;
     }
 
@@ -389,7 +389,8 @@ public final class RandomizerAppConfigHelper {
 
     private ConfigSections chooseLoadSections(Config loaded, boolean partial) {
         if (!partial) {
-            return loaded.appliesSeedOnLoad() ? ConfigSections.FOR_FULL_LOAD
+            return loaded.appliesSeedOnLoad()
+                    ? ConfigSections.FOR_FULL_LOAD
                     : ConfigSections.FOR_FULL_LOAD_NO_SEED;
         }
         return LoadSectionsDialog.show(app.getMainFrame(), loaded, "Load Partial",

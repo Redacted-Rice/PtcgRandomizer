@@ -1,16 +1,9 @@
 package redactedrice.ptcgr.randomizer.launch;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.File;
-
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 
+import org.junit.jupiter.api.Test;
 import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.configs.Config;
 import redactedrice.ptcgr.configs.ConfigMetadata;
@@ -21,18 +14,22 @@ import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.ptcgr.randomizer.Settings;
 import redactedrice.randomizer.utils.LogLevel;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class HeadlessRunnerTest {
 
     @Test
     void runRequiresHeadlessFlag() {
         CommandLineArgs launch = CommandLineArgs.parse(
-                new String[] {CommandLineArgs.CONFIG_FLAG, "batch.yaml"});
+                new String[]{CommandLineArgs.CONFIG_FLAG, "batch.yaml"});
         assertEquals(HeadlessRunner.USAGE_ERROR, HeadlessRunner.run(launch));
     }
 
     @Test
     void headlessConfigWithoutPathReturnsUsageError() {
-        CommandLineArgs launch = CommandLineArgs.parse(new String[] {CommandLineArgs.HEADLESS_FLAG,
+        CommandLineArgs launch = CommandLineArgs.parse(new String[]{CommandLineArgs.HEADLESS_FLAG,
                 CommandLineArgs.CONFIG_FLAG});
         assertEquals(HeadlessRunner.USAGE_ERROR, HeadlessRunner.run(launch));
         assertFalse(launch.getUnknownArgs().isEmpty());
@@ -55,7 +52,7 @@ class HeadlessRunnerTest {
 
     @Test
     void makeRandomizeSettingsUsesCliLogLevelAndSeed() {
-        CommandLineArgs launch = CommandLineArgs.parse(new String[] {CommandLineArgs.LOG_LEVEL_FLAG,
+        CommandLineArgs launch = CommandLineArgs.parse(new String[]{CommandLineArgs.LOG_LEVEL_FLAG,
                 "debug"});
         Settings settings = HeadlessRunner.makeRandomizeSettings(launch, "42");
         assertEquals(LogLevel.DEBUG, settings.getLogLevel());
@@ -65,7 +62,7 @@ class HeadlessRunnerTest {
 
     @Test
     void outputDirPlacesStandardArtifacts() {
-        CommandLineArgs launch = CommandLineArgs.parse(new String[] {HeadlessRunner.OUTPUT_DIR_FLAG,
+        CommandLineArgs launch = CommandLineArgs.parse(new String[]{HeadlessRunner.OUTPUT_DIR_FLAG,
                 "out/dir", HeadlessRunner.SAVE_CONFIG_FLAG});
 
         File outDir = HeadlessRunner.resolveOutputDir(launch);
@@ -79,7 +76,7 @@ class HeadlessRunnerTest {
 
     @Test
     void outputDirDefaultsToAppDirectory() {
-        CommandLineArgs launch = CommandLineArgs.parse(new String[] {CommandLineArgs.CONFIG_FLAG,
+        CommandLineArgs launch = CommandLineArgs.parse(new String[]{CommandLineArgs.CONFIG_FLAG,
                 "batch.yaml"});
 
         assertEquals(AppDirectory.resolve(), HeadlessRunner.resolveOutputDir(launch));
@@ -88,9 +85,9 @@ class HeadlessRunnerTest {
     @Test
     void configUsesPathDefaultFileOrFailsWhenFlagHasNoPath() {
         CommandLineArgs withPath = CommandLineArgs.parse(
-                new String[] {CommandLineArgs.CONFIG_FLAG, "batch.yaml"});
-        CommandLineArgs noFlag = CommandLineArgs.parse(new String[] {CommandLineArgs.HEADLESS_FLAG});
-        CommandLineArgs pathOnly = CommandLineArgs.parse(new String[] {CommandLineArgs.CONFIG_FLAG});
+                new String[]{CommandLineArgs.CONFIG_FLAG, "batch.yaml"});
+        CommandLineArgs noFlag = CommandLineArgs.parse(new String[]{CommandLineArgs.HEADLESS_FLAG});
+        CommandLineArgs pathOnly = CommandLineArgs.parse(new String[]{CommandLineArgs.CONFIG_FLAG});
 
         assertEquals(new File("batch.yaml").getAbsoluteFile(),
                 HeadlessRunner.resolveConfigFile(withPath));

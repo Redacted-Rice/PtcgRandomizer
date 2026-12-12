@@ -39,8 +39,8 @@ public class HardcodedEffects {
 
     public void addCardNameUniqueEffect(String effectName, String cardName,
             CustomCardEffect effect) {
-        Map<String, CustomCardEffect> effectMap =
-                cardNameUniqueEffects.computeIfAbsent(effectName, k -> new HashMap<>());
+        Map<String, CustomCardEffect> effectMap = cardNameUniqueEffects.computeIfAbsent(effectName,
+                k -> new HashMap<>());
         effectMap.put(cardName, effect);
     }
 

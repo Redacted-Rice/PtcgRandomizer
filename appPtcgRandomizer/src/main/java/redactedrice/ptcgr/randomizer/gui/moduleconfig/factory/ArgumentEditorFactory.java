@@ -6,8 +6,8 @@ import java.util.List;
 
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.ArgumentValueEditor;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.EnumValuesProvider;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.DisplayChoice;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.DiscreteChoiceEditor;
+import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.DisplayChoice;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.EnumEditor;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.NumberFieldEditor;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.editor.StringFieldEditor;
@@ -24,7 +24,8 @@ import redactedrice.randomizer.lua.arguments.TypeDefinition;
 
 // Builds the right widget for an argument definition based on its base type and constraint.
 public final class ArgumentEditorFactory {
-    private ArgumentEditorFactory() {}
+    private ArgumentEditorFactory() {
+    }
 
     // Convenience overload for callers that don't need to resolve the ENUM base type
     public static ArgumentValueEditor create(ArgumentDefinition argDef) {
@@ -67,14 +68,14 @@ public final class ArgumentEditorFactory {
             @Override
             public ArgumentValueEditor visitBase(TypeDefinition type) {
                 switch (type.getBaseType()) {
-                    case INTEGER:
-                    case DOUBLE:
+                    case INTEGER :
+                    case DOUBLE :
                         return createForNumeric(type);
-                    case STRING:
+                    case STRING :
                         return createForString(type);
-                    case BOOLEAN:
+                    case BOOLEAN :
                         return createForBoolean();
-                    default:
+                    default :
                         // ENUM base type without a resolvable value list (see createForEnumType)
                         return new UnsupportedValueEditor();
                 }
@@ -115,15 +116,15 @@ public final class ArgumentEditorFactory {
             @Override
             public Object visitBase(TypeDefinition type) {
                 switch (type.getBaseType()) {
-                    case STRING:
+                    case STRING :
                         return "";
-                    case INTEGER:
+                    case INTEGER :
                         return 0;
-                    case DOUBLE:
+                    case DOUBLE :
                         return 0.0;
-                    case BOOLEAN:
+                    case BOOLEAN :
                         return Boolean.FALSE;
-                    default:
+                    default :
                         return null;
                 }
             }
@@ -160,9 +161,9 @@ public final class ArgumentEditorFactory {
                     (double) Integer.MAX_VALUE);
         }
         switch (constraint.getType()) {
-            case RANGE:
+            case RANGE :
                 return new NumberFieldEditor(integer, constraint.getMin(), constraint.getMax());
-            case DISCRETE_RANGE:
+            case DISCRETE_RANGE :
                 double min = constraint.getMin();
                 double max = constraint.getMax();
                 double step = constraint.getStep();
@@ -170,12 +171,12 @@ public final class ArgumentEditorFactory {
                     return DiscreteChoiceEditor.forDiscreteRange(integer, min, max, step);
                 }
                 return new NumberFieldEditor(integer, min, max, step);
-            case ENUM:
+            case ENUM :
                 List<Object> allowed = constraint.getAllowedValues();
                 return DiscreteChoiceEditor.forEnumValues(integer,
                         allowed != null ? allowed : List.of());
-            case ANY:
-            default:
+            case ANY :
+            default :
                 return new NumberFieldEditor(false, null, null);
         }
     }
@@ -214,10 +215,8 @@ public final class ArgumentEditorFactory {
             return List.of();
         }
         String enumName = type.getEnumName();
-        return values.stream()
-                .map(value -> new DisplayChoice(value,
-                        enumValuesProvider.getEnumValueDisplayName(enumName, value)))
-                .toList();
+        return values.stream().map(value -> new DisplayChoice(value,
+                enumValuesProvider.getEnumValueDisplayName(enumName, value))).toList();
     }
 
     private static List<String> resolveEnumChoices(TypeDefinition type,

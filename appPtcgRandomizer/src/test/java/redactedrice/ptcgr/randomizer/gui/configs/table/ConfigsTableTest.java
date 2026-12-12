@@ -1,7 +1,5 @@
 package redactedrice.ptcgr.randomizer.gui.configs.table;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
 import java.io.File;
@@ -9,11 +7,12 @@ import java.io.File;
 import javax.swing.SwingUtilities;
 
 import org.junit.jupiter.api.Test;
-
 import redactedrice.ptcgr.randomizer.gui.common.ToolTips;
 import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
 import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigsTableModel;
 import redactedrice.ptcgr.randomizer.gui.configs.model.LoadedIndicatorState;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ConfigsTableTest {
     @Test
@@ -97,7 +96,7 @@ class ConfigsTableTest {
             table.layoutColumnsForAvailableWidth(800);
 
             String expected = ToolTips.wrapping("Demo - Line one. Line two.");
-            for (int column : new int[] {ConfigsTableModel.COLUMN_NAME,
+            for (int column : new int[]{ConfigsTableModel.COLUMN_NAME,
                     ConfigsTableModel.COLUMN_PATH, ConfigsTableModel.COLUMN_SECTIONS,
                     ConfigsTableModel.COLUMN_DESCRIPTION}) {
                 Rectangle cell = table.getCellRect(0, column, false);

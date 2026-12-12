@@ -1,11 +1,5 @@
 package redactedrice.ptcgr.randomizer.gui.moduleconfig.layout;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.StructuredGridTestSupport.*;
-
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.util.LinkedHashMap;
@@ -17,12 +11,14 @@ import javax.swing.JComponent;
 import javax.swing.JTextField;
 
 import org.junit.jupiter.api.Test;
-
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.support.ModuleConfigGuiTestSupport;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.StructuredGridModel;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.StructuredGridPanel;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.StructuredGridTestSupport;
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.StructuredGridTestSupport.*;
 
 public class StructuredGridPanelTest extends ModuleConfigGuiTestSupport {
 
@@ -157,9 +153,8 @@ public class StructuredGridPanelTest extends ModuleConfigGuiTestSupport {
         editor.setValue(List.of(List.of(1, 2), List.of(3)));
         assertEquals(List.of(List.of(1, 2), List.of(3)), editor.getValue());
 
-        findRemoveButtons(editor.getComponent()).stream()
-                .filter(StructuredGridTestSupport::isFramedRemoveButton).findFirst().orElseThrow()
-                .doClick();
+        findRemoveButtons(editor.getComponent()).stream().filter(
+                StructuredGridTestSupport::isFramedRemoveButton).findFirst().orElseThrow().doClick();
         assertEquals(List.of(List.of(3)), editor.getValue());
     }
 
@@ -176,44 +171,42 @@ public class StructuredGridPanelTest extends ModuleConfigGuiTestSupport {
 
         List<JButton> removeButtons = findRemoveButtons(editor.getComponent());
         assertEquals(3, removeButtons.size());
-        List<JButton> outerRemoveButtons = removeButtons.stream()
-                .filter(StructuredGridTestSupport::isFramedRemoveButton).toList();
+        List<JButton> outerRemoveButtons = removeButtons.stream().filter(
+                StructuredGridTestSupport::isFramedRemoveButton).toList();
         assertEquals(1, outerRemoveButtons.size());
         assertEquals(3, gridBagConstraintsOf(outerRemoveButtons.get(0)).gridheight);
-        assertEquals(2, removeButtons.stream().filter(button -> !isFramedRemoveButton(button))
-                .filter(button -> gridBagConstraintsOf(button).gridheight == 1).count());
+        assertEquals(2, removeButtons.stream().filter(button -> !isFramedRemoveButton(button)).filter(
+                button -> gridBagConstraintsOf(button).gridheight == 1).count());
     }
 
     @Test
     void nestedListUsesExpectedGridLayout() {
-        TypeDefinition rootType =
-                TypeDefinition.listOf(TypeDefinition.listOf(TypeDefinition.integer()));
+        TypeDefinition rootType = TypeDefinition.listOf(TypeDefinition.listOf(TypeDefinition.integer()));
         StructuredGridPanel editor = new StructuredGridPanel(rootType, null);
         editor.setValue(List.of(List.of(1, 2, 3), List.of(4)));
 
         List<JButton> removeButtons = findRemoveButtons(editor.getComponent());
         assertEquals(6, removeButtons.size());
 
-        List<JButton> outerRemoveButtons = removeButtons.stream()
-                .filter(StructuredGridTestSupport::isFramedRemoveButton).toList();
+        List<JButton> outerRemoveButtons = removeButtons.stream().filter(
+                StructuredGridTestSupport::isFramedRemoveButton).toList();
         assertEquals(2, outerRemoveButtons.size());
         assertEquals(4, gridBagConstraintsOf(outerRemoveButtons.get(0)).gridheight);
         assertEquals(2, gridBagConstraintsOf(outerRemoveButtons.get(1)).gridheight);
-        assertEquals(4, removeButtons.stream().filter(button -> !isFramedRemoveButton(button))
-                .filter(button -> gridBagConstraintsOf(button).gridheight == 1).count());
+        assertEquals(4, removeButtons.stream().filter(button -> !isFramedRemoveButton(button)).filter(
+                button -> gridBagConstraintsOf(button).gridheight == 1).count());
 
-        JButton removeButton = removeButtons.stream()
-                .filter(button -> !isFramedRemoveButton(button)).findFirst().orElseThrow();
-        JComponent valueField = (JComponent) findComponents(editor.getComponent(), JTextField.class)
-                .get(0).getParent();
+        JButton removeButton = removeButtons.stream().filter(
+                button -> !isFramedRemoveButton(button)).findFirst().orElseThrow();
+        JComponent valueField = (JComponent) findComponents(editor.getComponent(), JTextField.class).get(0).getParent();
         assertTrue(
                 gridBagConstraintsOf(removeButton).gridx > gridBagConstraintsOf(valueField).gridx);
         assertEquals(GridBagConstraints.CENTER, gridBagConstraintsOf(removeButton).anchor);
 
         editor.setValue(List.of(List.of(1)));
         int totalColumns = StructuredGridModel.totalColumns(rootType);
-        JButton outerRemove = findRemoveButtons(editor.getComponent()).stream()
-                .filter(StructuredGridTestSupport::isFramedRemoveButton).findFirst().orElseThrow();
+        JButton outerRemove = findRemoveButtons(editor.getComponent()).stream().filter(
+                StructuredGridTestSupport::isFramedRemoveButton).findFirst().orElseThrow();
         assertEquals(totalColumns - 1, gridBagConstraintsOf(outerRemove).gridx);
 
         List<JButton> addButtons = findAddButtons(editor.getComponent());
@@ -326,9 +319,8 @@ public class StructuredGridPanelTest extends ModuleConfigGuiTestSupport {
         flatTableEditor.setValue(linkedMap("fire", 10, "water", 5));
         assertEquals(0, countHorizontalSeparators(flatTableEditor.getComponent()));
 
-        StructuredGridPanel nestedTableEditor =
-                new StructuredGridPanel(TypeDefinition.tableOf(TypeDefinition.string(),
-                        TypeDefinition.listOf(TypeDefinition.integer())), null);
+        StructuredGridPanel nestedTableEditor = new StructuredGridPanel(TypeDefinition.tableOf(TypeDefinition.string(),
+                TypeDefinition.listOf(TypeDefinition.integer())), null);
         nestedTableEditor.setValue(Map.of("fire", List.of(1)));
         assertTrue(separatorAboveAdd((JComponent) nestedTableEditor.getComponent()));
     }

@@ -22,8 +22,7 @@ public class EnumEditor implements ArgumentValueEditor {
     }
 
     private static String widestChoice(List<?> choices) {
-        return choices.stream().map(EnumEditor::choiceLabel)
-                .max(Comparator.comparingInt(String::length)).orElse("");
+        return choices.stream().map(EnumEditor::choiceLabel).max(Comparator.comparingInt(String::length)).orElse("");
     }
 
     private static String choiceLabel(Object choice) {

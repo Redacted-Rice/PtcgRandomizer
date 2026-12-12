@@ -14,10 +14,10 @@ import redactedrice.randomizer.lua.arguments.TypeDefinition;
 // occupying a contiguous span of rows under its parent entry's remove/key cell. See
 // StructuredGridPanel for the Swing renderer that turns this into a GridBagLayout.
 //
-// Values are tracked internally as "raw" entries - a List<Object> either way, where a LIST's 
+// Values are tracked internally as "raw" entries - a List<Object> either way, where a LIST's
 // raw entries are just its element values and a TABLE or LIST of tuples raw entries are
-// pairs. This intentionally allows transient duplicate table keys (e.g. right after "+ Add", 
-// before the user renames the new key) - toPublic is where table duplicates are finally 
+// pairs. This intentionally allows transient duplicate table keys (e.g. right after "+ Add",
+// before the user renames the new key) - toPublic is where table duplicates are finally
 // rejected.
 public final class StructuredGridModel {
     private StructuredGridModel() {
@@ -51,7 +51,8 @@ public final class StructuredGridModel {
         TypeDefinition child = type.getCollectionValueType();
         if (type.hasPairRows()) {
             LayoutControlCounts childCounts = layoutControlCounts(child);
-            int removeButtons = type.hasFixedKeys() ? childCounts.removeButtons()
+            int removeButtons = type.hasFixedKeys()
+                    ? childCounts.removeButtons()
                     : 1 + childCounts.removeButtons();
             return new LayoutControlCounts(1 + childCounts.entryBoxes(), removeButtons,
                     1 + childCounts.tableLevels());
@@ -182,7 +183,8 @@ public final class StructuredGridModel {
                     throw new IllegalArgumentException("Duplicate table key: " + key);
                 }
                 String fixedKey = String.valueOf(key);
-                Object value = type.isFixedValue(fixedKey) ? type.getFixedValues().get(fixedKey)
+                Object value = type.isFixedValue(fixedKey)
+                        ? type.getFixedValues().get(fixedKey)
                         : toPublicValue(valueType, pair.value());
                 result.put(key, value);
             }

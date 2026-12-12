@@ -5,21 +5,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
 import redactedrice.ptcgr.configs.modules.ActionConfig;
 import redactedrice.ptcgr.configs.modules.ScriptConfig;
 import redactedrice.ptcgr.configs.rules.RulesConfig;
+import redactedrice.ptcgr.constants.PtcgRandomizerVersion;
 import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
-import redactedrice.ptcgr.rules.Rules;
-import redactedrice.ptcgr.constants.PtcgRandomizerVersion;
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
-import redactedrice.randomizer.utils.IssueTracker;
+import redactedrice.ptcgr.rules.Rules;
 import redactedrice.randomizer.lua.Module;
+import redactedrice.randomizer.utils.IssueTracker;
 
 /**
- * App config for save and load. Load only applies sections that were in the
- * file.
+ * App config for save and load. Load only applies sections that were in the file.
  */
 public final class Config {
     public static final int CURRENT_FORMAT_VERSION = 1;
@@ -179,9 +179,11 @@ public final class Config {
         ConfigMetadata yamlMetadata = metadata != null ? metadata : ConfigMetadata.empty();
         RulesConfig rulesConfig = RulesConfig.fromRules(rules, cards);
         List<ActionConfig> actionConfigs = convertActions(actions);
-        List<ScriptConfig> preScripts = actionConfigs.isEmpty() ? List.of()
+        List<ScriptConfig> preScripts = actionConfigs.isEmpty()
+                ? List.of()
                 : convertScripts(actionBank.getPreScripts());
-        List<ScriptConfig> postScripts = actionConfigs.isEmpty() ? List.of()
+        List<ScriptConfig> postScripts = actionConfigs.isEmpty()
+                ? List.of()
                 : convertScripts(actionBank.getPostScripts());
         return new Config(seed, actionConfigs, preScripts, postScripts, rulesConfig, yamlMetadata);
     }
@@ -508,8 +510,7 @@ public final class Config {
                 continue;
             }
             @SuppressWarnings("unchecked")
-            ActionConfig parsed = ActionConfig
-                    .readFromLoadedYamlMap((Map<String, Object>) actionMap, entryLabel);
+            ActionConfig parsed = ActionConfig.readFromLoadedYamlMap((Map<String, Object>) actionMap, entryLabel);
             if (parsed != null) {
                 actions.add(parsed);
             }
@@ -536,8 +537,7 @@ public final class Config {
                 continue;
             }
             @SuppressWarnings("unchecked")
-            ScriptConfig parsed = ScriptConfig
-                    .readFromLoadedYamlMap((Map<String, Object>) scriptMap, entryLabel);
+            ScriptConfig parsed = ScriptConfig.readFromLoadedYamlMap((Map<String, Object>) scriptMap, entryLabel);
             if (parsed != null) {
                 scripts.add(parsed);
             }

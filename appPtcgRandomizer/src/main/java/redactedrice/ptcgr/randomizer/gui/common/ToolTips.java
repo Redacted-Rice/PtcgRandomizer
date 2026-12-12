@@ -4,7 +4,8 @@ package redactedrice.ptcgr.randomizer.gui.common;
 public final class ToolTips {
     private static final int DEFAULT_WRAP_WIDTH_PX = 320;
 
-    private ToolTips() {}
+    private ToolTips() {
+    }
 
     public static String wrapping(String text) {
         return wrapping(text, DEFAULT_WRAP_WIDTH_PX);

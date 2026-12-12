@@ -1,16 +1,15 @@
 package redactedrice.ptcgr.compiler;
 
-
 import java.io.IOException;
 import java.util.Arrays;
 
-import redactedrice.compiler.CompilerUtils;
-import redactedrice.compiler.instructions.BasicInstruction;
-import redactedrice.compiler.instructions.addressref.BlockBankLoadedAddress;
-import redactedrice.compiler.instructions.basic.Rst;
-import redactedrice.gbcframework.QueuedWriter;
-import redactedrice.gbcframework.RomConstants;
-import redactedrice.gbcframework.addressing.BankAddress;
+import redactedrice.gbc.framework.QueuedWriter;
+import redactedrice.gbc.framework.RomConstants;
+import redactedrice.gbc.framework.addressing.BankAddress;
+import redactedrice.gbc.gbz80compiler.CompilerUtils;
+import redactedrice.gbc.gbz80compiler.instructions.BasicInstruction;
+import redactedrice.gbc.gbz80compiler.instructions.addressref.BlockBankLoadedAddress;
+import redactedrice.gbc.gbz80compiler.instructions.basic.Rst;
 
 // TODO: Does not support labels as its not really benificial. Labels are more about
 // new blocks not assigning existing code to a label

@@ -1,9 +1,8 @@
 package redactedrice.ptcgr.constants.romenums;
 
+import redactedrice.gbc.framework.utils.ByteUtils;
+
 import static redactedrice.ptcgr.constants.CharMapConstants.SYMBOL_PREFIX_CHAR;
-
-import redactedrice.gbcframework.utils.ByteUtils;
-
 
 public enum SpecialSymbol {
     // @formatter:off

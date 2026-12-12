@@ -1,17 +1,16 @@
 package redactedrice.ptcgr.compiler;
 
-
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Map;
 
-import redactedrice.compiler.CompilerUtils;
-import redactedrice.compiler.instructions.FixedLengthInstruction;
-import redactedrice.compiler.CompilerConstants.RegisterPair;
-import redactedrice.gbcframework.QueuedWriter;
-import redactedrice.gbcframework.addressing.AssignedAddresses;
-import redactedrice.gbcframework.addressing.BankAddress;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.QueuedWriter;
+import redactedrice.gbc.framework.addressing.AssignedAddresses;
+import redactedrice.gbc.framework.addressing.BankAddress;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.CompilerConstants.RegisterPair;
+import redactedrice.gbc.gbz80compiler.CompilerUtils;
+import redactedrice.gbc.gbz80compiler.instructions.FixedLengthInstruction;
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.data.romtexts.CardName;
 import redactedrice.ptcgr.data.romtexts.OneBlockText;
@@ -79,26 +78,26 @@ public class Ldtx extends FixedLengthInstruction {
         int maxLines = Integer.MAX_VALUE; // Unbounded by default
         int charsPerLine; // Unbounded by default
         switch (formatAndVal[0].toLowerCase()) {
-        case "pokename":
-            return new CardName(true, formatAndVal[1]); // true == pokename
-        case "cardname":
-            return new CardName(false, formatAndVal[1]); // false == not poke name
-        case "pokedesc":
-            return new PokeDescription(formatAndVal[1]);
-        case "textbox":
-            charsPerLine = PtcgRomConstants.MAX_CHARS_PER_LINE_TEXTBOX;
-            break;
-        case "halftextbox":
-            charsPerLine = PtcgRomConstants.MAX_CHARS_PER_LINE_HALF_TEXTBOX;
-            maxLines = PtcgRomConstants.MAX_LINES_HALF_TEXTBOX;
-            break;
-        default:
-            String[] charsLines = formatAndVal[0].split(",");
-            charsPerLine = Integer.parseInt(charsLines[0]);
-            if (charsLines.length > 1) {
-                maxLines = Integer.parseInt(charsLines[1]);
-            }
-            break;
+            case "pokename" :
+                return new CardName(true, formatAndVal[1]); // true == pokename
+            case "cardname" :
+                return new CardName(false, formatAndVal[1]); // false == not poke name
+            case "pokedesc" :
+                return new PokeDescription(formatAndVal[1]);
+            case "textbox" :
+                charsPerLine = PtcgRomConstants.MAX_CHARS_PER_LINE_TEXTBOX;
+                break;
+            case "halftextbox" :
+                charsPerLine = PtcgRomConstants.MAX_CHARS_PER_LINE_HALF_TEXTBOX;
+                maxLines = PtcgRomConstants.MAX_LINES_HALF_TEXTBOX;
+                break;
+            default :
+                String[] charsLines = formatAndVal[0].split(",");
+                charsPerLine = Integer.parseInt(charsLines[0]);
+                if (charsLines.length > 1) {
+                    maxLines = Integer.parseInt(charsLines[1]);
+                }
+                break;
         }
 
         return new OneBlockText(formatAndVal[1], charsPerLine, maxLines);
