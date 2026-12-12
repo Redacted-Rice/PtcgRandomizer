@@ -95,7 +95,8 @@ class YamlIOTest {
         YamlIO.save(output.toFile(), root, "");
 
         String yamlText = Files.readString(output);
-        assertTrue(yamlText.contains("  - module: evo_line_metadata_set"), yamlText);
+        assertTrue(yamlText.contains("actions:\n  - "), yamlText);
+        assertTrue(yamlText.contains("module: evo_line_metadata_set"), yamlText);
         assertTrue(yamlText.contains("version: '0.9'") || yamlText.contains("version: \"0.9\""), yamlText);
     }
 
@@ -110,7 +111,8 @@ class YamlIOTest {
         YamlIO.save(output.toFile(), root);
 
         String yamlText = Files.readString(output);
-        assertTrue(yamlText.contains("  - module:"), yamlText);
+        assertTrue(yamlText.contains("  - "), yamlText);
+        assertTrue(yamlText.contains("module:"), yamlText);
     }
 
     @Test

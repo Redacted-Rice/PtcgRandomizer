@@ -76,6 +76,8 @@ jobs:
           repository: ${{ steps.sibling_refs.outputs.org }}/UniversalRandomizerJava
           ref: ${{ steps.sibling_refs.outputs.universal_randomizer_java }}
           path: UniversalRandomizerJava
+          # UniversalRandomizerCore is a submodule so we need to recurse it
+          submodules: recursive
 
       - name: Set up JDK 20
         uses: actions/setup-java@v4
