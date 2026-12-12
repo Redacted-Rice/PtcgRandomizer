@@ -30,7 +30,7 @@ jobs:
           set -euo pipefail
           props=gradle/sibling-repos.properties
           ref() { grep -E "^${1}\\.ref=" "$props" | cut -d= -f2- | tr -d '\r' | head -n1; }
-          org="$(grep -E '^github\\.org=' "$props" | cut -d= -f2- | tr -d '\r' | head -n1)"
+          org="$(grep -E '^github\.org=' "$props" | cut -d= -f2- | tr -d '\r' | head -n1)"
           echo "org=${org:-Redacted-Rice}" >> "$GITHUB_OUTPUT"
           echo "gbc_framework=$(ref GbcFramework)" >> "$GITHUB_OUTPUT"
           echo "gbc_rom_packer=$(ref GbcRomPacker)" >> "$GITHUB_OUTPUT"
