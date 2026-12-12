@@ -81,4 +81,4 @@ jobs:
           cache: gradle
 
       - name: CI (formatCheck + test)
-        run: ./gradlew ci --no-daemon --no-configuration-cache
+        run: bash ./gradlew ci --no-daemon --no-configuration-cache
