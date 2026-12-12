@@ -165,9 +165,3 @@ tasks.register("test") {
     description = "Runs the test suite"
     dependsOn(":appPtcgRandomizer:test", ":appPtcgrRegression:test")
 }
-
-tasks.register("ci") {
-    group = "verification"
-    description = "GitHub Actions entry point: formatCheck then test"
-    dependsOn("formatCheck", "test")
-}

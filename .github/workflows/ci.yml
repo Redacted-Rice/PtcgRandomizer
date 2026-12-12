@@ -13,6 +13,10 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gradle_task: [formatCheck, test]
     defaults:
       run:
         working-directory: PtcgRandomizer
@@ -80,5 +84,5 @@ jobs:
           java-version: '20'
           cache: gradle
 
-      - name: CI (formatCheck + test)
-        run: bash ./gradlew ci --no-daemon --no-configuration-cache
+      - name: Gradle ${{ matrix.gradle_task }}
+        run: bash ./gradlew ${{ matrix.gradle_task }} --no-daemon --no-configuration-cache
