@@ -19,7 +19,7 @@ jobs:
 
     steps:
       - name: Checkout PtcgRandomizer
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: PtcgRandomizer
 
@@ -39,35 +39,35 @@ jobs:
           echo "universal_randomizer_java=$(ref UniversalRandomizerJava)" >> "$GITHUB_OUTPUT"
 
       - name: Checkout GbcFramework
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ steps.sibling_refs.outputs.org }}/GbcFramework
           ref: ${{ steps.sibling_refs.outputs.gbc_framework }}
           path: GbcFramework
 
       - name: Checkout GbcRomPacker
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ steps.sibling_refs.outputs.org }}/GbcRomPacker
           ref: ${{ steps.sibling_refs.outputs.gbc_rom_packer }}
           path: GbcRomPacker
 
       - name: Checkout Gbz80Compiler
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ steps.sibling_refs.outputs.org }}/Gbz80Compiler
           ref: ${{ steps.sibling_refs.outputs.gbz80_compiler }}
           path: Gbz80Compiler
 
       - name: Checkout BpsQueuedWriter
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ steps.sibling_refs.outputs.org }}/BpsQueuedWriter
           ref: ${{ steps.sibling_refs.outputs.bps_queued_writer }}
           path: BpsQueuedWriter
 
       - name: Checkout UniversalRandomizerJava
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ steps.sibling_refs.outputs.org }}/UniversalRandomizerJava
           ref: ${{ steps.sibling_refs.outputs.universal_randomizer_java }}
@@ -76,7 +76,7 @@ jobs:
           submodules: recursive
 
       - name: Set up JDK 20
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '20'

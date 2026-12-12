@@ -1,7 +1,7 @@
 #
 # https://help.github.com/articles/dealing-with-line-endings/
 #
-# For consistency our auto fomratters use LF
+# For consistency our auto formatters use LF
 *.java          text eol=lf
 *.lua           text eol=lf
 *.yaml          text eol=lf
