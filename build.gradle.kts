@@ -1,4 +1,5 @@
 import com.diffplug.spotless.LineEnding
+import com.github.gradle.node.npm.task.NpmSetupTask
 import java.io.File
 import java.net.URI
 import org.gradle.api.DefaultTask
@@ -9,14 +10,23 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.internal.os.OperatingSystem
 
-plugins { id("com.diffplug.spotless") version "7.2.1" }
+plugins {
+    id("com.diffplug.spotless") version "7.2.1"
+    id("com.github.node-gradle.node") version "7.1.0"
+}
+
+node {
+    version.set("22.12.0")
+    download.set(true)
+    workDir.set(layout.buildDirectory.dir("nodejs"))
+}
 
 repositories { mavenCentral() }
 
 val eclipseFormatter = file("gradle/eclipse-formatter.xml")
 val prettierConfig = file("gradle/prettierrc.json")
 val prettierPackages = mapOf("prettier" to "3.4.2")
-val styluaConfig = layout.projectDirectory.file(".stylua.toml")
+val styluaTomlFile = layout.projectDirectory.file(".stylua.toml")
 val styluaRelease = "2.6.0"
 val styluaInstallDir = layout.buildDirectory.dir("stylua/$styluaRelease")
 val styluaRoots =
@@ -72,38 +82,44 @@ val styluaExeProvider =
     }
 
 tasks.register<InstallStyluaTask>("installStylua") {
-    notCompatibleWithConfigurationCache("downloads StyLua binary")
     group = "build setup"
     description = "Downloads StyLua $styluaRelease into build/stylua (not committed)"
     styluaExe.set(styluaExeProvider)
     styluaVersion.set(styluaRelease)
 }
 
-tasks.register<Exec>("styluaApply") {
-    notCompatibleWithConfigurationCache("StyLua runs an external formatter process")
+tasks.register<RunStyluaTask>("styluaApply") {
     group = "formatting"
     description = "Formats Lua with StyLua"
     dependsOn("installStylua")
-    workingDir = rootDir
-    doFirst {
-        val exe = styluaExeProvider.get().asFile
-        commandLine(listOf(exe.absolutePath, "--config-path", styluaConfig.asFile.absolutePath) + styluaRoots)
-    }
+    projectRoot.set(layout.projectDirectory)
+    styluaExe.set(styluaExeProvider)
+    styluaToml.set(styluaTomlFile)
+    runCheck.set(false)
+    luaPathRoots.set(styluaRoots)
 }
 
-tasks.register<Exec>("styluaCheck") {
-    notCompatibleWithConfigurationCache("StyLua runs an external formatter process")
+tasks.register<RunStyluaTask>("styluaCheck") {
     group = "verification"
     description = "Fails if Lua is not StyLua-formatted"
     dependsOn("installStylua")
-    workingDir = rootDir
-    doFirst {
-        val exe = styluaExeProvider.get().asFile
-        commandLine(
-            listOf(exe.absolutePath, "--check", "--config-path", styluaConfig.asFile.absolutePath) + styluaRoots
-        )
-    }
+    projectRoot.set(layout.projectDirectory)
+    styluaExe.set(styluaExeProvider)
+    styluaToml.set(styluaTomlFile)
+    runCheck.set(true)
+    luaPathRoots.set(styluaRoots)
 }
+
+val npmExecutableForPrettier =
+    tasks.named<NpmSetupTask>("npmSetup").map { npmSetup ->
+        val npmDir = npmSetup.npmDir.get().asFile
+        if (OperatingSystem.current().isWindows) {
+                File(npmDir, "npm.cmd")
+            } else {
+                File(npmDir, "bin/npm")
+            }
+            .absolutePath
+    }
 
 spotless {
     lineEndings = LineEnding.UNIX
@@ -125,15 +141,13 @@ spotless {
         target(
             "appPtcgRandomizer/src/**/*.yaml",
             "appPtcgRandomizer/src/**/*.yml",
-            "appPtcgRandomizer/presets/**/*.yaml",
-            "appPtcgRandomizer/presets/**/*.yml",
             "appPtcgrRegression/src/**/*.yaml",
             "appPtcgrRegression/src/**/*.yml",
         )
         targetExclude("**/build/**", "**/bin/**")
         trimTrailingWhitespace()
         endWithNewline()
-        prettier(prettierPackages).configFile(prettierConfig)
+        prettier(prettierPackages).configFile(prettierConfig).npmExecutable(npmExecutableForPrettier.get())
     }
     kotlinGradle {
         target("**/*.gradle.kts")
@@ -147,6 +161,10 @@ spotless {
         }
     }
 }
+
+tasks.named("spotlessInternalRegisterDependencies").configure { dependsOn("nodeSetup", "npmSetup") }
+
+tasks.matching { it.name.startsWith("spotlessYaml") }.configureEach { dependsOn("nodeSetup", "npmSetup") }
 
 tasks.register("format") {
     group = "formatting"

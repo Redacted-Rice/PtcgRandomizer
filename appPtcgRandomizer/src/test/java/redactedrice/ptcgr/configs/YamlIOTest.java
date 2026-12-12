@@ -102,7 +102,7 @@ class YamlIOTest {
 
     @Test
     void saveRoundTripNormalizesLegacyListIndent() throws Exception {
-        Path fixture = Path.of("appPtcgRandomizer/presets/my_ptcgr_preset.yaml.bak");
+        Path fixture = Path.of("appPtcgRandomizer/src/main/resources/presets/preset_moves_free_for_all.yaml");
         if (!Files.isRegularFile(fixture)) {
             return;
         }
