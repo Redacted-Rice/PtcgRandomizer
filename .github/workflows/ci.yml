@@ -82,29 +82,21 @@ jobs:
           java-version: '20'
           cache: gradle
 
+      - name: Install Xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
       # One job and gradle setup cache to avoid rate limiting in Maven
       # Two separate steps still to have the errors separate
       - name: Gradle formatCheck
         id: format_check
         continue-on-error: true
-        run: bash ./gradlew formatCheck --no-daemon --no-configuration-cache
+        run: bash .github/scripts/gradle-with-maven-retry.sh formatCheck
 
       - name: Gradle test
         id: test
         if: ${{ !cancelled() }}
         continue-on-error: true
-        run: |
-          set -euo pipefail
-          for attempt in 1 2 3; do
-            if bash ./gradlew test --no-daemon --no-configuration-cache; then
-              exit 0
-            fi
-            if [ "$attempt" -eq 3 ]; then
-              exit 1
-            fi
-            echo "Gradle test failed (attempt ${attempt}), retrying in 45s..."
-            sleep 45
-          done
+        run: xvfb-run -a bash .github/scripts/gradle-with-maven-retry.sh test
 
       - name: Summarize verify
         if: ${{ !cancelled() }}
