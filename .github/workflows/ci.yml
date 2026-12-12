@@ -13,10 +13,6 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        gradle_task: [formatCheck, test]
     defaults:
       run:
         working-directory: PtcgRandomizer
@@ -86,5 +82,41 @@ jobs:
           java-version: '20'
           cache: gradle
 
-      - name: Gradle ${{ matrix.gradle_task }}
-        run: bash ./gradlew ${{ matrix.gradle_task }} --no-daemon --no-configuration-cache
+      # One job and gradle setup cache to avoid rate limiting in Maven
+      # Two separate steps still to have the errors separate
+      - name: Gradle formatCheck
+        id: format_check
+        continue-on-error: true
+        run: bash ./gradlew formatCheck --no-daemon --no-configuration-cache
+
+      - name: Gradle test
+        id: test
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if bash ./gradlew test --no-daemon --no-configuration-cache; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "Gradle test failed (attempt ${attempt}), retrying in 45s..."
+            sleep 45
+          done
+
+      - name: Summarize verify
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          failed=0
+          if [ "${{ steps.format_check.outcome }}" != "success" ]; then
+            echo "::error::formatCheck failed"
+            failed=1
+          fi
+          if [ "${{ steps.test.outcome }}" != "success" ]; then
+            echo "::error::test failed"
+            failed=1
+          fi
+          exit "${failed}"
