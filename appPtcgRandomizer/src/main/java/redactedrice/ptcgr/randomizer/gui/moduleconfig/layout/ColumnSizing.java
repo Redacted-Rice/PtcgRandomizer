@@ -7,8 +7,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JTextField;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.LayoutControlCounts;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.StructuredGridModel;
+
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
 
 // Minimum widths and natural content measurement for module config ActionsTableColumn.
@@ -21,7 +20,8 @@ public final class ColumnSizing {
     private static final int TEXT_WIDTH_PADDING = 4;
     private static final int COMBO_ARROW_PADDING = 20;
 
-    private ColumnSizing() {}
+    private ColumnSizing() {
+    }
 
     public static int minimumValueWidth(TypeDefinition valueType) {
         return minimumValueWidth(valueType, true);

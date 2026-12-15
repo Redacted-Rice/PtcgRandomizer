@@ -99,8 +99,7 @@ public class ConfigsTable extends JTable {
         configureFlexibleColumn(ConfigsTableModel.COLUMN_NAME, NAME_MIN_WIDTH, NAME_MAX_WIDTH);
         configureFlexibleColumn(ConfigsTableModel.COLUMN_PATH, PATH_MIN_WIDTH, PATH_MAX_WIDTH);
         configureFixedColumn(ConfigsTableModel.COLUMN_SECTIONS, SECTIONS_COLUMN_WIDTH);
-        getColumnModel().getColumn(ConfigsTableModel.COLUMN_DESCRIPTION)
-                .setMinWidth(DESCRIPTION_MIN_WIDTH);
+        getColumnModel().getColumn(ConfigsTableModel.COLUMN_DESCRIPTION).setMinWidth(DESCRIPTION_MIN_WIDTH);
     }
 
     private void configureFixedColumn(int modelColumn, int width) {

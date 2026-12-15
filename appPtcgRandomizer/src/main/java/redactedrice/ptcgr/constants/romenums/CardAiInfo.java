@@ -1,6 +1,6 @@
 package redactedrice.ptcgr.constants.romenums;
 
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
 
 // This is a nibble - shared with CardAiFlags
 public enum CardAiInfo {

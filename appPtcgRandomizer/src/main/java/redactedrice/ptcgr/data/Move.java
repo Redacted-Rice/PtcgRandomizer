@@ -3,14 +3,13 @@ package redactedrice.ptcgr.data;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-import redactedrice.compiler.CodeBlock;
-import redactedrice.compiler.RawBytePacker;
-import redactedrice.compiler.instructions.basic.RawBytes;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.CodeBlock;
+import redactedrice.gbc.gbz80compiler.RawBytePacker;
+import redactedrice.gbc.gbz80compiler.instructions.basic.RawBytes;
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.constants.romenums.*;
 import redactedrice.ptcgr.data.romtexts.EffectDescription;
@@ -261,7 +260,7 @@ public class Move {
 
         index = name.readDataAndConvertIds(moveBytes, index, idToText);
 
-        int[] descIndexes = { index, index + PtcgRomConstants.TEXT_ID_SIZE_IN_BYTES };
+        int[] descIndexes = {index, index + PtcgRomConstants.TEXT_ID_SIZE_IN_BYTES};
         description.readDataAndConvertIds(moveBytes, descIndexes, cardName, idToText);
         index += PtcgRomConstants.TEXT_ID_SIZE_IN_BYTES * descIndexes.length;
 

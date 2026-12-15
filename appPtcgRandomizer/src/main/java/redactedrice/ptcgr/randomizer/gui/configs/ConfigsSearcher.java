@@ -12,8 +12,8 @@ import java.util.Set;
 
 import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.configs.Config;
-import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.configs.ConfigMetadata;
+import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.configs.YamlIO;
 import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
 import redactedrice.ptcgr.resources.PtcgBundledResources;
@@ -60,9 +60,9 @@ public final class ConfigsSearcher {
             }
         }
 
-        entries.sort(Comparator.comparing(ConfigEntry::getDisplayName, String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(ConfigEntry::getRelativePath, String.CASE_INSENSITIVE_ORDER)
-                .thenComparing(entry -> entry.getFile().getName(), String.CASE_INSENSITIVE_ORDER));
+        entries.sort(Comparator.comparing(ConfigEntry::getDisplayName, String.CASE_INSENSITIVE_ORDER).thenComparing(
+                ConfigEntry::getRelativePath, String.CASE_INSENSITIVE_ORDER).thenComparing(
+                        entry -> entry.getFile().getName(), String.CASE_INSENSITIVE_ORDER));
         return List.copyOf(entries);
     }
 

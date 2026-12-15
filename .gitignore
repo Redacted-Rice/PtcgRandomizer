@@ -24,13 +24,14 @@ build
 appPtcgRandomizer/app/
 
 # Runtime-extracted resource directories (installed at app launch)
+appPtcgRandomizer/backups/
+appPtcgRandomizer/modules/
+appPtcgRandomizer/presets/
+appPtcgRandomizer/ptcgr-res-ver
 appPtcgRandomizer/randomizer/
 appPtcgRandomizer/rules/
-appPtcgRandomizer/modules/
-appPtcgRandomizer/script_tests/
 appPtcgRandomizer/run-script-tests.*
-appPtcgRandomizer/backups/
-appPtcgRandomizer/ptcgr-res-ver
+appPtcgRandomizer/script_tests/
 
 # YAML outside bundled src/main/resources
 **/*.yaml
@@ -38,6 +39,7 @@ appPtcgRandomizer/ptcgr-res-ver
 !**/src/main/resources/**
 !**/src/regression_tests/**/*.yaml
 !**/src/regression_tests/**/*.yml
+!**/.github/**
 
 # URC randomizer Lua is bundled by libUniversalRandomizerJava - ignore here
 appPtcgRandomizer/src/main/resources/randomizer/

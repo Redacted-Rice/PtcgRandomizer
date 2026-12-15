@@ -1,7 +1,8 @@
 package redactedrice.ptcgr.randomizer.gui.dualselector.model;
 
 public enum ActionsTableColumn {
-    NAME(0), CONFIG(1);
+    NAME(0),
+    CONFIG(1);
 
     private final int value;
 

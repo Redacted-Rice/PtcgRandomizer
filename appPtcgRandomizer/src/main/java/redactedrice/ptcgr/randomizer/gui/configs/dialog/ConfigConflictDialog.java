@@ -12,9 +12,10 @@ import redactedrice.ptcgr.configs.ConfigSections;
 /** Overwrite/append when loading would change the current session. */
 public final class ConfigConflictDialog {
 
-    private static final String[] DIALOG_OPTIONS = { "Overwrite", "Append", "Cancel" };
+    private static final String[] DIALOG_OPTIONS = {"Overwrite", "Append", "Cancel"};
 
-    private ConfigConflictDialog() {}
+    private ConfigConflictDialog() {
+    }
 
     public static ConfigConflictApproach confirm(Component parent, String configLabel,
             ConfigSections conflicts, boolean partial) {

@@ -6,6 +6,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Window;
+
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -18,6 +19,7 @@ import redactedrice.ptcgr.configs.ConfigMetadataFileType;
 import redactedrice.ptcgr.randomizer.gui.common.FormDialogAction;
 import redactedrice.ptcgr.randomizer.gui.common.FormDialogLayoutSpec;
 import redactedrice.ptcgr.randomizer.gui.common.OutlinedFormDialog;
+
 /** Preset name and description before saving a randomization preset file. */
 public final class SavePresetDialog extends OutlinedFormDialog {
     private static final long serialVersionUID = 1L;

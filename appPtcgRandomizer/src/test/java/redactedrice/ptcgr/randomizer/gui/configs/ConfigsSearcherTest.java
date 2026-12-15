@@ -1,18 +1,17 @@
 package redactedrice.ptcgr.randomizer.gui.configs;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
 import redactedrice.ptcgr.configs.AppDirectory;
 import redactedrice.ptcgr.randomizer.gui.configs.model.ConfigEntry;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigsSearcherTest {
     @TempDir
@@ -54,7 +53,6 @@ class ConfigsSearcherTest {
         assertEquals("With notes", entry.getDisplayName());
         assertEquals("First line.\nSecond line.", entry.getDescription());
     }
-
 
     @Test
     void missingFileTypeIsTreatedAsConfigNotPreset() throws Exception {

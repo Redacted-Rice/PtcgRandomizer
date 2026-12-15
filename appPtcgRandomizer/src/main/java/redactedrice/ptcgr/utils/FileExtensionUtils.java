@@ -3,7 +3,8 @@ package redactedrice.ptcgr.utils;
 import java.io.File;
 
 public final class FileExtensionUtils {
-    private FileExtensionUtils() {}
+    private FileExtensionUtils() {
+    }
 
     public static File ensureExtension(File file, String extension) {
         if (!extension.startsWith(".")) {

@@ -1,8 +1,7 @@
 package redactedrice.ptcgr.data.customcardeffects;
 
-
-import redactedrice.gbcframework.addressing.BankAddress;
-import redactedrice.rompacker.MovableBlock;
+import redactedrice.gbc.framework.addressing.BankAddress;
+import redactedrice.gbc.rompacker.MovableBlock;
 
 public class EffectFunction {
     private MovableBlock block;

@@ -10,12 +10,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import redactedrice.ptcgr.rules.MoveAssignments;
-import redactedrice.ptcgr.rules.MoveExclusions;
+
 import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.constants.romenums.CardType;
 import redactedrice.ptcgr.constants.romenums.EvolutionStage;
 import redactedrice.ptcgr.data.support.NameWithLevel;
+import redactedrice.ptcgr.rules.MoveAssignments;
+import redactedrice.ptcgr.rules.MoveExclusions;
 import redactedrice.randomizer.utils.IssueTracker;
 
 public class CardGroup<T extends Card> {
@@ -59,9 +60,8 @@ public class CardGroup<T extends Card> {
     }
 
     public CardGroup<T> withNameIgnoringNumber(String nameNumberIgnored) {
-        return new CardGroup<>(cardsById.values().stream()
-                .filter(card -> card.name.matchesIgnoringPotentialNumber(nameNumberIgnored))
-                .collect(Collectors.toList()));
+        return new CardGroup<>(cardsById.values().stream().filter(
+                card -> card.name.matchesIgnoringPotentialNumber(nameNumberIgnored)).collect(Collectors.toList()));
     }
 
     // returns null if error encountered or no number was found
@@ -75,8 +75,7 @@ public class CardGroup<T extends Card> {
         // If not then assume its a name with a number
         catch (NumberFormatException nfe) {
             // All will have the same name so just choose the first
-            cardIndex = cardsWithSameName.first().name
-                    .getCardNumFromNameIfMatches(numberOrNameWithNumber);
+            cardIndex = cardsWithSameName.first().name.getCardNumFromNameIfMatches(numberOrNameWithNumber);
         }
 
         // If we found an index (0 means no name, negative means failed to match name),
@@ -141,23 +140,23 @@ public class CardGroup<T extends Card> {
     }
 
     public CardGroup<NonMonsterCard> energyCards() {
-        return new CardGroup<>(cardsById.values().stream().filter(card -> card.type.isEnergyCard())
-                .map(card -> (NonMonsterCard) card).collect(Collectors.toList()));
+        return new CardGroup<>(cardsById.values().stream().filter(card -> card.type.isEnergyCard()).map(
+                card -> (NonMonsterCard) card).collect(Collectors.toList()));
     }
 
     public CardGroup<MonsterCard> monsterCards() {
-        return new CardGroup<>(cardsById.values().stream().filter(card -> card.type.isMonsterCard())
-                .map(card -> (MonsterCard) card).collect(Collectors.toList()));
+        return new CardGroup<>(cardsById.values().stream().filter(card -> card.type.isMonsterCard()).map(
+                card -> (MonsterCard) card).collect(Collectors.toList()));
     }
 
     public CardGroup<NonMonsterCard> trainerCards() {
-        return new CardGroup<>(cardsById.values().stream().filter(card -> card.type.isTrainerCard())
-                .map(card -> (NonMonsterCard) card).collect(Collectors.toList()));
+        return new CardGroup<>(cardsById.values().stream().filter(card -> card.type.isTrainerCard()).map(
+                card -> (NonMonsterCard) card).collect(Collectors.toList()));
     }
 
     public CardGroup<T> ofCardType(CardType cardType) {
-        return new CardGroup<>(cardsById.values().stream()
-                .filter(card -> cardType.equals(card.type)).collect(Collectors.toList()));
+        return new CardGroup<>(
+                cardsById.values().stream().filter(card -> cardType.equals(card.type)).collect(Collectors.toList()));
     }
 
     public List<Move> getRandomizableMoves(MoveExclusions moveExclusions,
@@ -268,9 +267,8 @@ public class CardGroup<T extends Card> {
                     + "\" is out of range; use " + 1 + "-" + MonsterCard.MAX_NUM_MOVES + ".");
             return -1;
         } catch (NumberFormatException ignored) {
-            IssueTracker
-                    .addWarning(entryContext + ": to_move_slot must be a 1-based slot number (1-"
-                            + MonsterCard.MAX_NUM_MOVES + ").");
+            IssueTracker.addWarning(entryContext + ": to_move_slot must be a 1-based slot number (1-"
+                    + MonsterCard.MAX_NUM_MOVES + ").");
             return -1;
         }
     }
@@ -280,9 +278,8 @@ public class CardGroup<T extends Card> {
     }
 
     /**
-     * Resolved by move name. If optionalFromCard is null the first card in ROM
-     * order with that move
-     * is used and a warning is logged if more than one card matches.
+     * Resolved by move name. If optionalFromCard is null the first card in ROM order with that move is used and a
+     * warning is logged if more than one card matches.
      */
     public Move resolveMoveByName(String moveName, MonsterCard optionalFromCard,
             String entryContext) {

@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.randomizer.gui.dualselector.table;
 
-
 import java.awt.event.MouseEvent;
 
 import javax.swing.JTable;

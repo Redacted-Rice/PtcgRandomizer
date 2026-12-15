@@ -14,7 +14,6 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.dialog.ModuleConfigDialog;
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.ColumnSpec;
 
 // GridBagLayout table whose data ActionsTableColumn share computed min/max widths. Implements Scrollable so
 // the view tracks the viewport while above the column minimum width, and keeps its width (with a
@@ -45,8 +44,7 @@ public final class ModuleConfigGridPanel extends JPanel implements Scrollable {
             case ModuleConfigDialog.CONSTRAINTS_COLUMN -> constraintsColumnPanels.add(panel);
             case ModuleConfigDialog.VALUE_COLUMN -> {
                 valueColumnPanels.add(panel);
-                valueColumnMinimumWidth =
-                        Math.max(valueColumnMinimumWidth, panel.getDeclaredMinWidth());
+                valueColumnMinimumWidth = Math.max(valueColumnMinimumWidth, panel.getDeclaredMinWidth());
             }
             default -> throw new IllegalArgumentException("Not a data column: " + columnIndex);
         }
@@ -142,7 +140,7 @@ public final class ModuleConfigGridPanel extends JPanel implements Scrollable {
     }
 
     private int[] measureNaturalWidths() {
-        return new int[] {
+        return new int[]{
                 maxContentWidth(argumentColumnPanels),
                 maxContentWidth(typeColumnPanels),
                 maxContentWidth(constraintsColumnPanels),

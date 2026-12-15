@@ -9,8 +9,7 @@ import redactedrice.ptcgr.constants.romenums.EvolutionStage;
 import redactedrice.ptcgr.rom.Cards;
 
 /**
- * Builds virtual monster cards for trainers that can be played as basic
- * monsters
+ * Builds virtual monster cards for trainers that can be played as basic monsters
  */
 public final class TrainerMonsterProxyFactory {
     private static final Set<CardId> PROXY_TRAINER_IDS = EnumSet.of(CardId.TRAINER_B_70, CardId.TRAINER_F_62);

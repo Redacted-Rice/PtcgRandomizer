@@ -8,17 +8,17 @@ import java.util.List;
 
 import redactedrice.bpsqueuedwriter.BpsWriter;
 import redactedrice.bpsqueuedwriter.compiler.BpsInstructionSetParser;
-import redactedrice.compiler.GbZ80InstructionSetParser;
-import redactedrice.compiler.InstructionParser;
-import redactedrice.gbcframework.addressing.AssignedAddresses;
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.addressing.AssignedAddresses;
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.GbZ80InstructionSetParser;
+import redactedrice.gbc.gbz80compiler.InstructionParser;
+import redactedrice.gbc.rompacker.Blocks;
+import redactedrice.gbc.rompacker.DataManager;
 import redactedrice.ptcgr.compiler.PtcgInstructionSetParser;
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.data.TrainerMonsterProxyFactory;
 import redactedrice.ptcgr.data.customcardeffects.HardcodedEffects;
 import redactedrice.ptcgr.rules.Rules;
-import redactedrice.rompacker.Blocks;
-import redactedrice.rompacker.DataManager;
 
 public class RomIO {
     private RomIO() {

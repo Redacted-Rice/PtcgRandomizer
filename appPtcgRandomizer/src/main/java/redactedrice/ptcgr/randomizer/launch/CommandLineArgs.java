@@ -8,8 +8,8 @@ import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.randomizer.utils.LogLevel;
 
 /**
- * CLI flags for GUI, headless batch, and Lua script tests.
- * Regression harness reuses these constants via a compileOnly dependency on the app module.
+ * CLI flags for GUI, headless batch, and Lua script tests. Regression harness reuses these constants via a compileOnly
+ * dependency on the app module.
  */
 public final class CommandLineArgs {
     public static final String HEADLESS_FLAG = "--headless";

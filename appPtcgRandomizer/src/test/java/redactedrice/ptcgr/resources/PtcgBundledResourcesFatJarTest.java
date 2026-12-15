@@ -1,8 +1,5 @@
 package redactedrice.ptcgr.resources;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,8 +7,10 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
 import redactedrice.ptcgr.constants.PtcgRandomizerVersion;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 // test depends on fatJar (see build.gradle.kts) so app/PtcgRandomizer-*.jar exists by the time
 // these run.
@@ -41,8 +40,7 @@ class PtcgBundledResourcesFatJarTest {
                 + File.separator + "java";
         Process process = new ProcessBuilder(javaBin,
                 "-D" + PtcgBundledResources.CLEAN_REINSTALL_RESOURCES_SYSTEM_PROPERTY + "=true",
-                "-jar", jar.toAbsolutePath().toString(), "--script-tests", "test_num_moves_set")
-                .inheritIO().start();
+                "-jar", jar.toAbsolutePath().toString(), "--script-tests", "test_num_moves_set").inheritIO().start();
 
         assertEquals(0, process.waitFor(), "Script tests CLI failed on runnable JAR");
     }
@@ -56,10 +54,10 @@ class PtcgBundledResourcesFatJarTest {
         }
         try (Stream<Path> jars = Files.list(appDir)) {
             return jars.filter(path -> path.getFileName().toString().startsWith("PtcgRandomizer-")
-                    && path.getFileName().toString().endsWith(".jar"))
-                    .max(java.util.Comparator.comparing(path -> path.getFileName().toString()))
-                    .orElseThrow(() -> new IllegalStateException(
-                            "No runnable JAR found in " + appDir.toAbsolutePath()));
+                    && path.getFileName().toString().endsWith(".jar")).max(
+                            java.util.Comparator.comparing(path -> path.getFileName().toString())).orElseThrow(
+                                    () -> new IllegalStateException(
+                                            "No runnable JAR found in " + appDir.toAbsolutePath()));
         }
     }
 }

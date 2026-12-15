@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.randomizer.gui.dualselector.transfer;
 
-
 import java.awt.datatransfer.Transferable;
 import java.util.Arrays;
 import java.util.List;
@@ -43,8 +42,8 @@ public class ReorderableTableHandler extends TransferHandler {
             int dropIndex = dl.getRow();
 
             @SuppressWarnings("unchecked")
-            List<Integer> fromIndices = (List<Integer>) support.getTransferable()
-                    .getTransferData(RowsTransferable.FLAVOR);
+            List<Integer> fromIndices = (List<Integer>) support.getTransferable().getTransferData(
+                    RowsTransferable.FLAVOR);
 
             ((ActionsTableModel) table.getModel()).reorderRows(fromIndices, dropIndex);
             return true;

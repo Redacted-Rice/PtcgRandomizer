@@ -18,7 +18,8 @@ public final class NumericEditing {
 
     private static Notifier notifier = NumericEditing::showDialog;
 
-    private NumericEditing() {}
+    private NumericEditing() {
+    }
 
     public static double applyBoundsAndStep(double value, Double min, Double max, Double step) {
         Double exceededBound = exceededBound(value, min, max);

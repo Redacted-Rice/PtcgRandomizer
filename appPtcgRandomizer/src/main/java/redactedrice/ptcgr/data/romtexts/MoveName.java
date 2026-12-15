@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.data.romtexts;
 
-
 import redactedrice.ptcgr.constants.PtcgRomConstants;
 import redactedrice.ptcgr.constants.romenums.CharSetPrefix;
 

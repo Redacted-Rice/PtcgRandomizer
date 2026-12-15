@@ -1,11 +1,5 @@
 package redactedrice.ptcgr.randomizer.gui.moduleconfig.dialog;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +8,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
-
 import redactedrice.ptcgr.configs.modules.ActionArgumentsConfig;
 import redactedrice.ptcgr.configs.modules.ActionConfig;
 import redactedrice.ptcgr.randomizer.actions.Action;
@@ -22,8 +15,14 @@ import redactedrice.ptcgr.randomizer.actions.ActionBank;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.support.DevModuleEnvironment;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.support.ModuleConfigEndToEndSupport;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.support.ModuleConfigGuiTestSupport;
-import redactedrice.randomizer.utils.IssueTracker;
 import redactedrice.randomizer.lua.ExecutionRequest;
+import redactedrice.randomizer.utils.IssueTracker;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
     private DevModuleEnvironment environment;
@@ -66,8 +65,7 @@ class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
         assertEquals(5, reloaded.getArgument("enumInt"));
 
         @SuppressWarnings("unchecked")
-        Map<String, Object> yamlArguments =
-                (Map<String, Object>) preset.convertToYamlMap().get("arguments");
+        Map<String, Object> yamlArguments = (Map<String, Object>) preset.convertToYamlMap().get("arguments");
         assertEquals(42, yamlArguments.get("anyInt"));
         assertEquals(8, yamlArguments.get("rangeInt"));
     }
@@ -93,8 +91,7 @@ class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
         assertEquals(List.of(20, 40), reloaded.getArgument("rangeIntList"));
 
         Action tableAction = ModuleConfigEndToEndSupport.newAction(actionBank, "dev_test_table_args");
-        ModuleConfigDialog tableDialog =
-                ModuleConfigEndToEndSupport.openEditableDialog(actionBank, tableAction);
+        ModuleConfigDialog tableDialog = ModuleConfigEndToEndSupport.openEditableDialog(actionBank, tableAction);
         Map<String, Object> caps = new LinkedHashMap<>();
         caps.put("hp", 150);
         caps.put("damage", 90);
@@ -121,8 +118,7 @@ class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
                 "enumInt", 3));
 
         IssueTracker.clear();
-        ActionConfig preset =
-                ActionConfig.readFromLoadedYamlMap(yamlNode, "test entry");
+        ActionConfig preset = ActionConfig.readFromLoadedYamlMap(yamlNode, "test entry");
         assertNotNull(preset);
         assertFalse(IssueTracker.hasWarnings());
 
@@ -153,8 +149,7 @@ class ModuleConfigDialogTest extends ModuleConfigGuiTestSupport {
                 "arguments", Map.of("rangeInt", 99));
 
         IssueTracker.clear();
-        ActionConfig preset =
-                ActionConfig.readFromLoadedYamlMap(yamlNode, "test entry");
+        ActionConfig preset = ActionConfig.readFromLoadedYamlMap(yamlNode, "test entry");
         Action action = preset.toAction(actionBank);
 
         assertTrue(IssueTracker.hasWarnings());

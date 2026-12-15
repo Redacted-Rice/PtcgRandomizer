@@ -15,7 +15,8 @@ import javax.swing.table.TableRowSorter;
 public final class SortableTableHelpers {
     private static final Comparator<String> CASE_INSENSITIVE = String.CASE_INSENSITIVE_ORDER;
 
-    private SortableTableHelpers() {}
+    private SortableTableHelpers() {
+    }
 
     public static JTable createTable(AbstractTableModel model) {
         JTable table = new JTable(model);
@@ -30,8 +31,8 @@ public final class SortableTableHelpers {
         TableColumnModel columns = table.getColumnModel();
         int lastIndex = skipLastColumn ? columns.getColumnCount() - 1 : columns.getColumnCount();
         for (int i = 0; i < lastIndex; i++) {
-            int width = table.getTableHeader().getFontMetrics(table.getTableHeader().getFont())
-                    .stringWidth(table.getColumnName(i)) + 24;
+            int width = table.getTableHeader().getFontMetrics(table.getTableHeader().getFont()).stringWidth(
+                    table.getColumnName(i)) + 24;
             columns.getColumn(i).setPreferredWidth(width);
         }
     }

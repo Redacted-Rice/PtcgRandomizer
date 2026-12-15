@@ -26,10 +26,10 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.ptcgr.configs.YamlIO;
-import redactedrice.ptcgr.randomizer.gui.RandomizerAppConfigHelper;
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
 import redactedrice.ptcgr.randomizer.gui.RandomizerApp;
+import redactedrice.ptcgr.randomizer.gui.RandomizerAppConfigHelper;
 import redactedrice.ptcgr.randomizer.gui.dualselector.listener.ActionsFilterChangedListener;
 import redactedrice.ptcgr.randomizer.gui.dualselector.listener.CopySelectedListener;
 import redactedrice.ptcgr.randomizer.gui.dualselector.listener.RemoveSelectedListener;
@@ -145,8 +145,7 @@ public class DualTableSelector extends JPanel {
         }
         groupFilterComboBox.setSelectedIndex(0);
 
-        ActionsFilterChangedListener filterListener =
-                new ActionsFilterChangedListener(listModel, groupFilterComboBox);
+        ActionsFilterChangedListener filterListener = new ActionsFilterChangedListener(listModel, groupFilterComboBox);
         groupFilterComboBox.addActionListener(filterListener);
         filterListener.actionPerformed(null);
 

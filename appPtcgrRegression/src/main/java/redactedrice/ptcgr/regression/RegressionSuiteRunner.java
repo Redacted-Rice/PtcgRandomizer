@@ -14,9 +14,9 @@ import redactedrice.ptcgr.randomizer.launch.CommandLineArgs;
 import redactedrice.ptcgr.randomizer.launch.HeadlessRunner;
 
 /**
- * Regression harness application. Spawns PtcgRandomizer fat JAR in headless CLI mode per case.
- * Child argv uses {@link CommandLineArgs} and {@link HeadlessRunner} flag constants.
- * Run from appPtcgrRegression module root (Gradle {@code runRegressionTests} does this).
+ * Regression harness application. Spawns PtcgRandomizer fat JAR in headless CLI mode per case. Child argv uses
+ * {@link CommandLineArgs} and {@link HeadlessRunner} flag constants. Run from appPtcgrRegression module root (Gradle
+ * {@code runRegressionTests} does this).
  */
 public final class RegressionSuiteRunner {
     public static final int SUCCESS = HeadlessRunner.SUCCESS;
@@ -201,9 +201,9 @@ public final class RegressionSuiteRunner {
                 String name = path.getFileName().toString();
                 return name.startsWith(RANDOMIZER_JAR_PREFIX) && name.endsWith(".jar");
             }).max(Comparator.comparing(RegressionSuiteRunner::jarVersionKey,
-                    RegressionSuiteRunner::compareVersionStrings)
-                    .thenComparing(path -> path.getFileName().toString()))
-                    .map(path -> path.toFile().getAbsoluteFile()).orElse(null);
+                    RegressionSuiteRunner::compareVersionStrings).thenComparing(
+                            path -> path.getFileName().toString())).map(path -> path.toFile().getAbsoluteFile()).orElse(
+                                    null);
         }
     }
 
@@ -248,8 +248,7 @@ public final class RegressionSuiteRunner {
     }
 
     private static boolean caseExpectsSavedConfig(File expectationsFile) throws IOException {
-        RegressionExpectations expectations = RegressionExpectations
-                .fromYamlMap(YamlIO.load(expectationsFile));
+        RegressionExpectations expectations = RegressionExpectations.fromYamlMap(YamlIO.load(expectationsFile));
         return expectations.getExpectedFiles().contains(YamlIO.DEFAULT_FILE_NAME);
     }
 }

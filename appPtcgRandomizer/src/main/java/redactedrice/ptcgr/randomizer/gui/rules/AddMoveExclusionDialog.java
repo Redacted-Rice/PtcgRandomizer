@@ -18,7 +18,7 @@ import redactedrice.randomizer.utils.IssueTracker;
 /** Dialog for adding a move exclusion from the rules tab. */
 final class AddMoveExclusionDialog extends RulesAddDialog {
     private static final long serialVersionUID = 1L;
-    private static final String[] YES_NO_CHOICES = { "No", "Yes" };
+    private static final String[] YES_NO_CHOICES = {"No", "Yes"};
 
     private final Rules rules;
     private final CardGroup<MonsterCard> cards;
@@ -84,7 +84,8 @@ final class AddMoveExclusionDialog extends RulesAddDialog {
     }
 
     private void tryAdd() {
-        String move = cards != null ? RulesChoiceData.requireSelectedItem(moveCombo)
+        String move = cards != null
+                ? RulesChoiceData.requireSelectedItem(moveCombo)
                 : moveField.getText().trim();
         if (move == null || move.isBlank()) {
             showIssueTrackerWarningOr("Choose a move.");
@@ -94,7 +95,8 @@ final class AddMoveExclusionDialog extends RulesAddDialog {
         String cardSpecifier;
         if (cards != null) {
             String selectedCard = RulesChoiceData.requireSelectedItem(cardCombo);
-            cardSpecifier = RulesChoiceData.ANY_CARD_LABEL.equals(selectedCard) ? ""
+            cardSpecifier = RulesChoiceData.ANY_CARD_LABEL.equals(selectedCard)
+                    ? ""
                     : selectedCard;
         } else {
             cardSpecifier = cardField.getText().trim();

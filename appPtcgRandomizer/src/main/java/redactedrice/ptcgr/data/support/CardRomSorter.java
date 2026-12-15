@@ -2,7 +2,7 @@ package redactedrice.ptcgr.data.support;
 
 import java.util.Comparator;
 
-import redactedrice.gbcframework.utils.ByteUtils;
+import redactedrice.gbc.framework.utils.ByteUtils;
 import redactedrice.ptcgr.data.Card;
 import redactedrice.ptcgr.data.MonsterCard;
 

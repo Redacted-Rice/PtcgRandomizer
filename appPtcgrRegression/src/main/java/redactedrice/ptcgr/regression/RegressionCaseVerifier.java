@@ -28,8 +28,7 @@ public final class RegressionCaseVerifier {
             return 1;
         }
 
-        RegressionExpectations expectations =
-                RegressionExpectations.fromYamlMap(YamlIO.load(expectationsFile));
+        RegressionExpectations expectations = RegressionExpectations.fromYamlMap(YamlIO.load(expectationsFile));
         String logText = Files.readString(logFile.toPath(), StandardCharsets.UTF_8);
 
         List<String> failures = new ArrayList<>();

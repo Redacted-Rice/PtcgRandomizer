@@ -1,9 +1,5 @@
 package redactedrice.ptcgr.configs;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,26 +13,29 @@ import org.junit.jupiter.api.io.TempDir;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.ZeroArgFunction;
 import org.yaml.snakeyaml.Yaml;
-
 import redactedrice.ptcgr.configs.modules.ActionArgumentsConfig;
 import redactedrice.ptcgr.configs.modules.ActionConfig;
 import redactedrice.ptcgr.configs.modules.ScriptConfig;
 import redactedrice.ptcgr.configs.rules.MoveExclusionConfig;
 import redactedrice.ptcgr.configs.rules.RulesConfig;
-import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.constants.PtcgRandomizerVersion;
+import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
 import redactedrice.ptcgr.data.Move;
-import redactedrice.ptcgr.rules.Rules;
 import redactedrice.ptcgr.randomizer.Settings;
 import redactedrice.ptcgr.randomizer.actions.Action;
 import redactedrice.ptcgr.randomizer.actions.ActionBank;
-import redactedrice.randomizer.utils.IssueTracker;
+import redactedrice.ptcgr.rules.Rules;
 import redactedrice.randomizer.lua.Module;
 import redactedrice.randomizer.lua.arguments.ArgumentConstraint;
 import redactedrice.randomizer.lua.arguments.ArgumentDefinition;
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
+import redactedrice.randomizer.utils.IssueTracker;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigTest {
     @TempDir
@@ -80,11 +79,11 @@ class ConfigTest {
         Config configKind = new Config("42", List.of(), List.of(), List.of(), RulesConfig.empty(),
                 new ConfigMetadata("Saved config", null, null));
         @SuppressWarnings("unchecked")
-        Map<String, Object> presetMetadata = (Map<String, Object>) preset.convertToYamlMap()
-                .get(ConfigMetadata.SECTION_KEY);
+        Map<String, Object> presetMetadata = (Map<String, Object>) preset.convertToYamlMap().get(
+                ConfigMetadata.SECTION_KEY);
         @SuppressWarnings("unchecked")
-        Map<String, Object> configMetadata = (Map<String, Object>) configKind.convertToYamlMap()
-                .get(ConfigMetadata.SECTION_KEY);
+        Map<String, Object> configMetadata = (Map<String, Object>) configKind.convertToYamlMap().get(
+                ConfigMetadata.SECTION_KEY);
         assertEquals("preset", presetMetadata.get(ConfigMetadata.FILE_TYPE_KEY));
         assertEquals("config", configMetadata.get(ConfigMetadata.FILE_TYPE_KEY));
         assertFalse(preset.convertToYamlMap().containsKey("seed"));
@@ -105,7 +104,7 @@ class ConfigTest {
     void saveAndLoadPresetNameAndDescription() throws Exception {
         Config config = new Config("42", List.of(), List.of(), List.of(), RulesConfig.empty(),
                 new ConfigMetadata("Full randomizer", "Rules and actions for a complete run.",
-                null));
+                        null));
         Path output = tempDir.resolve("preset.yaml");
         YamlIO.save(output.toFile(), config.convertToYamlMap());
 
@@ -128,7 +127,7 @@ class ConfigTest {
                 List.of(setupScript), List.of(detectScript));
         Action action = actionBank.getModule("hp_cards_together_and_stage") != null
                 ? new Action(actionBank.getModule("hp_cards_together_and_stage"),
-                actionBank.getEnumRegistry())
+                        actionBank.getEnumRegistry())
                 : null;
         assertTrue(action != null);
         Config config = Config.fromAppState(settings.getSeedString(), List.of(action), actionBank,
@@ -229,7 +228,7 @@ class ConfigTest {
         Config loaded = readYaml(configFile.toFile());
         ActionBank actionBank = testActionBank("num_moves_set", "0.9",
                 List.of(new ArgumentDefinition("numMoves",
-                TypeDefinition.integer(ArgumentConstraint.range(0, 2)), 2)),
+                        TypeDefinition.integer(ArgumentConstraint.range(0, 2)), 2)),
                 List.of(), List.of());
         var actions = loaded.getActions(actionBank);
 
@@ -257,15 +256,15 @@ class ConfigTest {
         Config loaded = readYaml(configFile.toFile());
         ActionBank actionBank = testActionBank("num_moves_set", "0.9",
                 List.of(new ArgumentDefinition("numMoves",
-                TypeDefinition.integer(ArgumentConstraint.range(0, 2)), 2)),
+                        TypeDefinition.integer(ArgumentConstraint.range(0, 2)), 2)),
                 List.of(), List.of());
         var actions = loaded.getActions(actionBank);
 
         assertEquals(1, actions.size());
         assertEquals(2, actions.get(0).getArgument("numMoves"));
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("numMoves") && w.contains("invalid value")
-                && w.contains("using default value (2)")));
+        assertTrue(
+                IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("numMoves") && w.contains("invalid value")
+                        && w.contains("using default value (2)")));
     }
 
     @Test
@@ -288,14 +287,13 @@ class ConfigTest {
         Config loaded = readYaml(configFile.toFile());
         ActionBank actionBank = testActionBank("tag_module", "0.9",
                 List.of(new ArgumentDefinition("tags",
-                TypeDefinition.listOf(TypeDefinition.string()), null)),
+                        TypeDefinition.listOf(TypeDefinition.string()), null)),
                 List.of(), List.of());
         var actions = loaded.getActions(actionBank);
 
         assertEquals(1, actions.size());
         assertTrue(((List<?>) actions.get(0).getArgument("tags")).isEmpty());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("tags") && w.contains("invalid value")
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("tags") && w.contains("invalid value")
                 && w.contains("using default value ([])")));
     }
 
@@ -318,14 +316,13 @@ class ConfigTest {
         Config loaded = readYaml(configFile.toFile());
         ActionBank actionBank = testActionBank("tag_module", "0.9",
                 List.of(new ArgumentDefinition("tags",
-                TypeDefinition.listOf(TypeDefinition.string()), null)),
+                        TypeDefinition.listOf(TypeDefinition.string()), null)),
                 List.of(), List.of());
         var actions = loaded.getActions(actionBank);
 
         assertEquals(1, actions.size());
         assertTrue(((List<?>) actions.get(0).getArgument("tags")).isEmpty());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("tags") && w.contains("not specified")
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("tags") && w.contains("not specified")
                 && w.contains("using default value ([])")));
     }
 
@@ -355,8 +352,7 @@ class ConfigTest {
 
         assertEquals(1, actions.size());
         assertEquals(1, actions.get(0).getArgument("numMoves"));
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("bogusArg") && w.contains("ignoring")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("bogusArg") && w.contains("ignoring")));
     }
 
     @Test
@@ -383,9 +379,9 @@ class ConfigTest {
 
         assertEquals(1, actions.size());
         assertEquals(2, actions.get(0).getArgument("numMoves"));
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("numMoves") && w.contains("not specified")
-                && w.contains("using default value (2)")));
+        assertTrue(
+                IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("numMoves") && w.contains("not specified")
+                        && w.contains("using default value (2)")));
     }
 
     @Test
@@ -407,8 +403,8 @@ class ConfigTest {
 
         IssueTracker.clear();
         Config loaded = readYaml(configFile.toFile());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("prescripts and postscripts were ignored")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(
+                w -> w.contains("prescripts and postscripts were ignored")));
         assertTrue(loaded.getPreScriptConfigs().isEmpty());
         assertTrue(loaded.getPostScriptConfigs().isEmpty());
         assertFalse(loaded.hasPreScripts());
@@ -481,7 +477,7 @@ class ConfigTest {
                 List.of(setupScript), List.of(detectScript));
         Config config = new Config("1",
                 List.of(new ActionConfig("hp_cards_together_and_stage", "0.9",
-                ActionArgumentsConfig.empty())),
+                        ActionArgumentsConfig.empty())),
                 List.of(new ScriptConfig("changedetector_setup", "0.1")),
                 List.of(new ScriptConfig("changedetector_detect", "0.2")), RulesConfig.empty());
 
@@ -495,7 +491,7 @@ class ConfigTest {
     void scriptFingerprintsWarnWhenRequiredScriptMissingFromApp() {
         Config config = new Config("1",
                 List.of(new ActionConfig("hp_cards_together_and_stage", "0.9",
-                ActionArgumentsConfig.empty())),
+                        ActionArgumentsConfig.empty())),
                 List.of(new ScriptConfig("changedetector_setup", "0.1")),
                 List.of(new ScriptConfig("missing_postscript", "0.1")), RulesConfig.empty());
         ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(),
@@ -504,15 +500,15 @@ class ConfigTest {
         IssueTracker.clear();
         config.checkRequiredScriptFingerprints(actionBank);
 
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("missing_postscript") && w.contains("not loaded")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(
+                w -> w.contains("missing_postscript") && w.contains("not loaded")));
     }
 
     @Test
     void scriptFingerprintsWarnOnVersionMismatch() {
         Config config = new Config("1",
                 List.of(new ActionConfig("hp_cards_together_and_stage", "0.9",
-                ActionArgumentsConfig.empty())),
+                        ActionArgumentsConfig.empty())),
                 List.of(new ScriptConfig("changedetector_setup", "0.0")),
                 List.of(new ScriptConfig("changedetector_detect", "0.0")), RulesConfig.empty());
         ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(),
@@ -532,7 +528,7 @@ class ConfigTest {
     void versionMismatchWarnsButStillLoadsAction() {
         Config config = new Config("1",
                 List.of(new ActionConfig("hp_cards_together_and_stage", "0.1",
-                ActionArgumentsConfig.empty())),
+                        ActionArgumentsConfig.empty())),
                 List.of(), List.of(), RulesConfig.empty());
 
         ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(),
@@ -542,10 +538,8 @@ class ConfigTest {
         var actions = config.getActions(actionBank);
 
         assertEquals(1, actions.size());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("was saved as version 0.1")));
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("current version is 0.9")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("was saved as version 0.1")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("current version is 0.9")));
         assertFalse(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("appVersion")));
     }
 
@@ -602,8 +596,7 @@ class ConfigTest {
 
         assertTrue(
                 IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("PtcgRandomizer 0.1.0")));
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains(PtcgRandomizerVersion.VERSION)));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains(PtcgRandomizerVersion.VERSION)));
     }
 
     @Test
@@ -621,8 +614,8 @@ class ConfigTest {
         IssueTracker.clear();
         readYaml(configFile.toFile());
 
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("missing required field \"appVersion\"")));
+        assertTrue(
+                IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("missing required field \"appVersion\"")));
     }
 
     @Test
@@ -694,15 +687,14 @@ class ConfigTest {
                 configFile.getFileName().toString());
 
         assertTrue(!loaded.isValid());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("missing required field \"version\"")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("missing required field \"version\"")));
     }
 
     @Test
     void convertRulesOnlyToYamlMapUsesConfigStructure() {
         RulesConfig rules = new RulesConfig("user added",
                 List.of(new MoveExclusionConfig("user added", true, true, "Sharp Sickle",
-                "Kabutops lvl30")),
+                        "Kabutops lvl30")),
                 List.of());
 
         Map<String, Object> document = Config.convertRulesOnlyToYamlMap(rules);
@@ -723,7 +715,7 @@ class ConfigTest {
                 List.of());
         Action action = actionBank.getModule("hp_cards_together_and_stage") != null
                 ? new Action(actionBank.getModule("hp_cards_together_and_stage"),
-                actionBank.getEnumRegistry())
+                        actionBank.getEnumRegistry())
                 : null;
         assertTrue(action != null);
 
@@ -767,7 +759,7 @@ class ConfigTest {
     void rulesOnlyExportRoundTripsThroughPartialImport() throws Exception {
         RulesConfig rules = new RulesConfig("user added",
                 List.of(new MoveExclusionConfig("user added", true, true, "TestMove",
-                "SomeMonster lvl35")),
+                        "SomeMonster lvl35")),
                 List.of());
         Path rulesFile = tempDir.resolve("user_config.yaml");
         YamlIO.save(rulesFile.toFile(), Config.convertRulesOnlyToYamlMap(rules));
@@ -779,8 +771,7 @@ class ConfigTest {
         assertTrue(!IssueTracker.hasWarnings());
         assertTrue(loaded.hasRules());
         assertEquals("TestMove",
-                loaded.getRulesConfig().getMoveExclusionConfigs().get(0)
-                .convertToYamlMap().get("move"));
+                loaded.getRulesConfig().getMoveExclusionConfigs().get(0).convertToYamlMap().get("move"));
     }
 
     @Test
@@ -806,7 +797,7 @@ class ConfigTest {
     void missingModuleVersionWarnsButStillLoadsAction() {
         Config config = new Config("1",
                 List.of(new ActionConfig("hp_cards_together_and_stage", null,
-                ActionArgumentsConfig.empty())),
+                        ActionArgumentsConfig.empty())),
                 List.of(), List.of(), RulesConfig.empty());
 
         ActionBank actionBank = testActionBank("hp_cards_together_and_stage", "0.9", List.of(), List.of(),
@@ -816,8 +807,7 @@ class ConfigTest {
         var actions = config.getActions(actionBank);
 
         assertEquals(1, actions.size());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("does not record a version")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("does not record a version")));
     }
 
     @Test
@@ -871,8 +861,7 @@ class ConfigTest {
         Config loaded = readYaml(output.toFile());
         assertTrue(!IssueTracker.hasWarnings());
         assertEquals("TestMove",
-                loaded.getRulesConfig().getMoveExclusionConfigs().get(0).convertToYamlMap()
-                .get("move"));
+                loaded.getRulesConfig().getMoveExclusionConfigs().get(0).convertToYamlMap().get("move"));
 
         Rules rules = new Rules();
         rules.clear();
@@ -902,8 +891,7 @@ class ConfigTest {
                 null);
 
         assertEquals("TestMove",
-                config.getRulesConfig().getMoveExclusionConfigs().get(0).convertToYamlMap()
-                .get("move"));
+                config.getRulesConfig().getMoveExclusionConfigs().get(0).convertToYamlMap().get("move"));
         assertEquals(1, config.getRulesConfig().getMoveExclusionConfigs().size());
         assertEquals(1, config.getRulesConfig().getMoveAssignmentConfigs().size());
     }
@@ -932,7 +920,7 @@ class ConfigTest {
 
         RulesConfig rulesPreset = RulesConfig.readFromLoadedYamlMap(Map.of("moveExclusions",
                 List.of(Map.of("remove_from_pool", true, "exclude_from_randomization", true, "card",
-                "SomeMonster lvl35", "move", "TestMove")),
+                        "SomeMonster lvl35", "move", "TestMove")),
                 "moveAssignments", List.of()), "config.yaml");
         Config config = new Config("1", List.of(), List.of(), List.of(), rulesPreset);
 
@@ -994,8 +982,7 @@ class ConfigTest {
 
         assertEquals(1, config.getRulesConfig().getMoveExclusionConfigs().size());
         assertEquals("TestMove",
-                config.getRulesConfig().getMoveExclusionConfigs().get(0).convertToYamlMap()
-                .get("move"));
+                config.getRulesConfig().getMoveExclusionConfigs().get(0).convertToYamlMap().get("move"));
         assertTrue(config.getRulesConfig().getMoveAssignmentConfigs().isEmpty());
     }
 

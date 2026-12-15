@@ -1,7 +1,6 @@
 package redactedrice.ptcgr.data;
 
-
-import redactedrice.compiler.CodeBlock;
+import redactedrice.gbc.gbz80compiler.CodeBlock;
 
 public abstract class CardEffect {
     public abstract CardEffect copy();

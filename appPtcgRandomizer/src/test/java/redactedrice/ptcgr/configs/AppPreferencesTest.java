@@ -1,24 +1,22 @@
 package redactedrice.ptcgr.configs;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
 import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.randomizer.utils.IssueTracker;
 import redactedrice.randomizer.utils.LogLevel;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AppPreferencesTest {
     @TempDir
@@ -104,19 +102,16 @@ class AppPreferencesTest {
 
         assertEquals(AppPreferences.CURRENT_FORMAT_VERSION, prefs.convertToYamlMap().get("version"));
         assertTrue(IssueTracker.hasWarnings());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("Missing or invalid version")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("Missing or invalid version")));
     }
 
     @Test
     void readFromLoadedYamlMapWarnsOnNewerVersion() {
-        AppPreferences prefs =
-                AppPreferences.readFromLoadedYamlMap(Map.of("version", 99, "logLevel", "INFO"));
+        AppPreferences prefs = AppPreferences.readFromLoadedYamlMap(Map.of("version", 99, "logLevel", "INFO"));
 
         assertEquals(99, prefs.convertToYamlMap().get("version"));
         assertTrue(IssueTracker.hasWarnings());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("newer than supported version")));
+        assertTrue(IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("newer than supported version")));
     }
 
     @Test
@@ -130,8 +125,8 @@ class AppPreferencesTest {
         AppPreferences.load(prefsFile.toFile());
 
         assertTrue(IssueTracker.hasWarnings());
-        assertTrue(IssueTracker.getWarnings().stream()
-                .anyMatch(w -> w.contains("logDetails") && w.contains("boolean")));
+        assertTrue(
+                IssueTracker.getWarnings().stream().anyMatch(w -> w.contains("logDetails") && w.contains("boolean")));
     }
 
     @Test

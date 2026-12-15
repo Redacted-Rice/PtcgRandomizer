@@ -1,10 +1,9 @@
 package redactedrice.ptcgr.randomizer.gui.moduleconfig.layout;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import org.junit.jupiter.api.Test;
-
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ColumnSizingTest {
     @Test

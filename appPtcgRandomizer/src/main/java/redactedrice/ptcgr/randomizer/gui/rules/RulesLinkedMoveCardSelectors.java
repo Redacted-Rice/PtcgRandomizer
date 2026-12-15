@@ -66,10 +66,10 @@ final class RulesLinkedMoveCardSelectors {
     void onCardChanged() {
         updating = true;
         try {
-            MonsterCard monsterCard =
-                    RulesChoiceData.resolveCard(cards, RulesChoiceData.selectedItem(cardCombo));
+            MonsterCard monsterCard = RulesChoiceData.resolveCard(cards, RulesChoiceData.selectedItem(cardCombo));
             String move = RulesChoiceData.selectedItem(moveCombo);
-            List<String> moveItems = monsterCard != null ? RulesChoiceData.moveNamesOnCard(monsterCard)
+            List<String> moveItems = monsterCard != null
+                    ? RulesChoiceData.moveNamesOnCard(monsterCard)
                     : RulesChoiceData.distinctMoveNames(cards);
             RulesChoiceData.setComboItems(moveCombo, moveItems, move);
         } finally {

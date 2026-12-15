@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.data.romtexts;
 
-
 import redactedrice.ptcgr.constants.romenums.CharSetPrefix;
 
 public class OneLineText extends OneBlockText {

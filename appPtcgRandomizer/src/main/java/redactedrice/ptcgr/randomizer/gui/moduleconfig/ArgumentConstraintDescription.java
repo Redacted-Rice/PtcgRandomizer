@@ -1,14 +1,13 @@
 package redactedrice.ptcgr.randomizer.gui.moduleconfig;
 
-import redactedrice.ptcgr.randomizer.gui.moduleconfig.StructuredText;
-import redactedrice.randomizer.utils.IssueTracker;
 import redactedrice.randomizer.lua.Module;
-import redactedrice.randomizer.lua.arguments.ArgumentDefinition;
 import redactedrice.randomizer.lua.arguments.ArgumentConstraint;
+import redactedrice.randomizer.lua.arguments.ArgumentDefinition;
 import redactedrice.randomizer.lua.arguments.ArgumentType;
 import redactedrice.randomizer.lua.arguments.ConstraintType;
 import redactedrice.randomizer.lua.arguments.TupleFieldDefinition;
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
+import redactedrice.randomizer.utils.IssueTracker;
 
 // Builds short constraint labels for display in the module config dialog, e.g. "0 - 2",
 // "Enum", or "Enum -> 0 - 10". Unbounded integers have no constraint label. Kept separate
@@ -78,8 +77,7 @@ public final class ArgumentConstraintDescription {
         if (typeDef.isEnum()) {
             return true;
         }
-        return !describePrimitiveConstraint(typeDef.getBaseType(), typeDef.getConstraint())
-                .isEmpty();
+        return !describePrimitiveConstraint(typeDef.getBaseType(), typeDef.getConstraint()).isEmpty();
     }
 
     private static String formatStructuredConstraints(TypeDefinition typeDef) {
@@ -130,16 +128,16 @@ public final class ArgumentConstraintDescription {
         }
         boolean integer = baseType == ArgumentType.INTEGER;
         switch (constraint.getType()) {
-            case RANGE:
+            case RANGE :
                 return formatBound(constraint.getMin(), integer) + " - "
                         + formatBound(constraint.getMax(), integer);
-            case DISCRETE_RANGE:
+            case DISCRETE_RANGE :
                 return formatBound(constraint.getMin(), integer) + " - "
                         + formatBound(constraint.getMax(), integer) + " (step "
                         + formatBound(constraint.getStep(), integer) + ")";
-            case ENUM:
+            case ENUM :
                 return "Enum";
-            default:
+            default :
                 return "";
         }
     }

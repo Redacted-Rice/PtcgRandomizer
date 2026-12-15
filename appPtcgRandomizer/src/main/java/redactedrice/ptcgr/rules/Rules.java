@@ -2,6 +2,7 @@ package redactedrice.ptcgr.rules;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import redactedrice.ptcgr.configs.rules.MoveAssignmentConfig;
 import redactedrice.ptcgr.configs.rules.RulesConfig;
 import redactedrice.ptcgr.data.CardGroup;
@@ -9,8 +10,7 @@ import redactedrice.ptcgr.data.MonsterCard;
 import redactedrice.randomizer.utils.IssueTracker;
 
 /**
- * Runtime move exclusion and assignment state. Card data is updated only via
- * applyTo
+ * Runtime move exclusion and assignment state. Card data is updated only via applyTo
  */
 public class Rules {
     private final MoveExclusions moveExclusions;
@@ -88,8 +88,7 @@ public class Rules {
     }
 
     /**
-     * Applies assignment locks to card data. Call only when building a
-     * randomization workspace.
+     * Applies assignment locks to card data. Call only when building a randomization workspace.
      */
     public void applyTo(CardGroup<MonsterCard> cards) {
         moveAssignments.assignSpecifiedMoves(cards);
@@ -169,8 +168,7 @@ public class Rules {
     }
 
     /**
-     * Replaces all rules from config and reconciles against the reference card
-     * pool.
+     * Replaces all rules from config and reconciles against the reference card pool.
      */
     public void replaceFrom(RulesConfig config, CardGroup<MonsterCard> cards) {
         clear();
@@ -181,8 +179,7 @@ public class Rules {
     }
 
     /**
-     * Resolves pending exclusions and rebuilds derived assignments when a ROM is
-     * available.
+     * Resolves pending exclusions and rebuilds derived assignments when a ROM is available.
      */
     public void syncWithCards(CardGroup<MonsterCard> cards) {
         if (cards == null) {

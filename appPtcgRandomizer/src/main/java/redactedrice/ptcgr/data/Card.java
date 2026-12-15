@@ -1,6 +1,11 @@
 package redactedrice.ptcgr.data;
 
-import redactedrice.gbcframework.utils.ByteUtils;
+import java.security.InvalidParameterException;
+import java.util.Comparator;
+
+import redactedrice.gbc.framework.utils.ByteUtils;
+import redactedrice.gbc.gbz80compiler.CodeBlock;
+import redactedrice.gbc.gbz80compiler.RawBytePacker;
 import redactedrice.ptcgr.constants.romenums.BoosterPack;
 import redactedrice.ptcgr.constants.romenums.CardId;
 import redactedrice.ptcgr.constants.romenums.CardRarity;
@@ -10,11 +15,6 @@ import redactedrice.ptcgr.data.romtexts.CardName;
 import redactedrice.ptcgr.data.support.CardIdSorter;
 import redactedrice.ptcgr.data.support.CardRomSorter;
 import redactedrice.ptcgr.rom.Texts;
-
-import java.security.InvalidParameterException;
-import java.util.Comparator;
-import redactedrice.compiler.CodeBlock;
-import redactedrice.compiler.RawBytePacker;
 
 public abstract class Card {
     public static final int CARD_COMMON_SIZE = 8;

@@ -2,8 +2,8 @@ package redactedrice.ptcgr.constants.romenums;
 
 import java.util.ArrayList;
 import java.util.List;
-import redactedrice.gbcframework.utils.ByteUtils;
 
+import redactedrice.gbc.framework.utils.ByteUtils;
 
 public enum CardType {
     // @formatter:off

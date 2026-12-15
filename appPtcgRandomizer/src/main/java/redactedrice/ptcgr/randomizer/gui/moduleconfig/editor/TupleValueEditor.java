@@ -16,7 +16,7 @@ import redactedrice.randomizer.lua.arguments.TupleEntry;
 import redactedrice.randomizer.lua.arguments.TupleFieldDefinition;
 import redactedrice.randomizer.lua.arguments.TypeDefinition;
 
-// Edits a two field tuple value as side by side scalar field editors 
+// Edits a two field tuple value as side by side scalar field editors
 public final class TupleValueEditor implements ArgumentValueEditor {
     private final TupleFieldDefinition field0;
     private final TupleFieldDefinition field1;

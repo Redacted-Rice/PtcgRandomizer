@@ -1,10 +1,5 @@
 package redactedrice.ptcgr.regression;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +8,11 @@ import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RegressionSuiteRunnerTest {
 
@@ -39,7 +39,7 @@ class RegressionSuiteRunnerTest {
     @Test
     void rejectsUnknownArgs() {
         assertEquals(RegressionSuiteRunner.USAGE_ERROR,
-                RegressionSuiteRunner.run(new String[] {"--nope"}));
+                RegressionSuiteRunner.run(new String[]{"--nope"}));
     }
 
     @Test
@@ -62,7 +62,6 @@ class RegressionSuiteRunnerTest {
 
         assertEquals(2, RegressionSuiteRunner.selectCaseDirectories(cases.toFile(), null).size());
         assertEquals(1, RegressionSuiteRunner.selectCaseDirectories(cases.toFile(), "beta").size());
-        assertEquals("beta", RegressionSuiteRunner
-                .selectCaseDirectories(cases.toFile(), "beta").get(0).getName());
+        assertEquals("beta", RegressionSuiteRunner.selectCaseDirectories(cases.toFile(), "beta").get(0).getName());
     }
 }

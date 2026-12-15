@@ -42,8 +42,7 @@ final class AddMoveAssignmentDialog extends RulesAddDialog {
         RulesDialogLayout.prepareCombo(fromCardCombo);
         RulesDialogLayout.prepareCombo(toCardCombo);
         RulesDialogLayout.prepareCombo(toSlotCombo);
-        linkedFromSelectors =
-                new RulesLinkedMoveCardSelectors(cards, moveCombo, fromCardCombo, false);
+        linkedFromSelectors = new RulesLinkedMoveCardSelectors(cards, moveCombo, fromCardCombo, false);
 
         buildUi();
         linkedFromSelectors.wireListeners();
@@ -103,8 +102,7 @@ final class AddMoveAssignmentDialog extends RulesAddDialog {
     }
 
     private void refreshSlotChoices(String preferredSlot) {
-        MonsterCard targetCard =
-                RulesChoiceData.resolveCard(cards, RulesChoiceData.selectedItem(toCardCombo));
+        MonsterCard targetCard = RulesChoiceData.resolveCard(cards, RulesChoiceData.selectedItem(toCardCombo));
         RulesChoiceData.setComboItems(toSlotCombo, RulesChoiceData.moveSlotLabels(targetCard),
                 preferredSlot);
     }

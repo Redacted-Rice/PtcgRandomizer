@@ -11,7 +11,8 @@ public final class GridSeparators {
     private static final Color LINE_COLOR = new Color(215, 215, 215);
     private static final int LINE_WIDTH = 1;
 
-    private GridSeparators() {}
+    private GridSeparators() {
+    }
 
     public static JComponent verticalLine() {
         JPanel line = new JPanel();

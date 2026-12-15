@@ -2,6 +2,7 @@ package redactedrice.ptcgr.configs.rules;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+
 import redactedrice.ptcgr.configs.ParserHelpers;
 import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
@@ -48,8 +49,7 @@ public final class MoveAssignmentConfig {
             toCardSpecifier = assignment.getCardId().toString();
         }
         MonsterCard sourceCard = assignment.getMove().getSourceCard();
-        String fromCardSpecifier =
-                sourceCard != null ? sourceCard.toNameWithLevelSpecifier() : "";
+        String fromCardSpecifier = sourceCard != null ? sourceCard.toNameWithLevelSpecifier() : "";
         return new MoveAssignmentConfig(toCardSpecifier,
                 String.valueOf(assignment.getMoveSlot() + 1), assignment.getMove().name.toString(),
                 fromCardSpecifier);
@@ -99,8 +99,7 @@ public final class MoveAssignmentConfig {
             return null;
         }
 
-        MonsterCard hostCard =
-                fromCard.isEmpty() ? null : cards.resolveCard(fromCard, entryContext);
+        MonsterCard hostCard = fromCard.isEmpty() ? null : cards.resolveCard(fromCard, entryContext);
         if (!fromCard.isEmpty() && hostCard == null) {
             return null;
         }

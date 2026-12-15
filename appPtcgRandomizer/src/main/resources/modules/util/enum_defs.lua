@@ -2,7 +2,6 @@
 -- Require as modules.util.enum_defs
 local enum_defs = {}
 
-
 -------------------- Java backed enums --------------------
 
 enum_defs.RANDOMIZATION_APPROACH_FULLY_RANDOM = "FULLY_RANDOM"
@@ -37,15 +36,14 @@ enum_defs.ENERGY_TYPE_COLORLESS = "COLORLESS"
 enum_defs.ENERGY_TYPE_UNUSED = "UNUSED_TYPE"
 
 enum_defs.ENERGY_TYPE_KEYS = {
-	enum_defs.ENERGY_TYPE_FIRE,
-	enum_defs.ENERGY_TYPE_GRASS,
-	enum_defs.ENERGY_TYPE_LIGHTNING,
-	enum_defs.ENERGY_TYPE_WATER,
-	enum_defs.ENERGY_TYPE_FIGHTING,
-	enum_defs.ENERGY_TYPE_PSYCHIC,
-	enum_defs.ENERGY_TYPE_COLORLESS,
+    enum_defs.ENERGY_TYPE_FIRE,
+    enum_defs.ENERGY_TYPE_GRASS,
+    enum_defs.ENERGY_TYPE_LIGHTNING,
+    enum_defs.ENERGY_TYPE_WATER,
+    enum_defs.ENERGY_TYPE_FIGHTING,
+    enum_defs.ENERGY_TYPE_PSYCHIC,
+    enum_defs.ENERGY_TYPE_COLORLESS,
 }
-
 
 -------------------- Lua string enums --------------------
 
@@ -58,26 +56,26 @@ enum_defs.TYPE_POOL_WITHIN_SUBTYPE = "Within Subtype"
 enum_defs.BRANCHING_BASE_COLORLESS = "Colorless"
 enum_defs.BRANCHING_BASE_ANY_TYPE = "Any Type"
 enum_defs.BRANCHING_BASE_KEYS = {
-	enum_defs.BRANCHING_BASE_COLORLESS,
-	enum_defs.BRANCHING_BASE_ANY_TYPE,
+    enum_defs.BRANCHING_BASE_COLORLESS,
+    enum_defs.BRANCHING_BASE_ANY_TYPE,
 }
 
 enum_defs.BRANCH_ROOT_UNBIASED = "Unbiased"
 enum_defs.BRANCH_ROOT_MATCH = "Match Branch Root"
 enum_defs.BRANCH_ROOT_AVOID = "Avoid Branch Root"
 enum_defs.BRANCH_ROOT_KEYS = {
-	enum_defs.BRANCH_ROOT_UNBIASED,
-	enum_defs.BRANCH_ROOT_MATCH,
-	enum_defs.BRANCH_ROOT_AVOID,
+    enum_defs.BRANCH_ROOT_UNBIASED,
+    enum_defs.BRANCH_ROOT_MATCH,
+    enum_defs.BRANCH_ROOT_AVOID,
 }
 
 enum_defs.INTER_BRANCH_UNBIASED = "Unbiased"
 enum_defs.INTER_BRANCH_MATCH = "Match"
 enum_defs.INTER_BRANCH_DIFFER = "Different"
 enum_defs.INTER_BRANCH_KEYS = {
-	enum_defs.INTER_BRANCH_UNBIASED,
-	enum_defs.INTER_BRANCH_MATCH,
-	enum_defs.INTER_BRANCH_DIFFER,
+    enum_defs.INTER_BRANCH_UNBIASED,
+    enum_defs.INTER_BRANCH_MATCH,
+    enum_defs.INTER_BRANCH_DIFFER,
 }
 
 -- Fix evo line modules
@@ -88,14 +86,13 @@ enum_defs.BRANCH_HANDLING_ALL_TOGETHER = "All Together"
 enum_defs.BRANCH_HANDLING_INDIVIDUAL = "Individual Branches"
 enum_defs.BRANCH_HANDLING_SEPARATE = "Separate Branches"
 enum_defs.BRANCH_HANDLING_KEYS = {
-	enum_defs.BRANCH_HANDLING_ALL_TOGETHER,
-	enum_defs.BRANCH_HANDLING_INDIVIDUAL,
-	enum_defs.BRANCH_HANDLING_SEPARATE,
+    enum_defs.BRANCH_HANDLING_ALL_TOGETHER,
+    enum_defs.BRANCH_HANDLING_INDIVIDUAL,
+    enum_defs.BRANCH_HANDLING_SEPARATE,
 }
 enum_defs.BRANCH_HANDLING_KEYS_NO_SEPARATE = {
-	enum_defs.BRANCH_HANDLING_ALL_TOGETHER,
-	enum_defs.BRANCH_HANDLING_INDIVIDUAL,
+    enum_defs.BRANCH_HANDLING_ALL_TOGETHER,
+    enum_defs.BRANCH_HANDLING_INDIVIDUAL,
 }
-
 
 return enum_defs

@@ -1,6 +1,5 @@
 package redactedrice.ptcgr.randomizer.gui.dualselector.transfer;
 
-
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
@@ -16,7 +15,7 @@ public class RowsTransferable implements Transferable {
 
     @Override
     public DataFlavor[] getTransferDataFlavors() {
-        return new DataFlavor[] { FLAVOR
+        return new DataFlavor[]{FLAVOR
         };
     }
 

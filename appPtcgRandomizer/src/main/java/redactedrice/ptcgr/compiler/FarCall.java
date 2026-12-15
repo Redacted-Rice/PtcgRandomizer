@@ -1,21 +1,19 @@
 package redactedrice.ptcgr.compiler;
 
-
-import redactedrice.compiler.CompilerUtils;
-import redactedrice.compiler.instructions.Instruction;
-import redactedrice.compiler.CompilerConstants.InstructionConditions;
-import redactedrice.gbcframework.addressing.AssignedAddresses;
-import redactedrice.gbcframework.addressing.BankAddress;
-
 import java.io.IOException;
 import java.util.Arrays;
 
-import redactedrice.gbcframework.QueuedWriter;
-import redactedrice.gbcframework.SegmentNamingUtils;
-import redactedrice.compiler.instructions.addressref.BlockGlobalAddress;
-import redactedrice.compiler.instructions.addressref.Call;
-import redactedrice.compiler.instructions.addressref.Jr;
-import redactedrice.compiler.instructions.basic.Rst;
+import redactedrice.gbc.framework.QueuedWriter;
+import redactedrice.gbc.framework.SegmentNamingUtils;
+import redactedrice.gbc.framework.addressing.AssignedAddresses;
+import redactedrice.gbc.framework.addressing.BankAddress;
+import redactedrice.gbc.gbz80compiler.CompilerConstants.InstructionConditions;
+import redactedrice.gbc.gbz80compiler.CompilerUtils;
+import redactedrice.gbc.gbz80compiler.instructions.Instruction;
+import redactedrice.gbc.gbz80compiler.instructions.addressref.BlockGlobalAddress;
+import redactedrice.gbc.gbz80compiler.instructions.addressref.Call;
+import redactedrice.gbc.gbz80compiler.instructions.addressref.Jr;
+import redactedrice.gbc.gbz80compiler.instructions.basic.Rst;
 
 public class FarCall extends Call {
     protected BankAddress toGoTo;

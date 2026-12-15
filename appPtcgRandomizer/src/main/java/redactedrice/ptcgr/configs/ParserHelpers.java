@@ -3,16 +3,19 @@ package redactedrice.ptcgr.configs;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+
 import redactedrice.randomizer.utils.IssueTracker;
 
 public final class ParserHelpers {
-    private ParserHelpers() {}
+    private ParserHelpers() {
+    }
 
     public static String entryContext(String sourceLabel, String entryPath) {
         return sourceLabel + ":" + entryPath;
     }
 
-    public static void forEachEntryInList(Object rawList, String listFieldName, String sourceLabel, BiConsumer<Map<String, Object>, String> handler) {
+    public static void forEachEntryInList(Object rawList, String listFieldName, String sourceLabel,
+            BiConsumer<Map<String, Object>, String> handler) {
         if (rawList == null) {
             return;
         }

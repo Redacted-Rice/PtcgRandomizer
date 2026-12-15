@@ -1,12 +1,12 @@
 package redactedrice.ptcgr.resources;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PtcgBundledResourcesTest {
 
@@ -19,7 +19,7 @@ class PtcgBundledResourcesTest {
 
     @Test
     void installAllUsesRuntimeClasspath(@TempDir Path tempDir) throws Exception {
-        PtcgBundledResources.main(new String[] {tempDir.toAbsolutePath().toString()});
+        PtcgBundledResources.main(new String[]{tempDir.toAbsolutePath().toString()});
         assertTrue(Files.exists(tempDir.resolve("randomizer/init.lua")));
     }
 }

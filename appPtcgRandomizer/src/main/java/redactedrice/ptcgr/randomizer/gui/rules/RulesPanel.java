@@ -27,7 +27,6 @@ import javax.swing.table.AbstractTableModel;
 
 import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.ptcgr.configs.YamlIO;
-import redactedrice.ptcgr.randomizer.gui.RandomizerAppConfigHelper;
 import redactedrice.ptcgr.configs.rules.MoveAssignmentConfig;
 import redactedrice.ptcgr.configs.rules.MoveExclusionConfig;
 import redactedrice.ptcgr.configs.rules.RulesConfig;
@@ -35,6 +34,7 @@ import redactedrice.ptcgr.data.CardGroup;
 import redactedrice.ptcgr.data.MonsterCard;
 import redactedrice.ptcgr.randomizer.RandomizerCore;
 import redactedrice.ptcgr.randomizer.gui.RandomizerApp;
+import redactedrice.ptcgr.randomizer.gui.RandomizerAppConfigHelper;
 import redactedrice.ptcgr.randomizer.gui.common.SortableTableHelpers;
 import redactedrice.ptcgr.randomizer.gui.moduleconfig.layout.StructuredGridHelpers;
 import redactedrice.ptcgr.rules.MoveAssignment;
@@ -51,8 +51,7 @@ public class RulesPanel extends JPanel {
 
     public static final String USER_ADDED_SOURCE = "user added";
 
-    private static final String ASSIGNMENTS_NO_ROM_PLACEHOLDER =
-            "Open a ROM to view and edit move assignments.";
+    private static final String ASSIGNMENTS_NO_ROM_PLACEHOLDER = "Open a ROM to view and edit move assignments.";
 
     private static final int SECTION_SCROLL_WIDTH = 1000;
     private static final int SECTION_SCROLL_HEIGHT = 180;
@@ -175,8 +174,7 @@ public class RulesPanel extends JPanel {
         CardGroup<MonsterCard> cards = session.getReferenceMonsterCards();
 
         List<AssignmentRow> rows = new ArrayList<>();
-        for (MoveAssignment assignment : session.getRules().getMoveAssignments()
-                .getAllAssignments()) {
+        for (MoveAssignment assignment : session.getRules().getMoveAssignments().getAllAssignments()) {
             String toCard;
             String fromCardLabel;
             String moveName;
@@ -186,7 +184,8 @@ public class RulesPanel extends JPanel {
                 moveName = assignment.getMoveName();
             } else {
                 MonsterCard card = cards != null ? cards.withId(assignment.getCardId()) : null;
-                toCard = card != null ? card.toNameWithLevelSpecifier()
+                toCard = card != null
+                        ? card.toNameWithLevelSpecifier()
                         : assignment.getCardId().toString();
                 MonsterCard fromCard = assignment.getMove().getSourceCard();
                 fromCardLabel = fromCard != null ? fromCard.toNameWithLevelSpecifier() : "";
@@ -317,13 +316,13 @@ public class RulesPanel extends JPanel {
         RulesTableColumns.installYesNoColumn(table, EXCLUSION_GENERATE_ASSIGNMENTS_COLUMN);
         RulesTableColumns.installRemoveColumn(table, EXCLUSION_REMOVE_COLUMN,
                 modelRow -> exclusionsModel.getRow(modelRow) != null, modelRow -> {
-            MoveExclusion exclusion = exclusionsModel.getRow(modelRow);
-            if (exclusion != null) {
-                session.getRules().removeMoveExclusion(exclusion);
-                exclusionsModel.removeRow(modelRow);
-                assignmentsModel.setRows(buildAssignmentRows());
-            }
-        });
+                    MoveExclusion exclusion = exclusionsModel.getRow(modelRow);
+                    if (exclusion != null) {
+                        session.getRules().removeMoveExclusion(exclusion);
+                        exclusionsModel.removeRow(modelRow);
+                        assignmentsModel.setRows(buildAssignmentRows());
+                    }
+                });
         SortableTableHelpers.configureRowSorter(table, 0, EXCLUSION_REMOVE_COLUMN);
         return table;
     }
@@ -462,8 +461,8 @@ public class RulesPanel extends JPanel {
 
     private final class MoveExclusionsTableModel extends AbstractTableModel {
         private static final long serialVersionUID = 1L;
-        private static final String[] COLUMN_HEADERS = { "Move", "Card", "Remove from Pool",
-                "Generate Assignments", "Source", "" };
+        private static final String[] COLUMN_HEADERS = {"Move", "Card", "Remove from Pool",
+                "Generate Assignments", "Source", ""};
 
         private List<MoveExclusion> rows = List.of();
 
@@ -517,12 +516,12 @@ public class RulesPanel extends JPanel {
             }
             MoveExclusion row = rows.get(rowIndex);
             return switch (columnIndex) {
-            case 0 -> row.getMoveName();
-            case 1 -> formatCard(row, session.getReferenceMonsterCards());
-            case 2 -> row.isRemoveFromPool();
-            case 3 -> row.isExcludeFromRandomization();
-            case 4 -> formatSource(row.getSourceFileName());
-            default -> "";
+                case 0 -> row.getMoveName();
+                case 1 -> formatCard(row, session.getReferenceMonsterCards());
+                case 2 -> row.isRemoveFromPool();
+                case 3 -> row.isExcludeFromRandomization();
+                case 4 -> formatSource(row.getSourceFileName());
+                default -> "";
             };
         }
 
@@ -552,18 +551,18 @@ public class RulesPanel extends JPanel {
             }
             MoveExclusion updated = exclusion;
             switch (columnIndex) {
-            case EXCLUSION_REMOVE_FROM_POOL_COLUMN -> {
-                if (exclusion.isRemoveFromPool() != newValue) {
-                    updated = exclusion.withRemoveFromPool(newValue);
+                case EXCLUSION_REMOVE_FROM_POOL_COLUMN -> {
+                    if (exclusion.isRemoveFromPool() != newValue) {
+                        updated = exclusion.withRemoveFromPool(newValue);
+                    }
                 }
-            }
-            case EXCLUSION_GENERATE_ASSIGNMENTS_COLUMN -> {
-                if (exclusion.isExcludeFromRandomization() != newValue) {
-                    updated = exclusion.withExcludeFromRandomization(newValue);
+                case EXCLUSION_GENERATE_ASSIGNMENTS_COLUMN -> {
+                    if (exclusion.isExcludeFromRandomization() != newValue) {
+                        updated = exclusion.withExcludeFromRandomization(newValue);
+                    }
                 }
-            }
-            default -> {
-            }
+                default -> {
+                }
             }
             if (updated != exclusion) {
                 IssueTracker.clearWarnings();
@@ -580,8 +579,8 @@ public class RulesPanel extends JPanel {
 
     private static final class MoveAssignmentsTableModel extends AbstractTableModel {
         private static final long serialVersionUID = 1L;
-        private static final String[] COLUMN_HEADERS = { "Move", "From Card", "To Card",
-                "To Move Slot", "Source", "" };
+        private static final String[] COLUMN_HEADERS = {"Move", "From Card", "To Card",
+                "To Move Slot", "Source", ""};
 
         private List<AssignmentRow> rows = List.of();
 
@@ -627,12 +626,12 @@ public class RulesPanel extends JPanel {
             }
             AssignmentRow row = rows.get(rowIndex);
             return switch (columnIndex) {
-            case 0 -> row.move();
-            case 1 -> row.fromCard();
-            case 2 -> row.toCard();
-            case 3 -> row.toMoveSlot();
-            case 4 -> formatSource(row.source());
-            default -> "";
+                case 0 -> row.move();
+                case 1 -> row.fromCard();
+                case 2 -> row.toCard();
+                case 3 -> row.toMoveSlot();
+                case 4 -> formatSource(row.source());
+                default -> "";
             };
         }
 

@@ -1,45 +1,38 @@
 package redactedrice.ptcgr.randomizer.gui;
 
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.GraphicsEnvironment;
 import java.awt.Rectangle;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-
-import javax.swing.JFrame;
-import java.awt.BorderLayout;
-import javax.swing.JPanel;
-
-import javax.swing.JButton;
-import javax.swing.JFileChooser;
-import javax.swing.filechooser.FileNameExtensionFilter;
-
 import java.io.File;
 import java.io.IOException;
-import javax.swing.JTabbedPane;
-import javax.swing.JLabel;
+
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
-import javax.swing.border.EmptyBorder;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import javax.swing.JOptionPane;
+import javax.swing.border.EmptyBorder;
 
-import java.awt.FlowLayout;
-
+import redactedrice.ptcgr.configs.AppPreferences;
 import redactedrice.ptcgr.randomizer.RandomizerCore;
-import redactedrice.ptcgr.randomizer.launch.CommandLineArgs;
-import redactedrice.ptcgr.randomizer.launch.LaunchUtils;
 import redactedrice.ptcgr.randomizer.Settings;
-import redactedrice.ptcgr.randomizer.gui.dualselector.table.DualTableSelector;
 import redactedrice.ptcgr.randomizer.gui.configs.ConfigsPanel;
+import redactedrice.ptcgr.randomizer.gui.dualselector.table.DualTableSelector;
 import redactedrice.ptcgr.randomizer.gui.rules.RulesPanel;
 import redactedrice.ptcgr.randomizer.gui.support.SupportPanel;
+import redactedrice.ptcgr.randomizer.launch.CommandLineArgs;
+import redactedrice.ptcgr.randomizer.launch.LaunchUtils;
 import redactedrice.ptcgr.utils.FileExtensionUtils;
 import redactedrice.ptcgr.utils.IssuePresenter;
-import redactedrice.ptcgr.configs.AppPreferences;
-import redactedrice.randomizer.utils.LogLevel;
 import redactedrice.randomizer.utils.Logger;
-
-import java.util.List;
 
 public class RandomizerApp {
     private static final String OPEN_ROM_TEXT = "Open ROM";
@@ -296,8 +289,7 @@ public class RandomizerApp {
 
     private void applyFileChooserPreferences() {
         applyChooserDirectory(openRomChooser, appPreferences.getOpenRomDirectory());
-        openRomChooser.setSelectedFile(appPreferences
-                .resolveOpenRomFile(LaunchUtils.DEFAULT_ROM_NAME));
+        openRomChooser.setSelectedFile(appPreferences.resolveOpenRomFile(LaunchUtils.DEFAULT_ROM_NAME));
 
         applyChooserDirectory(saveRomChooser, appPreferences.getPatchDirectory());
         saveRomChooser.setSelectedFile(appPreferences.resolvePatchFile());

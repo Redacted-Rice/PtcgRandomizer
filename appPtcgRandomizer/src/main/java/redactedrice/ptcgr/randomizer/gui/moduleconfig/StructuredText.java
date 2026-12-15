@@ -62,9 +62,8 @@ public final class StructuredText {
             return "[]";
         }
         TypeDefinition elementType = typeDefinition.getElementType();
-        String elements = list.stream()
-                .map(element -> formatNested(elementType, element, enumValuesProvider))
-                .collect(Collectors.joining(", "));
+        String elements = list.stream().map(element -> formatNested(elementType, element, enumValuesProvider)).collect(
+                Collectors.joining(", "));
         return "[" + elements + "]";
     }
 
@@ -75,11 +74,9 @@ public final class StructuredText {
         }
         TypeDefinition keyType = typeDefinition.getKeyType();
         TypeDefinition valueType = typeDefinition.getValueType();
-        return map.entrySet().stream()
-                .map(entry -> formatValue(keyType, entry.getKey(), enumValuesProvider)
-                        + ARROW_SEPARATOR
-                        + formatNested(valueType, entry.getValue(), enumValuesProvider))
-                .collect(Collectors.joining(", "));
+        return map.entrySet().stream().map(entry -> formatValue(keyType, entry.getKey(), enumValuesProvider)
+                + ARROW_SEPARATOR
+                + formatNested(valueType, entry.getValue(), enumValuesProvider)).collect(Collectors.joining(", "));
     }
 
     private static String formatTuple(TypeDefinition typeDefinition, Object value,
@@ -110,15 +107,15 @@ public final class StructuredText {
             return "Custom enum";
         }
         switch (typeDef.getBaseType()) {
-            case STRING:
+            case STRING :
                 return "string";
-            case INTEGER:
+            case INTEGER :
                 return "int";
-            case DOUBLE:
+            case DOUBLE :
                 return "double";
-            case BOOLEAN:
+            case BOOLEAN :
                 return "bool";
-            default:
+            default :
                 return typeDef.getBaseType().name().toLowerCase();
         }
     }
