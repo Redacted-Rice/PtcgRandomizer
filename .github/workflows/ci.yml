@@ -72,7 +72,6 @@ jobs:
           repository: ${{ steps.sibling_refs.outputs.org }}/UniversalRandomizerJava
           ref: ${{ steps.sibling_refs.outputs.universal_randomizer_java }}
           path: UniversalRandomizerJava
-          # UniversalRandomizerCore is a submodule so we need to recurse it
           submodules: recursive
 
       - name: Set up JDK 20
@@ -85,30 +84,88 @@ jobs:
       - name: Install Xvfb
         run: sudo apt-get update && sudo apt-get install -y xvfb
 
-      # One job and gradle setup cache to avoid rate limiting in Maven
-      # Two separate steps still to have the errors separate
-      - name: Gradle formatCheck
-        id: format_check
-        continue-on-error: true
+      # One Gradle process for the whole job to reduce chances of Maven rate limits
+      - name: Gradle ci
+        id: gradle_verify
         run: |
-          set +e
+          set -euo pipefail
+          log="${RUNNER_TEMP}/gradle-ci.log"
           start=$(date +%s)
-          bash .github/scripts/gradle-with-maven-retry.sh formatCheck
-          exit_code=$?
+          set +e
+          xvfb-run -a bash .github/scripts/gradle-with-maven-retry.sh ci --continue 2>&1 | tee "$log"
+          gradle_exit=$?
+          set -e
           echo "duration_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
-          exit "$exit_code"
 
-      - name: Gradle test
+          format_failed=false
+          test_failed=false
+          script_tests_failed=false
+          regression_tests_failed=false
+          if grep -qE '> Task :(formatCheck|spotlessCheck|spotlessJavaCheck|spotlessKotlinGradleCheck|spotlessYamlCheck|styluaCheck) FAILED' "$log"; then
+            format_failed=true
+          fi
+          if grep -qE '> Task :(test|appPtcgRandomizer:test|appPtcgrRegression:test) FAILED' "$log"; then
+            test_failed=true
+          fi
+          if grep -qE '> Task :(scriptTests|appPtcgRandomizer:runScriptTests) FAILED' "$log"; then
+            script_tests_failed=true
+          fi
+          if grep -qE '> Task :(regressionTests|appPtcgrRegression:runRegressionTests) FAILED' "$log"; then
+            regression_tests_failed=true
+          fi
+          if grep -qE 'Regression tests failed \(exit' "$log"; then
+            regression_tests_failed=true
+          fi
+          if [ "$gradle_exit" -ne 0 ]; then
+            if [ "$format_failed" = false ] && [ "$test_failed" = false ] && \
+               [ "$script_tests_failed" = false ] && [ "$regression_tests_failed" = false ]; then
+              format_failed=true
+              test_failed=true
+              script_tests_failed=true
+              regression_tests_failed=true
+            fi
+          fi
+
+          echo "format_outcome=$([ "$format_failed" = true ] && echo failure || echo success)" >> "$GITHUB_OUTPUT"
+          echo "test_outcome=$([ "$test_failed" = true ] && echo failure || echo success)" >> "$GITHUB_OUTPUT"
+          echo "script_tests_outcome=$([ "$script_tests_failed" = true ] && echo failure || echo success)" >> "$GITHUB_OUTPUT"
+          echo "regression_tests_outcome=$([ "$regression_tests_failed" = true ] && echo failure || echo success)" >> "$GITHUB_OUTPUT"
+
+      - name: formatCheck
+        id: format_check
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "${{ steps.gradle_verify.outputs.format_outcome }}" != "success" ]; then
+            echo "::error::formatCheck failed"
+            exit 1
+          fi
+
+      - name: test
         id: test
         if: ${{ !cancelled() }}
-        continue-on-error: true
         run: |
-          set +e
-          start=$(date +%s)
-          xvfb-run -a bash .github/scripts/gradle-with-maven-retry.sh test
-          exit_code=$?
-          echo "duration_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
-          exit "$exit_code"
+          if [ "${{ steps.gradle_verify.outputs.test_outcome }}" != "success" ]; then
+            echo "::error::test failed"
+            exit 1
+          fi
+
+      - name: scriptTests
+        id: script_tests
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "${{ steps.gradle_verify.outputs.script_tests_outcome }}" != "success" ]; then
+            echo "::error::scriptTests failed"
+            exit 1
+          fi
+
+      - name: regressionTests
+        id: regression_tests
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "${{ steps.gradle_verify.outputs.regression_tests_outcome }}" != "success" ]; then
+            echo "::error::regressionTests failed"
+            exit 1
+          fi
 
       - name: Summarize verify
         if: ${{ !cancelled() }}
@@ -117,18 +174,18 @@ jobs:
           {
             echo "## CI verify"
             echo ""
-            echo "| Step | Outcome | Duration |"
-            echo "|------|---------|----------|"
-            echo "| \`formatCheck\` | ${{ steps.format_check.outcome }} | ${{ steps.format_check.outputs.duration_seconds }}s |"
-            echo "| \`test\` | ${{ steps.test.outcome }} | ${{ steps.test.outputs.duration_seconds }}s |"
+            echo "Gradle \`ci\`: ${{ steps.gradle_verify.outputs.duration_seconds }}s"
+            echo ""
+            echo "| Step | Outcome |"
+            echo "|------|---------|"
+            echo "| \`formatCheck\` | ${{ steps.format_check.outcome }} |"
+            echo "| \`test\` | ${{ steps.test.outcome }} |"
+            echo "| \`scriptTests\` | ${{ steps.script_tests.outcome }} |"
+            echo "| \`regressionTests\` | ${{ steps.regression_tests.outcome }} |"
           } >> "$GITHUB_STEP_SUMMARY"
           failed=0
-          if [ "${{ steps.format_check.outcome }}" != "success" ]; then
-            echo "::error::formatCheck failed"
-            failed=1
-          fi
-          if [ "${{ steps.test.outcome }}" != "success" ]; then
-            echo "::error::test failed"
-            failed=1
-          fi
+          if [ "${{ steps.format_check.outcome }}" != "success" ]; then failed=1; fi
+          if [ "${{ steps.test.outcome }}" != "success" ]; then failed=1; fi
+          if [ "${{ steps.script_tests.outcome }}" != "success" ]; then failed=1; fi
+          if [ "${{ steps.regression_tests.outcome }}" != "success" ]; then failed=1; fi
           exit "${failed}"

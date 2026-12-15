@@ -84,6 +84,7 @@ val styluaExeProvider =
 tasks.register<InstallStyluaTask>("installStylua") {
     group = "build setup"
     description = "Downloads StyLua $styluaRelease into build/stylua (not committed)"
+    notCompatibleWithConfigurationCache("installStylua uses Project.copy at execution time")
     styluaExe.set(styluaExeProvider)
     styluaVersion.set(styluaRelease)
 }
@@ -180,6 +181,33 @@ tasks.register("formatCheck") {
 
 tasks.register("test") {
     group = "verification"
-    description = "Runs the test suite"
+    description = "Runs JUnit tests (app and regression harness)"
     dependsOn(":appPtcgRandomizer:test", ":appPtcgrRegression:test")
+}
+
+tasks.register("scriptTests") {
+    group = "verification"
+    description = "Runs bundled Lua script tests (--script-tests)"
+    dependsOn(":appPtcgRandomizer:runScriptTests")
+    mustRunAfter("test")
+}
+
+tasks.register("regressionTests") {
+    group = "verification"
+    description = "Runs headless ROM regression cases"
+    dependsOn(":appPtcgrRegression:runRegressionTests")
+    mustRunAfter("scriptTests")
+}
+
+tasks.register("testAll") {
+    group = "verification"
+    description =
+        "Local convenience: runs test, scriptTests, and regressionTests in one Gradle invocation"
+    dependsOn("test", "scriptTests", "regressionTests")
+}
+
+tasks.register("ci") {
+    group = "verification"
+    description = "CI entry point. Runs formatCheck plus each test flow separately (not testAll)"
+    dependsOn("formatCheck", "test", "scriptTests", "regressionTests")
 }
