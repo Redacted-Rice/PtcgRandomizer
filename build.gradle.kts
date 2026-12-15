@@ -197,12 +197,16 @@ tasks.register("regressionTests") {
     description = "Runs headless ROM regression cases"
     dependsOn(":appPtcgrRegression:runRegressionTests")
     mustRunAfter("scriptTests")
+    doLast {
+        if (rootProject.extra.has("ptcgrRegressionSkipped") && rootProject.extra["ptcgrRegressionSkipped"] == true) {
+            logger.lifecycle("regressionTests: SKIPPED (ROM not found)")
+        }
+    }
 }
 
 tasks.register("testAll") {
     group = "verification"
-    description =
-        "Local convenience: runs test, scriptTests, and regressionTests in one Gradle invocation"
+    description = "Local convenience: runs test, scriptTests, and regressionTests in one Gradle invocation"
     dependsOn("test", "scriptTests", "regressionTests")
 }
 

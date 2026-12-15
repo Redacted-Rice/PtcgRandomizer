@@ -56,7 +56,10 @@ tasks.register<JavaExec>("runRegressionTests") {
         val exitValue = executionResult.get().exitValue
         when (exitValue) {
             0 -> Unit
-            2 -> logger.lifecycle("ROM regression skipped (exit 2, ROM not found). Use -Prom= or PTCGR_ROM")
+            2 -> {
+                logger.lifecycle("ROM regression skipped (exit 2, ROM not found). Use -Prom= or PTCGR_ROM")
+                rootProject.extensions.extraProperties.set("ptcgrRegressionSkipped", true)
+            }
             else -> throw GradleException("Regression tests failed (exit $exitValue)")
         }
     }

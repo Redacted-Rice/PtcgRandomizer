@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.JavaExec
 import org.gradle.jvm.tasks.Jar
 
 plugins { application }

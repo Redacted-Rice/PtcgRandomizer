@@ -116,6 +116,10 @@ jobs:
           if grep -qE 'Regression tests failed \(exit' "$log"; then
             regression_tests_failed=true
           fi
+          regression_tests_skipped=false
+          if grep -qE 'ROM regression skipped \(exit 2|regressionTests: SKIPPED' "$log"; then
+            regression_tests_skipped=true
+          fi
           if [ "$gradle_exit" -ne 0 ]; then
             if [ "$format_failed" = false ] && [ "$test_failed" = false ] && \
                [ "$script_tests_failed" = false ] && [ "$regression_tests_failed" = false ]; then
@@ -129,7 +133,13 @@ jobs:
           echo "format_outcome=$([ "$format_failed" = true ] && echo failure || echo success)" >> "$GITHUB_OUTPUT"
           echo "test_outcome=$([ "$test_failed" = true ] && echo failure || echo success)" >> "$GITHUB_OUTPUT"
           echo "script_tests_outcome=$([ "$script_tests_failed" = true ] && echo failure || echo success)" >> "$GITHUB_OUTPUT"
-          echo "regression_tests_outcome=$([ "$regression_tests_failed" = true ] && echo failure || echo success)" >> "$GITHUB_OUTPUT"
+          if [ "$regression_tests_failed" = true ]; then
+            echo "regression_tests_outcome=failure" >> "$GITHUB_OUTPUT"
+          elif [ "$regression_tests_skipped" = true ]; then
+            echo "regression_tests_outcome=skipped" >> "$GITHUB_OUTPUT"
+          else
+            echo "regression_tests_outcome=success" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: formatCheck
         id: format_check
@@ -160,9 +170,9 @@ jobs:
 
       - name: regressionTests
         id: regression_tests
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.gradle_verify.outputs.regression_tests_outcome != 'skipped' }}
         run: |
-          if [ "${{ steps.gradle_verify.outputs.regression_tests_outcome }}" != "success" ]; then
+          if [ "${{ steps.gradle_verify.outputs.regression_tests_outcome }}" = "failure" ]; then
             echo "::error::regressionTests failed"
             exit 1
           fi
@@ -187,5 +197,5 @@ jobs:
           if [ "${{ steps.format_check.outcome }}" != "success" ]; then failed=1; fi
           if [ "${{ steps.test.outcome }}" != "success" ]; then failed=1; fi
           if [ "${{ steps.script_tests.outcome }}" != "success" ]; then failed=1; fi
-          if [ "${{ steps.regression_tests.outcome }}" != "success" ]; then failed=1; fi
+          if [ "${{ steps.regression_tests.outcome }}" = "failure" ]; then failed=1; fi
           exit "${failed}"
